@@ -61,7 +61,7 @@ export const courses: Course[] = [
     icon: 'construct-outline',
     units: [
       {
-        id: 'u4', courseId: 'c2', title: 'Descriptions', titleKu: 'Danasîn',
+        id: 'u4', courseId: 'c2', title: 'Descriptions', titleKu: 'Rengdêr',
         description: 'Colors, sizes, and describing things',
         titleTr: 'Betimlemeler',
         descriptionTr: 'Renkler, boyutlar ve nesneleri betimleme',
@@ -88,14 +88,14 @@ export const courses: Course[] = [
       },
       {
         id: 'u6', courseId: 'c2', title: 'Numbers & Time', titleKu: 'Hejmar û Dem',
-        description: 'Counting, days, and telling time',
+        description: 'Counting, days, and time words',
         titleTr: 'Sayılar & Zaman',
-        descriptionTr: 'Sayma, günler ve saati söyleme',
+        descriptionTr: 'Sayma, günler ve zaman kelimeleri',
         icon: 'time-outline', order: 6,
         lessons: [
           { id: 'l6_1', unitId: 'u6', title: 'Numbers 1-10', titleKu: 'Hejmar', titleTr: 'Sayılar 1-10', type: 'vocab', order: 1, xpReward: 10, exercises: [] },
-          { id: 'l6_2', unitId: 'u6', title: 'Numbers 11-100', titleKu: 'Hejmar', titleTr: 'Sayılar 11-100', type: 'vocab', order: 2, xpReward: 10, exercises: [] },
-          { id: 'l6_3', unitId: 'u6', title: 'Days & Months', titleKu: 'Roj û Meh', titleTr: 'Günler & Aylar', type: 'vocab', order: 3, xpReward: 10, exercises: [] },
+          { id: 'l6_2', unitId: 'u6', title: 'Tens, Hundred & Thousand', titleKu: 'Hejmar', titleTr: 'Onluklar, Yüz & Bin', type: 'vocab', order: 2, xpReward: 10, exercises: [] },
+          { id: 'l6_3', unitId: 'u6', title: 'Days & Time', titleKu: 'Roj û Dem', titleTr: 'Günler & Zaman', type: 'vocab', order: 3, xpReward: 10, exercises: [] },
           { id: 'l6_4', unitId: 'u6', title: 'Review: Numbers', titleKu: 'Dubare', titleTr: 'Tekrar: Sayılar', type: 'vocab', order: 4, xpReward: 10, exercises: [] },
         ],
       },

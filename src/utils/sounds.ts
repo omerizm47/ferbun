@@ -16,7 +16,9 @@ const loadedSounds: Record<string, Audio.Sound> = {};
  */
 export async function preloadSounds(): Promise<void> {
   try {
-    // Configure audio to play even if user device has silent switch active (premium iOS mode)
+    // Play through the iOS silent switch: pronunciation (expo-speech shares this
+    // audio session) is learning content the learner explicitly asked to hear.
+    // UI sound effects can be turned off in Profile → Sound effects.
     await Audio.setAudioModeAsync({
       playsInSilentModeIOS: true,
       staysActiveInBackground: false,

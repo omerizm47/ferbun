@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo } from 'react';
-import { View, Text, ScrollView, StatusBar, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Dimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import FocusAwareStatusBar from '../components/ui/FocusAwareStatusBar';
 import { COLORS, SPACING, RADIUS, FONT_SIZE, XP_PER_LEVEL, SHADOWS, ThemeColors } from '../theme';
 import { useTheme } from '../theme/ThemeProvider';
 import { useLang } from '../i18n/LanguageProvider';
@@ -22,6 +23,8 @@ import { haptics } from '../utils/haptics';
 import CoachMark, { CoachStep } from '../components/ui/CoachMark';
 import { useCoachMarks } from '../hooks/useCoachMarks';
 import { CM_HOME_KEY } from '../stores/onboardingStore';
+import { isUnitUnlocked } from '../utils/unlock';
+import { useNow } from '../hooks/useNow';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
@@ -41,10 +44,10 @@ const COURSE_PALETTE = [
 
 type GreetKey = 'morning' | 'afternoon' | 'evening' | 'night';
 // Time-of-day Kurmanji greeting + a key for the localized gloss line.
-function getGreeting(): { ku: string; key: GreetKey } {
-  const h = new Date().getHours();
-  if (h < 12) return { ku: 'Beyanî baş', key: 'morning' };
-  if (h < 17) return { ku: 'Roj baş', key: 'afternoon' };
+function getGreeting(now: number): { ku: string; key: GreetKey } {
+  const h = new Date(now).getHours();
+  if (h < 12) return { ku: 'Sibeh baş', key: 'morning' };
+  if (h < 17) return { ku: 'Rojbaş', key: 'afternoon' };
   if (h < 21) return { ku: 'Êvar baş', key: 'evening' };
   return { ku: 'Şev baş', key: 'night' };
 }
@@ -53,13 +56,9 @@ function getGreeting(): { ku: string; key: GreetKey } {
 function findNextUnit(isLessonCompleted: (id: string) => boolean) {
   for (let ci = 0; ci < courses.length; ci++) {
     const course = courses[ci];
-    const prevCourse = courses[ci - 1];
-    const prevCourseDone = !prevCourse || prevCourse.units.every((u) => u.lessons.every((l) => isLessonCompleted(l.id)));
     for (let ui = 0; ui < course.units.length; ui++) {
       const unit = course.units[ui];
-      const prevUnit = ui > 0 ? course.units[ui - 1] : null;
-      const prevUnitDone = !prevUnit || prevUnit.lessons.every((l) => isLessonCompleted(l.id));
-      const isUnlocked = (ui === 0 && (ci === 0 || prevCourseDone)) || prevUnitDone;
+      const isUnlocked = isUnitUnlocked(ci, ui, isLessonCompleted);
       const done = unit.lessons.filter((l) => isLessonCompleted(l.id)).length;
       const total = unit.lessons.length;
       if (isUnlocked && done < total) {
@@ -76,19 +75,23 @@ export default function HomeScreen() {
   const { colors: c } = useTheme();
   const { t, lang } = useLang();
   const s = useMemo(() => makeStyles(c), [c]);
-  const { totalXp, currentLevel, streakCount, displayName, loadFromStorage, checkStreakValidity, isLessonCompleted, vocabMastery, dailyXp, dailyXpDate } = useProgressStore();
+  const { totalXp, currentLevel, streakCount, displayName, checkStreakValidity, isLessonCompleted, vocabMastery, dailyXp, dailyXpDate } = useProgressStore();
   const dailyGoalXp = useSettingsStore((st) => st.dailyGoalXp);
+  // Re-evaluated whenever the tab gains focus, the app returns to the
+  // foreground, or the day rolls over — so a screen left open overnight never
+  // shows yesterday's goal, greeting, streak or review count.
+  const now = useNow();
 
-  useEffect(() => { loadFromStorage().then(() => checkStreakValidity()); }, [loadFromStorage, checkStreakValidity]);
+  useEffect(() => { checkStreakValidity(); }, [now, checkStreakValidity]);
 
-  const dueCount = useMemo(() => selectDueVocabIds(vocabMastery).length, [vocabMastery]);
-  const todayXp = selectDailyXp({ dailyXp, dailyXpDate });
+  const dueCount = useMemo(() => selectDueVocabIds(vocabMastery, now).length, [vocabMastery, now]);
+  const todayXp = selectDailyXp({ dailyXp, dailyXpDate }, new Date(now).toDateString());
   const goalMet = todayXp >= dailyGoalXp;
   const goalProgress = dailyGoalXp > 0 ? todayXp / dailyGoalXp : 0;
 
   const xpInLevel = totalXp % XP_PER_LEVEL;
   const xpProgress = xpInLevel / XP_PER_LEVEL;
-  const greeting = getGreeting();
+  const greeting = getGreeting(now);
   const greetGloss = t.home.greeting[greeting.key];
   const firstName = displayName.trim().split(' ')[0];
   const next = findNextUnit(isLessonCompleted);
@@ -98,11 +101,11 @@ export default function HomeScreen() {
 
   return (
     <View style={s.container}>
-      <StatusBar barStyle="light-content" />
+      <FocusAwareStatusBar barStyle="light-content" />
 
       {/* Greeting header */}
       <LinearGradient colors={[c.fire[600], c.fire[800], '#5C2800']} style={[s.header, { paddingTop: insets.top + SPACING.md }]} start={{ x: 0, y: 0 }} end={{ x: 0.4, y: 1 }}>
-        <View style={s.sunWatermark} pointerEvents="none">
+        <View style={[s.sunWatermark, { top: insets.top - 22 }]} pointerEvents="none">
           <KurdishSun size={132} color="rgba(255,255,255,0.13)" animate={true} />
         </View>
         <View style={s.mountainDecor} pointerEvents="none">
@@ -213,8 +216,6 @@ export default function HomeScreen() {
         {/* Course path */}
         {courses.map((course, ci) => {
           const palette = COURSE_PALETTE[ci % COURSE_PALETTE.length];
-          const prevCourse = courses[ci - 1];
-          const prevCourseDone = !prevCourse || prevCourse.units.every((u) => u.lessons.every((l) => isLessonCompleted(l.id)));
 
           return (
             <View key={course.id} style={s.courseBlock}>
@@ -227,9 +228,7 @@ export default function HomeScreen() {
               </View>
 
               {course.units.map((unit, ui) => {
-                const prevUnit = ui > 0 ? course.units[ui - 1] : null;
-                const prevUnitDone = !prevUnit || prevUnit.lessons.every((l) => isLessonCompleted(l.id));
-                const isUnlocked = (ui === 0 && (ci === 0 || prevCourseDone)) || prevUnitDone;
+                const isUnlocked = isUnitUnlocked(ci, ui, isLessonCompleted);
                 const done = unit.lessons.filter((l) => isLessonCompleted(l.id)).length;
                 const total = unit.lessons.length;
                 const complete = done === total;

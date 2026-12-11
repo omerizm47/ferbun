@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SPACING, ThemeColors } from '../../theme';
 import { useColors } from '../../theme/ThemeProvider';
+import { useLang } from '../../i18n/LanguageProvider';
+import { upper } from '../../i18n/content';
 import { KilimBorder, KurdishSun } from './KurdishDecorations';
 
 interface ScreenHeaderProps {
@@ -37,6 +39,7 @@ export default function ScreenHeader({
   emblem = false,
 }: ScreenHeaderProps) {
   const c = useColors();
+  const { lang, t } = useLang();
   const styles = useMemo(() => makeStyles(c), [c]);
   const tone = accent ?? c.fire[600];
   return (
@@ -48,12 +51,12 @@ export default function ScreenHeader({
       )}
       <View style={styles.row}>
         {onBack && (
-          <Pressable onPress={onBack} hitSlop={8} style={styles.back} accessibilityRole="button" accessibilityLabel="Go back">
+          <Pressable onPress={onBack} hitSlop={8} style={styles.back} accessibilityRole="button" accessibilityLabel={t.common.goBack}>
             <Ionicons name="arrow-back" size={22} color={c.midnight[800]} />
           </Pressable>
         )}
         <View style={styles.titleArea}>
-          {titleEn && <Text style={[styles.overline, { color: tone }]} numberOfLines={1}>{titleEn}</Text>}
+          {titleEn && <Text style={[styles.overline, { color: tone }]} numberOfLines={1}>{upper(titleEn, lang)}</Text>}
           <Text style={styles.title} numberOfLines={1} accessibilityRole="header">{titleKu}</Text>
         </View>
         {right ? <View style={styles.right}>{right}</View> : null}

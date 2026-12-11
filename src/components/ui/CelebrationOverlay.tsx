@@ -20,6 +20,7 @@ import { haptics } from '../../utils/haptics';
 import Button from './Button';
 import { ALL_BADGES } from '../../data/badges';
 import { useLang } from '../../i18n/LanguageProvider';
+import { streakTierName } from '../../i18n/content';
 
 export type Celebration =
   | { kind: 'level'; level: number }
@@ -40,7 +41,7 @@ interface Props {
  */
 export default function CelebrationOverlay({ celebration, onDismiss }: Props) {
   const c = useColors();
-  const { lang } = useLang();
+  const { lang, t } = useLang();
   const { width } = useWindowDimensions();
 
   // Stable identity per milestone so a queued second celebration (e.g. a streak
@@ -65,14 +66,14 @@ export default function CelebrationOverlay({ celebration, onDismiss }: Props) {
   let badgeColor = c.fire[600];
 
   if (celebration.kind === 'level') {
-    overline = 'LEVEL UP';
-    detail = `You reached Level ${celebration.level}`;
+    overline = t.celebrate.levelUp;
+    detail = t.celebrate.reachedLevel(celebration.level);
   } else if (celebration.kind === 'streak') {
-    overline = 'NEW STREAK TIER';
-    detail = celebration.tier.label;
+    overline = t.celebrate.newStreakTier;
+    detail = streakTierName(celebration.tier.label, t);
   } else if (celebration.kind === 'badge') {
     const badge = ALL_BADGES.find((b) => b.id === celebration.badgeId);
-    overline = lang === 'tr' ? 'YENİ BAŞARIM' : 'NEW ACHIEVEMENT';
+    overline = t.celebrate.newBadge;
     detail = badge ? (lang === 'tr' ? badge.nameTr : badge.nameEn) : '';
     badgeColor = badge?.color || c.fire[600];
   }

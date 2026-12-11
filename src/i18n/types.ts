@@ -27,6 +27,10 @@ export interface UiStrings {
     check: string;
     goBack: string;
     save: string;
+    /** Coach-mark card kicker (Kurmanji + bridge), already uppercased. */
+    coachKicker: string;
+    gotIt: string;
+    tapToContinue: string;
   };
   // Bottom tab-bar labels.
   tabs: {
@@ -129,6 +133,9 @@ export interface UiStrings {
     fillBlank: string;
     true: string;
     false: string;
+    insertLetterA11y: (letter: string) => string;
+    lowercaseA11y: string;
+    uppercaseA11y: string;
   };
   // Answer-feedback gloss line (the Kurmanji headline stays in the sheet).
   feedback: {
@@ -208,6 +215,22 @@ export interface UiStrings {
     startPractice: string;
     closeIntroA11y: string;
     closeLessonA11y: string;
+    comboKicker: (n: number) => string;
+    /** Rendered small — stored already-uppercased. */
+    comboBroke: (n: number) => string;
+    maxCombo: (n: number) => string;
+    /** Rendered uppercase — stored already-uppercased. */
+    mistakesTitle: string;
+    moreMistakes: (n: number) => string;
+    /** Rendered uppercase — stored already-uppercased. */
+    spellingLabel: string;
+    spellingHint: string;
+    replayXpHint: string;
+    hearA11y: (word: string) => string;
+    listenSlowA11y: string;
+    /** Rendered uppercase — stored already-uppercased. */
+    writeKicker: string;
+    writePlaceholder: string;
   };
   // Story reader + comprehension quiz. *Gloss labels render under uppercase
   // styles, so they are stored already-uppercased (Turkish with correct İ).
@@ -225,6 +248,10 @@ export interface UiStrings {
     tapWordA11y: (word: string) => string;
     testComprehension: string;
     questionsCount: (n: number) => string;
+    /** Rendered uppercase — stored already-uppercased. */
+    failGloss: string;
+    passNeeded: (need: number, total: number) => string;
+    retryQuiz: string;
   };
   // Spaced-repetition review (reuses the flashcard flow for words that are due).
   // kicker renders under an uppercase style, so it is stored already-uppercased.
@@ -235,6 +262,28 @@ export interface UiStrings {
     emptyTitle: string;
     emptyMessage: string;
     a11y: string;
+    weakTitle: string;
+    weakDue: (n: number) => string;
+    weakA11y: string;
+    weakEmptyTitle: string;
+    weakEmptyMessage: string;
+  };
+  // Milestone celebration overlay. Overlines render uppercase — stored uppercased.
+  celebrate: {
+    levelUp: string;
+    reachedLevel: (level: number) => string;
+    newStreakTier: string;
+    newBadge: string;
+  };
+  // The little mock cards on the onboarding slides.
+  onboardingDemo: {
+    unitKicker: string;
+    question: string;
+    optHello: string;
+    optThanks: string;
+    optBye: string;
+    flashHint: string;
+    homeGloss: string;
   };
   // Daily goal + reminders. *Section/label headers render uppercase, so they are
   // stored already-uppercased (Turkish with correct İ). notif* is the scheduled

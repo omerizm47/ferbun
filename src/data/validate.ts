@@ -5,9 +5,9 @@
 // __DEV__ only; it is a no-op cost in production (never called).
 
 import { courses } from './courses';
-import { getExercisesForLesson } from './exercises';
+import { getExercisesForLesson, getLessonTeachCards } from './exercises';
 import { stories } from './stories';
-import { VOCAB_THEMES, getVocabByTheme } from './vocabulary';
+import { VOCAB_THEMES, getVocabByTheme, vocabulary } from './vocabulary';
 
 /** Returns a list of content problems. Empty array = all clean. */
 export function validateContent(): string[] {
@@ -36,9 +36,14 @@ export function validateContent(): string[] {
             if (ca !== 'True' && ca !== 'False') {
               problems.push(`Exercise "${ex.id}" (true_false) correctAnswer must be "True" or "False", got "${String(ca)}".`);
             }
-          } else if (ex.type === 'translation' || ex.type === 'fill_blank') {
-            if (typeof ca !== 'string' || ca.trim() === '') {
-              problems.push(`Exercise "${ex.id}" (${ex.type}) correctAnswer must be a non-empty string.`);
+          } else if (ex.type === 'translation' || ex.type === 'fill_blank' || ex.type === 'writing') {
+            // Typed answers: one string, or a non-empty list of acceptable answers.
+            const list = Array.isArray(ca) ? ca : [ca];
+            if (list.length === 0 || list.some((a) => typeof a !== 'string' || a.trim() === '')) {
+              problems.push(`Exercise "${ex.id}" (${ex.type}) correctAnswer must be a non-empty string or list of non-empty strings.`);
+            }
+            if (ex.type === 'writing' && !(ex.questionEn || '').match(/"([^"]+)"/)) {
+              problems.push(`Exercise "${ex.id}" (writing) prompt must quote the word to write (e.g. Write "friend" in Kurdish.).`);
             }
           } else if (ex.type === 'match_pairs') {
             if (!ex.pairs || ex.pairs.length < 2) {
@@ -104,6 +109,36 @@ export function validateContent(): string[] {
   for (const theme of VOCAB_THEMES) {
     if (getVocabByTheme(theme.id).length === 0) {
       problems.push(`Vocab theme "${theme.id}" (${theme.label}) has no words.`);
+    }
+  }
+
+  // --- Unique ids (progress is keyed by id, so a duplicate silently merges two items) ---
+  const dupes = (ids: string[]) => ids.filter((id, i) => ids.indexOf(id) !== i);
+  const exerciseIds = courses.flatMap((c) =>
+    c.units.flatMap((u) => u.lessons.flatMap((l) => getExercisesForLesson(l.id).map((e) => e.id))),
+  );
+  for (const id of new Set(dupes(exerciseIds))) problems.push(`Exercise id "${id}" is used more than once.`);
+  for (const id of new Set(dupes(vocabulary.map((v) => v.id)))) problems.push(`Vocab id "${id}" is used more than once.`);
+  for (const id of new Set(dupes(stories.map((s) => s.id)))) problems.push(`Story id "${id}" is used more than once.`);
+
+  // --- Every word a lesson asks the learner to *write* must be taught first ---
+  for (const course of courses) {
+    for (const unit of course.units) {
+      for (const lesson of unit.lessons) {
+        const exercises = getExercisesForLesson(lesson.id);
+        for (const lang of ['en', 'tr'] as const) {
+          const cards = getLessonTeachCards(lesson.id, lang);
+          if (cards.length < 2) continue; // no teach phase for this lesson
+          const taught = new Set(cards.map((c) => c.ku.trim().toLowerCase()));
+          for (const ex of exercises) {
+            if (ex.type !== 'writing') continue;
+            const answer = (Array.isArray(ex.correctAnswer) ? ex.correctAnswer[0] : ex.correctAnswer).trim().toLowerCase();
+            if (!taught.has(answer)) {
+              problems.push(`Lesson "${lesson.id}" (${lang}) asks to write "${answer}" (exercise "${ex.id}") but never teaches it.`);
+            }
+          }
+        }
+      }
     }
   }
 

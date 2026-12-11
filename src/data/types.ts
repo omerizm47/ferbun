@@ -100,6 +100,8 @@ export interface UserProgress {
   completed: boolean;
   score: number;
   completedAt?: string;
+  /** Best XP ever earned on this lesson; replays only award the improvement over it. */
+  xpEarned?: number;
 }
 
 export interface VocabMastery {

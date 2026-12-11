@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, ScrollView, StyleSheet, StatusBar } from 'react-native';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -10,6 +10,7 @@ import { storyTitleGloss, storyDescription } from '../i18n/content';
 import { stories, Story } from '../data/stories';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import FocusAwareStatusBar from '../components/ui/FocusAwareStatusBar';
 import { haptics } from '../utils/haptics';
 import { useProgressStore } from '../stores/progressStore';
 import ScreenHeader from '../components/ui/ScreenHeader';
@@ -44,11 +45,12 @@ export default function StoriesListScreen() {
   const { colors: c, scheme } = useTheme();
   const { t, lang } = useLang();
   const s = useMemo(() => makeStyles(c), [c]);
-  const isStoryComplete = useProgressStore((st) => st.isStoryComplete);
+  // Subscribe to the data itself (not a getter) so a newly read story shows ✓ at once.
+  const completedStories = useProgressStore((st) => st.completedStories);
 
   return (
     <View style={s.container}>
-      <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={c.cream[50]} />
+      <FocusAwareStatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={c.cream[50]} />
       <ScreenHeader titleEn={t.stories.title} titleKu="Çîrokên Kurdî" topInset={insets.top} emblem />
       <View style={s.hintRow}>
         <Ionicons name="hand-left-outline" size={13} color={c.fire[500]} />
@@ -59,7 +61,7 @@ export default function StoriesListScreen() {
         {stories.map((story) => {
           const colors = levelColors[story.level];
           const mins = readMinutes(story);
-          const read = isStoryComplete(story.id);
+          const read = !!completedStories[story.id];
           return (
             <PressableScale
               key={story.id}

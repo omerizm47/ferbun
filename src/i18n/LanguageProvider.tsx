@@ -51,9 +51,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.setItem(STORAGE_KEY, l).catch(() => {});
   }, []);
 
+  // Persist the confirmed choice even when the learner kept the default
+  // (never tapped another option), so the picker is not shown again.
   const confirmLanguage = useCallback(() => {
     setChosen(true);
-  }, []);
+    AsyncStorage.setItem(STORAGE_KEY, lang).catch(() => {});
+  }, [lang]);
 
   const t = STRINGS[lang];
 

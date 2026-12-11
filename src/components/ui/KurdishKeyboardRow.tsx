@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { SPACING, RADIUS, ThemeColors } from '../../theme';
 import { useColors } from '../../theme/ThemeProvider';
+import { useT } from '../../i18n/LanguageProvider';
 import { haptics } from '../../utils/haptics';
 
 /**
@@ -29,6 +30,7 @@ interface Props {
 
 export default function KurdishKeyboardRow({ onInsert, showUppercase = false, onToggleCase }: Props) {
   const c = useColors();
+  const t = useT();
   const styles = useMemo(() => makeStyles(c), [c]);
 
   const chars = showUppercase ? CHARS_UPPER : CHARS_LOWER;
@@ -51,7 +53,7 @@ export default function KurdishKeyboardRow({ onInsert, showUppercase = false, on
             }}
             activeOpacity={0.65}
             accessibilityRole="button"
-            accessibilityLabel={`Insert ${char}`}
+            accessibilityLabel={t.exercises.insertLetterA11y(char)}
           >
             <Text style={styles.char}>{char}</Text>
           </TouchableOpacity>
@@ -65,7 +67,7 @@ export default function KurdishKeyboardRow({ onInsert, showUppercase = false, on
             }}
             activeOpacity={0.65}
             accessibilityRole="button"
-            accessibilityLabel={showUppercase ? 'Küçük harfe geç' : 'Büyük harfe geç'}
+            accessibilityLabel={showUppercase ? t.exercises.lowercaseA11y : t.exercises.uppercaseA11y}
           >
             <Text style={[styles.char, styles.toggleChar]}>
               {showUppercase ? 'a⇧' : 'A⇧'}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Dimensions, BackHandler } from 'react-native';
 import Animated, {
   FadeInDown, FadeInUp, ZoomIn,
   useSharedValue, useAnimatedStyle, withRepeat, withTiming, withSequence, Easing,
@@ -8,7 +8,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, RADIUS, FONT_SIZE, SHADOWS, TYPOGRAPHY, ThemeColors } from '../theme';
 import { useColors } from '../theme/ThemeProvider';
-import { useT } from '../i18n/LanguageProvider';
+import { useLang, useT } from '../i18n/LanguageProvider';
+import { upper } from '../i18n/content';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { KurdishSun, NewrozFlame, MountainSilhouette, DotPattern, KilimBorder } from '../components/ui/KurdishDecorations';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -116,34 +117,37 @@ type HeroStyles = ReturnType<typeof makeHeroStyles>;
 
 // A small mock of an exercise card — shows what a lesson looks like.
 function LearnPreview({ hs, c }: { hs: HeroStyles; c: ThemeColors }) {
+  const t = useT();
   return (
     <View style={hs.card}>
-      <Text style={hs.kicker}>UNIT 1 · GREETINGS</Text>
-      <Text style={hs.question}>What does “silav” mean?</Text>
+      <Text style={hs.kicker}>{t.onboardingDemo.unitKicker}</Text>
+      <Text style={hs.question}>{t.onboardingDemo.question}</Text>
       <View style={[hs.option, hs.optionCorrect]}>
-        <Text style={hs.optionTextCorrect}>hello</Text>
+        <Text style={hs.optionTextCorrect}>{t.onboardingDemo.optHello}</Text>
         <Ionicons name="checkmark-circle" size={18} color={c.kurdish[600]} />
       </View>
-      <View style={hs.option}><Text style={hs.optionText}>thank you</Text></View>
-      <View style={[hs.option, { marginBottom: 0 }]}><Text style={hs.optionText}>goodbye</Text></View>
+      <View style={hs.option}><Text style={hs.optionText}>{t.onboardingDemo.optThanks}</Text></View>
+      <View style={[hs.option, { marginBottom: 0 }]}><Text style={hs.optionText}>{t.onboardingDemo.optBye}</Text></View>
     </View>
   );
 }
 
 // A small mock of a flashcard.
 function WordsPreview({ hs }: { hs: HeroStyles }) {
+  const t = useT();
   return (
     <View style={hs.flashcard}>
       <Text style={hs.flashLabel}>KURDÎ</Text>
       <Text style={hs.flashWord}>roj baş</Text>
       <View style={hs.flashDivider} />
-      <Text style={hs.flashHint}>Tap to reveal — good day</Text>
+      <Text style={hs.flashHint}>{t.onboardingDemo.flashHint}</Text>
     </View>
   );
 }
 
 // A small mock of a story line with a tapped word.
 function StoriesPreview({ hs }: { hs: HeroStyles }) {
+  const t = useT();
   return (
     <View style={hs.card}>
       <Text style={hs.storyLine}>
@@ -151,7 +155,7 @@ function StoriesPreview({ hs }: { hs: HeroStyles }) {
       </Text>
       <View style={hs.tooltip}>
         <Text style={hs.tooltipKu}>mal</Text>
-        <Text style={hs.tooltipEn}>home</Text>
+        <Text style={hs.tooltipEn}>{t.onboardingDemo.homeGloss}</Text>
       </View>
     </View>
   );
@@ -207,7 +211,7 @@ const makeHeroStyles = (c: ThemeColors) => StyleSheet.create({
 export default function OnboardingScreen({ onComplete }: Props) {
   const insets = useSafeAreaInsets();
   const c = useColors();
-  const t = useT();
+  const { t, lang } = useLang();
   const s = useMemo(() => makeStyles(c), [c]);
   const hs = useMemo(() => makeHeroStyles(c), [c]);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -228,6 +232,19 @@ export default function OnboardingScreen({ onComplete }: Props) {
     haptics.selection();
     setCurrentSlide((i) => Math.max(0, i - 1));
   };
+
+  // Android hardware back steps back through the slides (this screen lives
+  // outside the navigator, so nothing else would handle it and the app would
+  // simply close). On the first slide the default behaviour applies.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (currentSlide === 0) return false;
+      haptics.selection();
+      setCurrentSlide((i) => Math.max(0, i - 1));
+      return true;
+    });
+    return () => sub.remove();
+  }, [currentSlide]);
 
   return (
     <View style={s.container}>
@@ -289,7 +306,7 @@ export default function OnboardingScreen({ onComplete }: Props) {
         <View key={currentSlide}>
           <Animated.Text entering={FadeInDown.duration(380)} style={s.titleKu}>{slide.titleKu}</Animated.Text>
           <Animated.Text entering={FadeInDown.delay(70).duration(380)} style={[s.label, { color: slide.accent }]}>
-            {copy.label}
+            {upper(copy.label, lang)}
           </Animated.Text>
           <Animated.Text entering={FadeInUp.delay(130).duration(440)} style={s.description}>
             {copy.description}

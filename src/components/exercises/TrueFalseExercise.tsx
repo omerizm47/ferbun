@@ -6,7 +6,7 @@ import { useColors } from '../../theme/ThemeProvider';
 import { Exercise } from '../../data/types';
 import { haptics } from '../../utils/haptics';
 import { useLang } from '../../i18n/LanguageProvider';
-import { exercisePrompt, exercisePromptKu } from '../../i18n/content';
+import { exercisePrompt, exercisePromptKu, upper } from '../../i18n/content';
 import QuestionPrompt from './QuestionPrompt';
 
 interface Props { exercise: Exercise; onAnswer: (correct: boolean) => void; disabled: boolean; }
@@ -55,7 +55,7 @@ export default function TrueFalseExercise({ exercise, onAnswer, disabled }: Prop
             >
               <Ionicons name={choice.icon} size={34} color={iconColor} />
               <Text style={[styles.ku, { color: iconColor }]}>{choice.ku}</Text>
-              <Text style={styles.en}>{choice.en}</Text>
+              <Text style={styles.en}>{upper(choice.en, lang)}</Text>
             </TouchableOpacity>
           );
         })}

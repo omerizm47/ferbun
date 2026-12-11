@@ -9,7 +9,7 @@ const E: Record<string, Exercise[]> = {
   l1_1: [
     { id: 'e1', lessonId: 'l1_1', type: 'multiple_choice', questionKu: 'silav', questionEn: 'What does this word mean?', options: ['hello', 'goodbye', 'thank you', 'please'], correctAnswer: 'hello', questionTr: 'Bu kelime ne demek?', optionsTr: ['merhaba', 'hoşça kal', 'teşekkürler', 'lütfen'], correctAnswerTr: 'merhaba', order: 1 },
     { id: 'e2', lessonId: 'l1_1', type: 'multiple_choice', questionEn: 'How do you say "thanks" in Kurdish?', options: ['spas', 'silav', 'heval', 'rojbaş'], correctAnswer: 'spas', questionTr: '"teşekkürler" Kürtçe nasıl denir?', optionsTr: ['spas', 'silav', 'heval', 'rojbaş'], correctAnswerTr: 'spas', order: 2 },
-    { id: 'e3', lessonId: 'l1_1', type: 'writing', questionEn: 'Write "good day" in Kurdish.', correctAnswer: 'rojbaş', questionTr: '"iyi günler" kelimesini Kürtçe yaz.', order: 3 },
+    { id: 'e3', lessonId: 'l1_1', type: 'writing', questionEn: 'Write "good day" in Kurdish.', correctAnswer: ['rojbaş', 'roj baş'], questionTr: '"iyi günler" kelimesini Kürtçe yaz.', order: 3 },
     { id: 'e4', lessonId: 'l1_1', type: 'multiple_choice', questionKu: 'heval', questionEn: 'What does this word mean?', options: ['friend', 'family', 'teacher', 'guest'], correctAnswer: 'friend', questionTr: 'Bu kelime ne demek?', optionsTr: ['arkadaş', 'aile', 'öğretmen', 'misafir'], correctAnswerTr: 'arkadaş', order: 4 },
     { id: 'e5', lessonId: 'l1_1', type: 'multiple_choice', questionKu: 'Silav li te!', questionEn: 'What does this phrase mean?', options: ['Hello to you!', 'Goodbye!', 'Thank you!', 'How are you?'], correctAnswer: 'Hello to you!', questionTr: 'Bu ifade ne demek?', optionsTr: ['Sana selam!', 'Hoşça kal!', 'Teşekkürler!', 'Nasılsın?'], correctAnswerTr: 'Sana selam!', order: 5 },
     { id: 'e6', lessonId: 'l1_1', type: 'writing', questionEn: 'Write "friend" in Kurdish.', correctAnswer: 'heval', questionTr: '"arkadaş" kelimesini Kürtçe yaz.', order: 6 },
@@ -28,7 +28,7 @@ const E: Record<string, Exercise[]> = {
   // U1L3: I am, You are (Grammar)
   l1_3: [
     { id: 'e13', lessonId: 'l1_3', type: 'multiple_choice', questionEn: 'How do you say "I am Kurdish"?', options: ['Ez kurd im.', 'Tu kurd î.', 'Ew kurd e.', 'Em kurd in.'], correctAnswer: 'Ez kurd im.', explanation: '"Ez" = I, "im" = am.', questionTr: '"Ben Kürdüm" nasıl denir?', optionsTr: ['Ez kurd im.', 'Tu kurd î.', 'Ew kurd e.', 'Em kurd in.'], correctAnswerTr: 'Ez kurd im.', explanationTr: '"Ez" = ben, "im" = "-im" eki.', order: 1 },
-    { id: 'e14', lessonId: 'l1_3', type: 'fill_blank', questionKu: 'Tu xwêndekár ____.', questionEn: 'Complete: "You are a student."', correctAnswer: 'î', questionTr: 'Tamamla: "Sen bir öğrencisin."', order: 2 },
+    { id: 'e14', lessonId: 'l1_3', type: 'fill_blank', questionKu: 'Tu xwendekar ____.', questionEn: 'Complete: "You are a student."', correctAnswer: 'î', questionTr: 'Tamamla: "Sen bir öğrencisin."', order: 2 },
     { id: 'e15', lessonId: 'l1_3', type: 'multiple_choice', questionKu: 'Ew kurd e.', questionEn: 'What does this sentence mean?', options: ['He/She is Kurdish.', 'I am Kurdish.', 'We are Kurdish.', 'You are Kurdish.'], correctAnswer: 'He/She is Kurdish.', questionTr: 'Bu cümle ne demek?', optionsTr: ['O Kürt.', 'Ben Kürdüm.', 'Biz Kürdüz.', 'Sen Kürtsün.'], correctAnswerTr: 'O Kürt.', order: 3 },
     { id: 'e16', lessonId: 'l1_3', type: 'multiple_choice', questionKu: 'Ne baş e.', questionEn: 'What does this sentence mean?', options: ['It is not good.', 'It is good.', 'It is very good.', 'Is it good?'], correctAnswer: 'It is not good.', explanation: '"Ne" goes before what is negated.', questionTr: 'Bu cümle ne demek?', optionsTr: ['İyi değil.', 'İyi.', 'Çok iyi.', 'İyi mi?'], correctAnswerTr: 'İyi değil.', explanationTr: '"Ne" olumsuzlanan şeyin önüne gelir.', order: 4 },
     { id: 'e17', lessonId: 'l1_3', type: 'fill_blank', questionKu: 'Em kurd ____.', questionEn: 'Complete: "We are Kurdish."', correctAnswer: 'in', questionTr: 'Tamamla: "Biz Kürdüz."', order: 5 },
@@ -63,7 +63,7 @@ const E: Record<string, Exercise[]> = {
     { id: 'e34', lessonId: 'l2_2', type: 'writing', questionEn: 'Write "man, husband" in Kurdish.', correctAnswer: 'mêr', questionTr: '"erkek, koca" kelimesini Kürtçe yaz.', order: 3 },
     { id: 'e35', lessonId: 'l2_2', type: 'multiple_choice', questionKu: 'mamoste', questionEn: 'What does this word mean?', options: ['teacher', 'student', 'doctor', 'friend'], correctAnswer: 'teacher', questionTr: 'Bu kelime ne demek?', optionsTr: ['öğretmen', 'öğrenci', 'doktor', 'arkadaş'], correctAnswerTr: 'öğretmen', order: 4 },
     { id: 'e36', lessonId: 'l2_2', type: 'multiple_choice', questionKu: 'şagirt', questionEn: 'What does this word mean?', options: ['student', 'teacher', 'youth', 'elder'], correctAnswer: 'student', questionTr: 'Bu kelime ne demek?', optionsTr: ['öğrenci', 'öğretmen', 'genç', 'yaşlı'], correctAnswerTr: 'öğrenci', order: 5 },
-    { id: 'e37', lessonId: 'l2_2', type: 'writing', questionEn: 'Write "people" in Kurdish.', correctAnswer: 'xelk', questionTr: '"halk" kelimesini Kürtçe yaz.', order: 6 },
+    { id: 'e37', lessonId: 'l2_2', type: 'writing', questionEn: 'Write "people" in Kurdish.', correctAnswer: ['xelk', 'gel'], questionTr: '"halk" kelimesini Kürtçe yaz.', order: 6 },
   ],
 
   // U2L3: My, Your, His (Grammar)
@@ -113,7 +113,7 @@ const E: Record<string, Exercise[]> = {
     { id: 'g31', lessonId: 'l3_3', type: 'multiple_choice', questionKu: 'Ev mal e.', questionEn: 'What does this sentence mean?', options: ['This is a house.', 'That is a house.', 'The house is big.', 'My house.'], correctAnswer: 'This is a house.', explanation: '"Ev" = this/these.', questionTr: 'Bu cümle ne demek?', optionsTr: ['Bu bir ev.', 'Şu bir ev.', 'Ev büyük.', 'Benim evim.'], correctAnswerTr: 'Bu bir ev.', explanationTr: '"Ev" = bu/bunlar.', order: 1 },
     { id: 'g32', lessonId: 'l3_3', type: 'multiple_choice', questionKu: 'Ew kitêb e.', questionEn: 'What does this sentence mean?', options: ['That is a book.', 'This is a book.', 'The book is new.', 'My book.'], correctAnswer: 'That is a book.', explanation: '"Ew" = that/those.', questionTr: 'Bu cümle ne demek?', optionsTr: ['Şu bir kitap.', 'Bu bir kitap.', 'Kitap yeni.', 'Benim kitabım.'], correctAnswerTr: 'Şu bir kitap.', explanationTr: '"Ew" = şu/şunlar.', order: 2 },
     { id: 'g33', lessonId: 'l3_3', type: 'fill_blank', questionKu: '____ mase ye.', questionEn: 'Complete: "This is a table."', correctAnswer: 'Ev', questionTr: 'Tamamla: "Bu bir masa."', order: 3 },
-    { id: 'g34', lessonId: 'l3_3', type: 'multiple_choice', questionEn: 'How do you say "These are houses" in Kurdish?', options: ['Ev xanî ne.', 'Ew xanî ne.', 'Ev xanî ye.', 'Ew mal e.'], correctAnswer: 'Ev xanî ne.', explanation: '"Ne" is the plural copula for "are."', questionTr: '"Bunlar evler" Kürtçe nasıl denir?', optionsTr: ['Ev xanî ne.', 'Ew xanî ne.', 'Ev xanî ye.', 'Ew mal e.'], correctAnswerTr: 'Ev xanî ne.', explanationTr: '"Ne", "…dirler" anlamındaki çoğul ek-fiildir.', order: 4 },
+    { id: 'g34', lessonId: 'l3_3', type: 'multiple_choice', questionEn: 'How do you say "These are houses" in Kurdish?', options: ['Ev xanî ne.', 'Ew xanî ne.', 'Ev xanî ye.', 'Ew mal e.'], correctAnswer: 'Ev xanî ne.', explanation: 'The plural copula "are" is "ne" after a vowel (xanî ne) and "in" after a consonant (mal in).', questionTr: '"Bunlar evler" Kürtçe nasıl denir?', optionsTr: ['Ev xanî ne.', 'Ew xanî ne.', 'Ev xanî ye.', 'Ew mal e.'], correctAnswerTr: 'Ev xanî ne.', explanationTr: '"…dirler" anlamındaki çoğul ek-fiil, ünlüden sonra "ne" (xanî ne), ünsüzden sonra "in" (mal in) olur.', order: 4 },
     { id: 'g35', lessonId: 'l3_3', type: 'true_false', questionKu: 'ev = that, ew = this', questionEn: 'Is this correct?', correctAnswer: 'False', explanation: '"Ev" = this/these, "ew" = that/those.', questionKuTr: 'ev = şu, ew = bu', questionTr: 'Bu doğru mu?', explanationTr: '"Ev" = bu/bunlar, "ew" = şu/şunlar.', order: 5 },
     { id: 'g36', lessonId: 'l3_3', type: 'translation', questionEn: 'Translate to Kurdish: "This is good."', correctAnswer: 'Ev baş e.', questionTr: 'Kürtçeye çevir: "Bu iyi."', order: 6 },
   ],
@@ -123,7 +123,7 @@ const E: Record<string, Exercise[]> = {
     { id: 'rv1', lessonId: 'l3_4', type: 'translation', questionEn: 'Write "bread" in Kurdish.', correctAnswer: 'nan', questionTr: '"ekmek" kelimesini Kürtçe yaz.', order: 1 },
     { id: 'rv2', lessonId: 'l3_4', type: 'multiple_choice', questionKu: 'av', questionEn: 'What does this word mean?', options: ['water', 'fire', 'milk', 'tea'], correctAnswer: 'water', questionTr: 'Bu kelime ne demek?', optionsTr: ['su', 'ateş', 'süt', 'çay'], correctAnswerTr: 'su', order: 2 },
     { id: 'rv3', lessonId: 'l3_4', type: 'multiple_choice', questionKu: 'Ev çay e.', questionEn: 'What does this sentence mean?', options: ['This is tea.', 'That is tea.', 'Tea is good.', 'I want tea.'], correctAnswer: 'This is tea.', questionTr: 'Bu cümle ne demek?', optionsTr: ['Bu çay.', 'Şu çay.', 'Çay iyi.', 'Çay istiyorum.'], correctAnswerTr: 'Bu çay.', order: 3 },
-    { id: 'rv4', lessonId: 'l3_4', type: 'translation', questionEn: 'Write "house" in Kurdish.', correctAnswer: 'mal', questionTr: '"ev" kelimesini Kürtçe yaz.', order: 4 },
+    { id: 'rv4', lessonId: 'l3_4', type: 'translation', questionEn: 'Write "house" in Kurdish.', correctAnswer: ['mal', 'xanî'], questionTr: '"ev" kelimesini Kürtçe yaz.', order: 4 },
     { id: 'rv5', lessonId: 'l3_4', type: 'multiple_choice', questionKu: 'mase', questionEn: 'What does this word mean?', options: ['table', 'chair', 'door', 'book'], correctAnswer: 'table', questionTr: 'Bu kelime ne demek?', optionsTr: ['masa', 'sandalye', 'kapı', 'kitap'], correctAnswerTr: 'masa', order: 5 },
     { id: 'rv6', lessonId: 'l3_4', type: 'fill_blank', questionKu: '____ nan e.', questionEn: 'Complete: "That is bread."', correctAnswer: 'Ew', questionTr: 'Tamamla: "Şu ekmek."', order: 6 },
   ],
@@ -158,7 +158,7 @@ const E: Record<string, Exercise[]> = {
     { id: 'gc3', lessonId: 'l4_3', type: 'fill_blank', questionKu: 'xaniyê ____', questionEn: 'Complete: "the small house"', correctAnswer: 'biçûk', questionTr: 'Tamamla: "küçük ev"', order: 3 },
     { id: 'gc4', lessonId: 'l4_3', type: 'multiple_choice', questionEn: 'How do you say "the clean room" in Kurdish?', options: ['odeya paqij', 'odê paqij', 'paqij ode', 'ode paqij'], correctAnswer: 'odeya paqij', explanation: '"Ode" is feminine, so it becomes "odeya" before an adjective.', questionTr: '"temiz oda" Kürtçe nasıl denir?', explanationTr: '"Ode" dişildir, bu yüzden sıfattan önce "odeya" olur.', order: 4 },
     { id: 'gc5', lessonId: 'l4_3', type: 'true_false', questionKu: 'paqij ode = the clean room', questionEn: 'Is this word order correct?', correctAnswer: 'False', explanation: 'In Kurdish, adjectives follow the noun: "odeya paqij."', questionKuTr: 'paqij ode = temiz oda', questionTr: 'Bu kelime sıralaması doğru mu?', explanationTr: 'Kürtçede sıfatlar isimden sonra gelir: "odeya paqij."', order: 5 },
-    { id: 'gc6', lessonId: 'l4_3', type: 'translation', questionEn: 'Translate to Kurdish: "the big house"', correctAnswer: 'xaniyê mezin', questionTr: 'Kürtçeye çevir: "büyük ev"', order: 6 },
+    { id: 'gc6', lessonId: 'l4_3', type: 'translation', questionEn: 'Translate to Kurdish: "the big house"', correctAnswer: ['xaniyê mezin', 'mala mezin'], questionTr: 'Kürtçeye çevir: "büyük ev"', order: 6 },
   ],
 
   // U4L4: Review Descriptions
@@ -168,7 +168,7 @@ const E: Record<string, Exercise[]> = {
     { id: 'rd3', lessonId: 'l4_4', type: 'multiple_choice', questionKu: 'xaniyê nû', questionEn: 'What does this phrase mean?', options: ['the new house', 'the old house', 'my house', 'a big house'], correctAnswer: 'the new house', questionTr: 'Bu ifade ne demek?', optionsTr: ['yeni ev', 'eski ev', 'benim evim', 'büyük bir ev'], correctAnswerTr: 'yeni ev', order: 3 },
     { id: 'rd4', lessonId: 'l4_4', type: 'translation', questionEn: 'Write "cold" in Kurdish.', correctAnswer: 'sar', questionTr: '"soğuk" kelimesini Kürtçe yaz.', order: 4 },
     { id: 'rd5', lessonId: 'l4_4', type: 'fill_blank', questionKu: 'kitêba ____', questionEn: 'Complete: "the old book"', correctAnswer: 'kevin', questionTr: 'Tamamla: "eski kitap"', order: 5 },
-    { id: 'rd6', lessonId: 'l4_4', type: 'multiple_choice', questionKu: 'Ew bajarê mezin e.', questionEn: 'What does this sentence mean?', options: ['That is a big city.', 'This is a small city.', 'The city is new.', 'My city is nice.'], correctAnswer: 'That is a big city.', questionTr: 'Bu cümle ne demek?', optionsTr: ['Şu büyük bir şehir.', 'Bu küçük bir şehir.', 'Şehir yeni.', 'Şehrim güzel.'], correctAnswerTr: 'Şu büyük bir şehir.', order: 6 },
+    { id: 'rd6', lessonId: 'l4_4', type: 'multiple_choice', questionKu: 'Ew bajarekî mezin e.', questionEn: 'What does this sentence mean?', options: ['That is a big city.', 'This is a small city.', 'The city is new.', 'My city is nice.'], correctAnswer: 'That is a big city.', questionTr: 'Bu cümle ne demek?', optionsTr: ['Şu büyük bir şehir.', 'Bu küçük bir şehir.', 'Şehir yeni.', 'Şehrim güzel.'], correctAnswerTr: 'Şu büyük bir şehir.', order: 6 },
   ],
 
   // U5L1: Nature
@@ -186,7 +186,7 @@ const E: Record<string, Exercise[]> = {
   l5_2: [
     { id: 'a1', lessonId: 'l5_2', type: 'multiple_choice', questionKu: 'gur', questionEn: 'What does this word mean?', options: ['wolf', 'dog', 'fox', 'bear'], correctAnswer: 'wolf', questionTr: 'Bu kelime ne demek?', optionsTr: ['kurt', 'köpek', 'tilki', 'ayı'], correctAnswerTr: 'kurt', order: 1 },
     { id: 'a2', lessonId: 'l5_2', type: 'multiple_choice', questionKu: 'hesp', questionEn: 'What does this word mean?', options: ['horse', 'donkey', 'cow', 'sheep'], correctAnswer: 'horse', questionTr: 'Bu kelime ne demek?', optionsTr: ['at', 'eşek', 'inek', 'koyun'], correctAnswerTr: 'at', order: 2 },
-    { id: 'a3', lessonId: 'l5_2', type: 'translation', questionEn: 'Write "dog" in Kurdish.', correctAnswer: 'se', questionTr: '"köpek" kelimesini Kürtçe yaz.', order: 3 },
+    { id: 'a3', lessonId: 'l5_2', type: 'translation', questionEn: 'Write "dog" in Kurdish.', correctAnswer: ['se', 'kûçik'], questionTr: '"köpek" kelimesini Kürtçe yaz.', order: 3 },
     { id: 'a4', lessonId: 'l5_2', type: 'multiple_choice', questionKu: 'pisîk', questionEn: 'What does this word mean?', options: ['cat', 'bird', 'snake', 'fish'], correctAnswer: 'cat', questionTr: 'Bu kelime ne demek?', optionsTr: ['kedi', 'kuş', 'yılan', 'balık'], correctAnswerTr: 'kedi', order: 4 },
     { id: 'a5', lessonId: 'l5_2', type: 'multiple_choice', questionEn: 'How do you say "bird" in Kurdish?', options: ['teyr', 'mar', 'mî', 'kew'], correctAnswer: 'teyr', questionTr: '"kuş" Kürtçe nasıl denir?', order: 5 },
     { id: 'a6', lessonId: 'l5_2', type: 'translation', questionEn: 'Write "fox" in Kurdish.', correctAnswer: 'rêvî', questionTr: '"tilki" kelimesini Kürtçe yaz.', order: 6 },
@@ -206,11 +206,11 @@ const E: Record<string, Exercise[]> = {
   // U5L4: Review Nature
   l5_4: [
     { id: 'rn1', lessonId: 'l5_4', type: 'translation', questionEn: 'Write "mountain" in Kurdish.', correctAnswer: 'çiya', questionTr: '"dağ" kelimesini Kürtçe yaz.', order: 1 },
-    { id: 'rn2', lessonId: 'l5_4', type: 'multiple_choice', questionKu: 'Çiyayên Kurdistanê bilind in.', questionEn: 'What does this sentence mean?', options: ['The mountains of Kurdistan are high.', 'Kurdistan has rivers.', 'The villages are small.', 'The trees are green.'], correctAnswer: 'The mountains of Kurdistan are high.', questionTr: 'Bu cümle ne demek?', optionsTr: ['Kurdistan’ın dağları yüksektir.', 'Kurdistan’ın nehirleri var.', 'Köyler küçük.', 'Ağaçlar yeşil.'], correctAnswerTr: 'Kurdistan’ın dağları yüksektir.', order: 2 },
+    { id: 'rn2', lessonId: 'l5_4', type: 'multiple_choice', questionKu: 'Çiyayên Kurdistanê bilind in.', questionEn: 'What does this sentence mean?', options: ['The mountains of Kurdistan are high.', 'Kurdistan has rivers.', 'The villages are small.', 'The trees are green.'], correctAnswer: 'The mountains of Kurdistan are high.', questionTr: 'Bu cümle ne demek?', optionsTr: ['Kürdistan’ın dağları yüksektir.', 'Kürdistan’ın nehirleri var.', 'Köyler küçük.', 'Ağaçlar yeşil.'], correctAnswerTr: 'Kürdistan’ın dağları yüksektir.', order: 2 },
     { id: 'rn3', lessonId: 'l5_4', type: 'multiple_choice', questionKu: 'gur', questionEn: 'What does this word mean?', options: ['wolf', 'fox', 'dog', 'horse'], correctAnswer: 'wolf', questionTr: 'Bu kelime ne demek?', optionsTr: ['kurt', 'tilki', 'köpek', 'at'], correctAnswerTr: 'kurt', order: 3 },
     { id: 'rn4', lessonId: 'l5_4', type: 'translation', questionEn: 'Write "autumn" in Kurdish.', correctAnswer: 'payîz', questionTr: '"sonbahar" kelimesini Kürtçe yaz.', order: 4 },
     { id: 'rn5', lessonId: 'l5_4', type: 'multiple_choice', questionKu: 'dar', questionEn: 'What does this word mean?', options: ['tree', 'stone', 'grass', 'flower'], correctAnswer: 'tree', questionTr: 'Bu kelime ne demek?', optionsTr: ['ağaç', 'taş', 'çimen', 'çiçek'], correctAnswerTr: 'ağaç', order: 5 },
-    { id: 'rn6', lessonId: 'l5_4', type: 'fill_blank', questionKu: '____ dibare.', questionEn: 'Complete: "It is raining." (rain = baran)', correctAnswer: 'Baran', questionTr: 'Tamamla: "Yağmur yağıyor." (yağmur = baran)', order: 6 },
+    { id: 'rn6', lessonId: 'l5_4', type: 'fill_blank', questionKu: '____ dibare.', questionEn: 'Complete: "It is raining."', correctAnswer: 'Baran', questionTr: 'Tamamla: "Yağmur yağıyor."', order: 6 },
   ],
 
   // U6L1: Numbers 1-10
@@ -224,7 +224,7 @@ const E: Record<string, Exercise[]> = {
     { id: 'nm7', lessonId: 'l6_1', type: 'translation', questionEn: 'Write "four" in Kurdish.', correctAnswer: 'çar', questionTr: '"dört" kelimesini Kürtçe yaz.', order: 7 },
   ],
 
-  // U6L2: Numbers 11-100
+  // U6L2: Tens, Hundred & Thousand
   l6_2: [
     { id: 'nm8', lessonId: 'l6_2', type: 'multiple_choice', questionKu: 'bîst', questionEn: 'What number is this?', options: ['20', '30', '10', '50'], correctAnswer: '20', questionTr: 'Bu hangi sayı?', order: 1 },
     { id: 'nm9', lessonId: 'l6_2', type: 'translation', questionEn: 'Write "thirty" in Kurdish.', correctAnswer: 'sî', questionTr: '"otuz" kelimesini Kürtçe yaz.', order: 2 },
@@ -234,12 +234,12 @@ const E: Record<string, Exercise[]> = {
     { id: 'nm13', lessonId: 'l6_2', type: 'multiple_choice', questionKu: 'hezar', questionEn: 'What number is this?', options: ['1000', '100', '500', '200'], correctAnswer: '1000', questionTr: 'Bu hangi sayı?', order: 6 },
   ],
 
-  // U6L3: Days & Months
+  // U6L3: Days & Time
   l6_3: [
     { id: 'dm1', lessonId: 'l6_3', type: 'multiple_choice', questionKu: 'roj', questionEn: 'What does this word mean?', options: ['day', 'night', 'week', 'month'], correctAnswer: 'day', questionTr: 'Bu kelime ne demek?', optionsTr: ['gün', 'gece', 'hafta', 'ay'], correctAnswerTr: 'gün', order: 1 },
     { id: 'dm2', lessonId: 'l6_3', type: 'multiple_choice', questionKu: 'şev', questionEn: 'What does this word mean?', options: ['night', 'day', 'morning', 'evening'], correctAnswer: 'night', questionTr: 'Bu kelime ne demek?', optionsTr: ['gece', 'gün', 'sabah', 'akşam'], correctAnswerTr: 'gece', order: 2 },
     { id: 'dm3', lessonId: 'l6_3', type: 'translation', questionEn: 'Write "week" in Kurdish.', correctAnswer: 'hefte', questionTr: '"hafta" kelimesini Kürtçe yaz.', order: 3 },
-    { id: 'dm4', lessonId: 'l6_3', type: 'multiple_choice', questionKu: 'în', questionEn: 'What day of the week is this?', options: ['Friday', 'Saturday', 'Sunday', 'Monday'], correctAnswer: 'Friday', questionTr: 'Bu hangi haftanın günü?', optionsTr: ['Cuma', 'Cumartesi', 'Pazar', 'Pazartesi'], correctAnswerTr: 'Cuma', order: 4 },
+    { id: 'dm4', lessonId: 'l6_3', type: 'multiple_choice', questionKu: 'în', questionEn: 'What day of the week is this?', options: ['Friday', 'Saturday', 'Sunday', 'Monday'], correctAnswer: 'Friday', questionTr: 'Bu, haftanın hangi günü?', optionsTr: ['Cuma', 'Cumartesi', 'Pazar', 'Pazartesi'], correctAnswerTr: 'Cuma', order: 4 },
     { id: 'dm5', lessonId: 'l6_3', type: 'multiple_choice', questionEn: 'How do you say "today" in Kurdish?', options: ['îro', 'duh', 'sibeh', 'niha'], correctAnswer: 'îro', questionTr: '"bugün" Kürtçe nasıl denir?', order: 5 },
     { id: 'dm6', lessonId: 'l6_3', type: 'translation', questionEn: 'Write "year" in Kurdish.', correctAnswer: 'sal', questionTr: '"yıl" kelimesini Kürtçe yaz.', order: 6 },
     { id: 'dm7', lessonId: 'l6_3', type: 'multiple_choice', questionKu: 'sibeh', questionEn: 'What does this word mean?', options: ['morning; tomorrow', 'evening', 'night', 'today'], correctAnswer: 'morning; tomorrow', questionTr: 'Bu kelime ne demek?', optionsTr: ['sabah; yarın', 'akşam', 'gece', 'bugün'], correctAnswerTr: 'sabah; yarın', order: 7 },
@@ -285,7 +285,7 @@ const E: Record<string, Exercise[]> = {
     { id: 'gv3', lessonId: 'l7_3', type: 'fill_blank', questionKu: 'Ew ____.',  questionEn: 'Complete: "He/She goes." (çûn → diç-)', correctAnswer: 'diçe', questionTr: 'Tamamla: "O gider." (çûn → diç-)', order: 3 },
     { id: 'gv4', lessonId: 'l7_3', type: 'multiple_choice', questionKu: 'Em naçin.', questionEn: 'What does this sentence mean?', options: ['We do not go.', 'We go.', 'We come.', 'We do not come.'], correctAnswer: 'We do not go.', explanation: 'Negative present replaces "di-" with "na-".', questionTr: 'Bu cümle ne demek?', optionsTr: ['Gitmeyiz.', 'Gideriz.', 'Geliriz.', 'Gelmeyiz.'], correctAnswerTr: 'Gitmeyiz.', explanationTr: 'Olumsuz geniş zaman "di-" yerine "na-" alır.', order: 4 },
     { id: 'gv5', lessonId: 'l7_3', type: 'multiple_choice', questionKu: 'Ez te dibînim.', questionEn: 'What does this sentence mean?', options: ['I see you.', 'You see me.', 'I know you.', 'You know me.'], correctAnswer: 'I see you.', explanation: 'dîtin → bîn- → dibînim. "Te" = you (object).', questionTr: 'Bu cümle ne demek?', optionsTr: ['Seni görüyorum.', 'Beni görüyorsun.', 'Seni tanıyorum.', 'Beni tanıyorsun.'], correctAnswerTr: 'Seni görüyorum.', explanationTr: 'dîtin → bîn- → dibînim. "Te" = sen (nesne).', order: 5 },
-    { id: 'gv6', lessonId: 'l7_3', type: 'fill_blank', questionKu: 'Ez dizanim.', questionEn: 'This means: "I ____."', correctAnswer: 'know', questionTr: 'Bu şu demek: "____."', correctAnswerTr: 'biliyorum', order: 6 },
+    { id: 'gv6', lessonId: 'l7_3', type: 'fill_blank', questionKu: 'Ez dizanim.', questionEn: 'This means: "I ____."', correctAnswer: 'know', questionTr: 'Bu şu demek: "____."', correctAnswerTr: ['biliyorum', 'bilirim'], order: 6 },
   ],
 
   // U7L4: Review Verbs
@@ -311,8 +311,8 @@ const E: Record<string, Exercise[]> = {
 
   // U8L2: Feelings & States
   l8_2: [
-    { id: 'fe1', lessonId: 'l8_2', type: 'multiple_choice', questionKu: 'kêfxweş', questionEn: 'What does this word mean?', options: ['happy', 'sad', 'angry', 'tired'], correctAnswer: 'happy', questionTr: 'Bu kelime ne demek?', optionsTr: ['mutlu', 'üzünü', 'kızgın', 'yorgun'], correctAnswerTr: 'mutlu', order: 1 },
-    { id: 'fe2', lessonId: 'l8_2', type: 'multiple_choice', questionKu: 'xemgîn', questionEn: 'What does this word mean?', options: ['sad', 'happy', 'hungry', 'thirsty'], correctAnswer: 'sad', questionTr: 'Bu kelime ne demek?', optionsTr: ['üzünü', 'mutlu', 'aç', 'susamış'], correctAnswerTr: 'üzünü', order: 2 },
+    { id: 'fe1', lessonId: 'l8_2', type: 'multiple_choice', questionKu: 'kêfxweş', questionEn: 'What does this word mean?', options: ['happy', 'sad', 'angry', 'tired'], correctAnswer: 'happy', questionTr: 'Bu kelime ne demek?', optionsTr: ['mutlu', 'üzgün', 'kızgın', 'yorgun'], correctAnswerTr: 'mutlu', order: 1 },
+    { id: 'fe2', lessonId: 'l8_2', type: 'multiple_choice', questionKu: 'xemgîn', questionEn: 'What does this word mean?', options: ['sad', 'happy', 'hungry', 'thirsty'], correctAnswer: 'sad', questionTr: 'Bu kelime ne demek?', optionsTr: ['üzgün', 'mutlu', 'aç', 'susamış'], correctAnswerTr: 'üzgün', order: 2 },
     { id: 'fe3', lessonId: 'l8_2', type: 'translation', questionEn: 'Write "hungry" in Kurdish.', correctAnswer: 'birsî', questionTr: '"aç" kelimesini Kürtçe yaz.', order: 3 },
     { id: 'fe4', lessonId: 'l8_2', type: 'multiple_choice', questionKu: 'tî', questionEn: 'What does this word mean?', options: ['thirsty', 'hungry', 'tired', 'cold'], correctAnswer: 'thirsty', questionTr: 'Bu kelime ne demek?', optionsTr: ['susamış', 'aç', 'yorgun', 'soğuk'], correctAnswerTr: 'susamış', order: 4 },
     { id: 'fe5', lessonId: 'l8_2', type: 'multiple_choice', questionKu: 'westiyayî', questionEn: 'What does this word mean?', options: ['tired', 'happy', 'angry', 'afraid'], correctAnswer: 'tired', questionTr: 'Bu kelime ne demek?', optionsTr: ['yorgun', 'mutlu', 'kızgın', 'korkmuş'], correctAnswerTr: 'yorgun', order: 5 },
@@ -325,7 +325,7 @@ const E: Record<string, Exercise[]> = {
     { id: 'gw1', lessonId: 'l8_3', type: 'multiple_choice', questionKu: 'Ez dixwazim.', questionEn: 'What does this sentence mean?', options: ['I want.', 'I can.', 'I go.', 'I know.'], correctAnswer: 'I want.', explanation: 'xwestin → xwaz- → dixwazim.', questionTr: 'Bu cümle ne demek?', optionsTr: ['İstiyorum.', 'Yapabilirim.', 'Giderim.', 'Biliyorum.'], correctAnswerTr: 'İstiyorum.', explanationTr: 'xwestin → xwaz- → dixwazim.', order: 1 },
     { id: 'gw2', lessonId: 'l8_3', type: 'multiple_choice', questionKu: 'Ez dikarim.', questionEn: 'What does this sentence mean?', options: ['I can. / I am able.', 'I want.', 'I must.', 'I should.'], correctAnswer: 'I can. / I am able.', explanation: 'karîn → kar- → dikarim.', questionTr: 'Bu cümle ne demek?', optionsTr: ['Yapabilirim. / Muktedirim.', 'İstiyorum.', 'Zorundayım.', 'Yapmalıyım.'], correctAnswerTr: 'Yapabilirim. / Muktedirim.', explanationTr: 'karîn → kar- → dikarim.', order: 2 },
     { id: 'gw3', lessonId: 'l8_3', type: 'multiple_choice', questionKu: 'Ez dixwazim biçim.', questionEn: 'What does this sentence mean?', options: ['I want to go.', 'I can go.', 'I am going.', 'I must go.'], correctAnswer: 'I want to go.', explanation: 'Xwestin is followed by the subjunctive: biçim = "that I go."', questionTr: 'Bu cümle ne demek?', optionsTr: ['Gitmek istiyorum.', 'Gidebilirim.', 'Gidiyorum.', 'Gitmeliyim.'], correctAnswerTr: 'Gitmek istiyorum.', explanationTr: 'Xwestin istek kipiyle kullanılır: biçim = "gitmem".', order: 3 },
-    { id: 'gw4', lessonId: 'l8_3', type: 'fill_blank', questionKu: 'Tu dikarî ____?', questionEn: 'Complete: "Can you speak?" (axaftin → biaxivî)', correctAnswer: 'biaxivî', questionTr: 'Tamamla: "Konuşabilir misin?" (axaftin → biaxivî)', order: 4 },
+    { id: 'gw4', lessonId: 'l8_3', type: 'fill_blank', questionKu: 'Tu dikarî ____?', questionEn: 'Complete: "Can you speak?" (axaftin → axiv-)', correctAnswer: 'biaxivî', questionTr: 'Tamamla: "Konuşabilir misin?" (axaftin → axiv-)', order: 4 },
     { id: 'gw5', lessonId: 'l8_3', type: 'true_false', questionKu: 'Ez naxwazim = I do not want', questionEn: 'Is this translation correct?', correctAnswer: 'True', explanation: 'Negative of dixwazim is naxwazim (na- replaces di-).', questionKuTr: 'Ez naxwazim = istemiyorum', questionTr: 'Bu çeviri doğru mu?', explanationTr: 'dixwazim’in olumsuzu naxwazim’dir (na-, di-’nin yerini alır).', order: 5 },
     { id: 'gw6', lessonId: 'l8_3', type: 'multiple_choice', questionKu: 'Em nikarin.', questionEn: 'What does this sentence mean?', options: ['We cannot.', 'We can.', 'We want.', 'We go.'], correctAnswer: 'We cannot.', explanation: 'Karîn uses "ni-" for negative instead of "na-".', questionTr: 'Bu cümle ne demek?', optionsTr: ['Yapamayız.', 'Yapabiliriz.', 'İsteriz.', 'Gideriz.'], correctAnswerTr: 'Yapamayız.', explanationTr: 'Karîn olumsuzda "na-" yerine "ni-" kullanır.', order: 6 },
   ],
@@ -333,7 +333,7 @@ const E: Record<string, Exercise[]> = {
   // U8L4: Review Actions
   l8_4: [
     { id: 'ra1', lessonId: 'l8_4', type: 'translation', questionEn: 'Write "to write" in Kurdish.', correctAnswer: 'nivîsandin', questionTr: '"yazmak" kelimesini Kürtçe yaz.', order: 1 },
-    { id: 'ra2', lessonId: 'l8_4', type: 'multiple_choice', questionKu: 'Ez tî me.', questionEn: 'What does this sentence mean?', options: ['I am thirsty.', 'I am hungry.', 'I am tired.', 'I am sad.'], correctAnswer: 'I am thirsty.', questionTr: 'Bu cümle ne demek?', optionsTr: ['Susadım.', 'Açım.', 'Yorgunum.', 'Üzünüm.'], correctAnswerTr: 'Susadım.', order: 2 },
+    { id: 'ra2', lessonId: 'l8_4', type: 'multiple_choice', questionKu: 'Ez tî me.', questionEn: 'What does this sentence mean?', options: ['I am thirsty.', 'I am hungry.', 'I am tired.', 'I am sad.'], correctAnswer: 'I am thirsty.', questionTr: 'Bu cümle ne demek?', optionsTr: ['Susadım.', 'Açım.', 'Yorgunum.', 'Üzgünüm.'], correctAnswerTr: 'Susadım.', order: 2 },
     { id: 'ra3', lessonId: 'l8_4', type: 'multiple_choice', questionKu: 'Ez dixwazim bixwînim.', questionEn: 'What does this sentence mean?', options: ['I want to read/study.', 'I can read.', 'I am reading.', 'I like to read.'], correctAnswer: 'I want to read/study.', questionTr: 'Bu cümle ne demek?', optionsTr: ['Okumak/ders çalışmak istiyorum.', 'Okuyabilirim.', 'Okuyorum.', 'Okumayı severim.'], correctAnswerTr: 'Okumak/ders çalışmak istiyorum.', order: 3 },
     { id: 'ra4', lessonId: 'l8_4', type: 'translation', questionEn: 'Write "happy" in Kurdish.', correctAnswer: 'kêfxweş', questionTr: '"mutlu" kelimesini Kürtçe yaz.', order: 4 },
     { id: 'ra5', lessonId: 'l8_4', type: 'multiple_choice', questionKu: 'Tu dikarî biaxivî?', questionEn: 'What does this sentence mean?', options: ['Can you speak?', 'Do you speak?', 'Will you speak?', 'Do you want to speak?'], correctAnswer: 'Can you speak?', questionTr: 'Bu cümle ne demek?', optionsTr: ['Konuşabilir misin?', 'Konuşuyor musun?', 'Konuşacak mısın?', 'Konuşmak ister misin?'], correctAnswerTr: 'Konuşabilir misin?', order: 5 },
@@ -368,7 +368,7 @@ const E: Record<string, Exercise[]> = {
     { id: 'cm14', lessonId: 'l9_3', type: 'multiple_choice', questionEn: 'How do you say "chicken" in Kurdish?', options: ['mirîşk', 'qaz', 'mange', 'golik'], correctAnswer: 'mirîşk', questionTr: '"tavuk" Kürtçe nasıl denir?', order: 2 },
     { id: 'cm15', lessonId: 'l9_3', type: 'multiple_choice', questionKu: 'mange', questionEn: 'What does this word mean?', options: ['cow', 'sheep', 'goat', 'horse'], correctAnswer: 'cow', questionTr: 'Bu kelime ne demek?', optionsTr: ['inek', 'koyun', 'keçi', 'at'], correctAnswerTr: 'inek', order: 3 },
     { id: 'cm16', lessonId: 'l9_3', type: 'true_false', questionKu: 'qaz = goose', questionEn: 'Is this translation correct?', correctAnswer: 'True', explanation: '"Qaz" means goose.', questionKuTr: 'qaz = kaz', questionTr: 'Bu çeviri doğru mu?', explanationTr: '"Qaz" kaz demek.', order: 4 },
-    { id: 'cm17', lessonId: 'l9_3', type: 'multiple_choice', questionKu: 'taşt', questionEn: 'What does this word mean?', options: ['breakfast', 'lunch', 'dinner', 'supper'], correctAnswer: 'breakfast', questionTr: 'Bu kelime ne demek?', optionsTr: ['kahvaltı', 'öğle yemeği', 'akşam yemeği', 'gece yemeği'], correctAnswerTr: 'kahvaltı', order: 5 },
+    { id: 'cm17', lessonId: 'l9_3', type: 'multiple_choice', questionKu: 'taştê', questionEn: 'What does this word mean?', options: ['breakfast', 'lunch', 'dinner', 'supper'], correctAnswer: 'breakfast', questionTr: 'Bu kelime ne demek?', optionsTr: ['kahvaltı', 'öğle yemeği', 'akşam yemeği', 'gece yemeği'], correctAnswerTr: 'kahvaltı', order: 5 },
     { id: 'cm18', lessonId: 'l9_3', type: 'translation', questionEn: 'Write "camel" in Kurdish.', correctAnswer: 'hêştir', questionTr: '"deve" kelimesini Kürtçe yaz.', order: 6 },
   ],
 
@@ -407,7 +407,7 @@ const E: Record<string, Exercise[]> = {
   // U10L3: My Hand, My Head (ezafe possessive)
   l10_3: [
     { id: 'bd13', lessonId: 'l10_3', type: 'multiple_choice', questionKu: 'Destê min', questionEn: 'What does this mean?', options: ['my hand', 'my foot', 'my head', 'your hand'], correctAnswer: 'my hand', explanation: '"dest" + "-ê" (ezafe) + "min" = my hand.', questionTr: 'Bu ne demek?', optionsTr: ['elim', 'ayağım', 'başım', 'elin'], correctAnswerTr: 'elim', explanationTr: '"dest" + "-ê" (izafe) + "min" = elim.', order: 1 },
-    { id: 'bd14', lessonId: 'l10_3', type: 'fill_blank', questionKu: 'Ser__ min mezin e.', questionEn: 'Complete: "My head is big." (Serê min)', correctAnswer: 'ê', questionTr: 'Tamamla: "Başım büyük." (Serê min)', order: 2 },
+    { id: 'bd14', lessonId: 'l10_3', type: 'fill_blank', questionKu: 'Ser__ min mezin e.', questionEn: 'Complete: "My head is big." (ezafe ending)', correctAnswer: 'ê', questionTr: 'Tamamla: "Başım büyük." (izafe eki)', order: 2 },
     { id: 'bd15', lessonId: 'l10_3', type: 'multiple_choice', questionKu: 'Çavên wê', questionEn: 'What does this mean?', options: ['her eyes', 'my eyes', 'your eyes', 'her hand'], correctAnswer: 'her eyes', explanation: '"-ên" marks a plural ezafe; "wê" = her.', questionTr: 'Bu ne demek?', optionsTr: ['onun gözleri', 'gözlerim', 'gözlerin', 'onun eli'], correctAnswerTr: 'onun gözleri', explanationTr: '"-ên" çoğul izafe; "wê" = onun.', order: 3 },
     { id: 'bd16', lessonId: 'l10_3', type: 'multiple_choice', questionEn: 'How do you say "I am sick"?', options: ['Ez nexweş im.', 'Tu nexweş î.', 'Ew nexweş e.', 'Em nexweş in.'], correctAnswer: 'Ez nexweş im.', questionTr: '"Ben hastayım" nasıl denir?', order: 4 },
     { id: 'bd17', lessonId: 'l10_3', type: 'fill_blank', questionKu: 'Ez sax ____.', questionEn: 'Complete: "I am well."', correctAnswer: 'im', questionTr: 'Tamamla: "İyiyim."', order: 5 },
@@ -452,19 +452,28 @@ export const getOrderedExercisesForLesson = (lessonId: string): Exercise[] => {
  * learners see the vocabulary before being asked to produce it. Returns clean
  * Kurdish→English pairs (deduped, capped). Empty/short lists skip the preview.
  */
+export const TEACH_CARD_LIMIT = 6;
+
 export const getLessonTeachCards = (lessonId: string, lang: Lang = 'en'): TeachCard[] => {
   const list = E[lessonId] || [];
-  const cards: TeachCard[] = [];
-  const seen = new Set<string>();
+  // Candidates in lesson order. Words the learner must later *type* (writing /
+  // translation answers) are flagged as required so the card cap can never
+  // drop them — a learner is never asked to produce a word they weren't shown.
+  const candidates: { card: TeachCard; required: boolean }[] = [];
+  const seen = new Map<string, number>();
 
-  const add = (ku?: string, en?: string) => {
+  const add = (ku?: string, en?: string, required = false) => {
     const k = (ku || '').trim();
     const e = (en || '').trim();
     if (!k || !e) return;
     const key = k.toLowerCase();
-    if (seen.has(key)) return;
-    seen.add(key);
-    cards.push({ ku: k, en: e });
+    const existing = seen.get(key);
+    if (existing !== undefined) {
+      if (required) candidates[existing].required = true;
+      return;
+    }
+    seen.set(key, candidates.length);
+    candidates.push({ card: { ku: k, en: e }, required });
   };
 
   for (const ex of list) {
@@ -481,14 +490,27 @@ export const getLessonTeachCards = (lessonId: string, lang: Lang = 'en'): TeachC
         const m = prompt.match(/"([^"]+)"/);
         if (m) add(enAnswer, m[1]);
       }
-    } else if (ex.type === 'translation' && prompt) {
+    } else if ((ex.type === 'translation' || ex.type === 'writing') && prompt) {
       // e.g. Write "good day" in Kurdish. -> answer is the Kurdish word (stays).
       const answer = Array.isArray(ex.correctAnswer) ? ex.correctAnswer[0] : ex.correctAnswer;
       const m = prompt.match(/"([^"]+)"/);
-      if (m) add(answer, m[1]);
+      if (m) add(answer, m[1], true);
     }
   }
 
-  return cards.slice(0, 6);
+  // Keep every required card, then fill the remaining slots with recognition
+  // cards, preserving lesson order.
+  const requiredCount = candidates.filter((c) => c.required).length;
+  let optionalSlots = Math.max(0, TEACH_CARD_LIMIT - requiredCount);
+  const cards: TeachCard[] = [];
+  for (const c of candidates) {
+    if (c.required) {
+      cards.push(c.card);
+    } else if (optionalSlots > 0) {
+      cards.push(c.card);
+      optionalSlots--;
+    }
+  }
+  return cards;
 };
 

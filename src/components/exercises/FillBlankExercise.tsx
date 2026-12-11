@@ -1,44 +1,46 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo } from 'react';
 import { TextInput, StyleSheet, KeyboardAvoidingView, Platform, Pressable, Keyboard } from 'react-native';
 import { SPACING, RADIUS, FONT_SIZE, SHADOWS, ThemeColors } from '../../theme';
 import { useTheme } from '../../theme/ThemeProvider';
 import { Exercise } from '../../data/types';
 import { haptics } from '../../utils/haptics';
-import { checkTypedAnswer } from '../../utils/answers';
+import { evaluateTypedAnswer } from '../../utils/answers';
+import { useKurdishTextInput } from '../../hooks/useKurdishTextInput';
+import { AnswerHandler } from './answerTypes';
 import { useLang } from '../../i18n/LanguageProvider';
 import { exercisePrompt, exercisePromptKu, resolveTypedAnswer } from '../../i18n/content';
 import QuestionPrompt from './QuestionPrompt';
 import Button from '../ui/Button';
 import KurdishKeyboardRow from '../ui/KurdishKeyboardRow';
 
-interface Props { exercise: Exercise; onAnswer: (correct: boolean) => void; disabled: boolean; }
+interface Props {
+  exercise: Exercise;
+  onAnswer: AnswerHandler;
+  disabled: boolean;
+  /** Distance from the window top to this exercise's container (header + safe area). */
+  keyboardVerticalOffset?: number;
+}
 
-export default function FillBlankExercise({ exercise, onAnswer, disabled }: Props) {
+export default function FillBlankExercise({ exercise, onAnswer, disabled, keyboardVerticalOffset = 0 }: Props) {
   const { colors: c, scheme } = useTheme();
   const { t, lang } = useLang();
   const styles = useMemo(() => makeStyles(c), [c]);
-  const [input, setInput] = useState('');
+  const { value: input, inputRef, onChangeText, onSelectionChange, insert: handleInsert } = useKurdishTextInput();
   const [submitted, setSubmitted] = useState(false);
   const [focused, setFocused] = useState(false);
   const [showUpper, setShowUpper] = useState(false);
-  const inputRef = useRef<TextInput>(null);
 
   const handleSubmit = () => {
     if (disabled || submitted || !input.trim()) return;
     Keyboard.dismiss();
     setSubmitted(true);
-    const correct = checkTypedAnswer(input, resolveTypedAnswer(exercise, lang));
-    if (correct) haptics.success(); else haptics.error();
-    onAnswer(correct);
-  };
-
-  const handleInsert = (char: string) => {
-    setInput((prev) => prev + char);
-    inputRef.current?.focus();
+    const result = evaluateTypedAnswer(input, resolveTypedAnswer(exercise, lang), { strict: true });
+    if (result.correct) haptics.success(); else haptics.error();
+    onAnswer(result.correct, result.correct && !result.exact ? { spelling: result.expected } : undefined);
   };
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.select({ ios: 'padding', android: 'height' })}>
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.select({ ios: 'padding', android: 'height' })} keyboardVerticalOffset={keyboardVerticalOffset}>
       <Pressable onPress={Keyboard.dismiss} accessible={false}>
         <QuestionPrompt kicker={`TIJE BIKE · ${t.exercises.fillKicker}`} questionKu={exercisePromptKu(exercise, lang)} questionEn={exercisePrompt(exercise, lang)} />
       </Pressable>
@@ -51,7 +53,8 @@ export default function FillBlankExercise({ exercise, onAnswer, disabled }: Prop
         cursorColor={c.fire[500]}
         keyboardAppearance={scheme === 'dark' ? 'dark' : 'light'}
         value={input}
-        onChangeText={setInput}
+        onChangeText={onChangeText}
+        onSelectionChange={onSelectionChange}
         editable={!disabled}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}

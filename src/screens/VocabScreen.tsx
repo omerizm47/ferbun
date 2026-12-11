@@ -1,16 +1,19 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, StatusBar, TextInput, TouchableOpacity, Modal, Pressable, FlatList } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TextInput, TouchableOpacity, Modal, Pressable, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SPACING, RADIUS, FONT_SIZE, SHADOWS, ThemeColors } from '../theme';
 import { useTheme } from '../theme/ThemeProvider';
 import { useLang } from '../i18n/LanguageProvider';
-import { themeLabel } from '../i18n/content';
+import { themeLabel, upper } from '../i18n/content';
+import { partOfSpeechLabel } from '../i18n/partOfSpeech';
+import { useNow } from '../hooks/useNow';
 import { getVocabByTheme, VOCAB_THEMES, vocabulary } from '../data/vocabulary';
-import { useProgressStore, selectDueVocabIds } from '../stores/progressStore';
+import { useProgressStore, selectDueVocabIds, selectWeakVocabIds } from '../stores/progressStore';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import FocusAwareStatusBar from '../components/ui/FocusAwareStatusBar';
 import { haptics } from '../utils/haptics';
 import { toIconName } from '../utils/icons';
 import { speakKurdish } from '../utils/speech';
@@ -28,7 +31,10 @@ export default function VocabScreen() {
   const s = useMemo(() => makeStyles(c), [c]);
   
   const vocabMastery = useProgressStore((st) => st.vocabMastery);
-  const dueCount = useMemo(() => selectDueVocabIds(vocabMastery).length, [vocabMastery]);
+  // Re-evaluated on focus / foreground / midnight so due reviews appear on time.
+  const now = useNow();
+  const dueCount = useMemo(() => selectDueVocabIds(vocabMastery, now).length, [vocabMastery, now]);
+  const weakCount = useMemo(() => selectWeakVocabIds(vocabMastery).length, [vocabMastery]);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedWord, setSelectedWord] = useState<any>(null);
@@ -47,35 +53,7 @@ export default function VocabScreen() {
       .replace(/ç/g, 'c');
   };
 
-  const formatPartOfSpeech = (pos: string, gender?: string) => {
-    const isTr = lang === 'tr';
-    const p = pos.toLowerCase();
-    if (p === 'f' || (p === 'noun' && gender === 'f')) {
-      return isTr ? 'dişil isim' : 'feminine noun';
-    }
-    if (p === 'm' || (p === 'noun' && gender === 'm')) {
-      return isTr ? 'eril isim' : 'masculine noun';
-    }
-    if (p === 'm/f') {
-      return isTr ? 'eril/dişil isim' : 'masculine/feminine noun';
-    }
-    if (p === 'adj') {
-      return isTr ? 'sıfat' : 'adjective';
-    }
-    if (p === 'verb') {
-      return isTr ? 'fiil' : 'verb';
-    }
-    if (p === 'noun') {
-      return isTr ? 'isim' : 'noun';
-    }
-    if (p === 'particle') {
-      return isTr ? 'edat' : 'particle';
-    }
-    if (p === 'interj') {
-      return isTr ? 'ünlem' : 'interjection';
-    }
-    return pos;
-  };
+  const formatPartOfSpeech = (pos: string, gender?: string) => partOfSpeechLabel(pos, lang, gender);
 
   const filteredWords = useMemo(() => {
     if (!searchQuery.trim() && selectedFilter === 'all') return [];
@@ -116,7 +94,7 @@ export default function VocabScreen() {
 
   return (
     <View style={s.container}>
-      <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={c.cream[50]} />
+      <FocusAwareStatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={c.cream[50]} />
       <ScreenHeader titleEn={t.vocab.title} titleKu="Peyvên Kurdî" topInset={insets.top} emblem />
       
       {/* Search Input Bar */}
@@ -124,7 +102,7 @@ export default function VocabScreen() {
         <Ionicons name="search" size={18} color={c.gray[400]} style={s.searchIcon} />
         <TextInput
           style={s.searchInput}
-          placeholder={lang === 'tr' ? 'Sözcük ara...' : 'Search words...'}
+          placeholder={lang === 'tr' ? 'Kelime ara...' : 'Search words...'}
           placeholderTextColor={c.gray[400]}
           value={searchQuery}
           onChangeText={setSearchQuery}
@@ -174,7 +152,7 @@ export default function VocabScreen() {
         </ScrollView>
       </View>
 
-      {searchQuery.length > 0 || selectedFilter !== 'all' ? (
+      {searchQuery.trim().length > 0 || selectedFilter !== 'all' ? (
         filteredWords.length === 0 ? (
           <ScrollView style={s.scroll} contentContainerStyle={s.scrollContent}>
             <View style={s.emptySearch}>
@@ -221,6 +199,24 @@ export default function VocabScreen() {
               <View style={s.reviewInfo}>
                 <Text style={s.reviewTitle}>{t.review.title}</Text>
                 <Text style={s.reviewSub}>{t.review.due(dueCount)}</Text>
+              </View>
+              <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+            </PressableScale>
+          )}
+
+          {weakCount > 0 && (
+            <PressableScale
+              style={[s.reviewBanner, s.weakBanner]}
+              onPress={() => { haptics.selection(); navigation.navigate('Flashcard', { mode: 'weak' }); }}
+              accessibilityRole="button"
+              accessibilityLabel={t.review.weakA11y}
+            >
+              <View style={s.reviewIconWrap}>
+                <Ionicons name="barbell" size={20} color="#FFFFFF" />
+              </View>
+              <View style={s.reviewInfo}>
+                <Text style={s.reviewTitle}>{t.review.weakTitle}</Text>
+                <Text style={s.reviewSub}>{t.review.weakDue(weakCount)}</Text>
               </View>
               <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
             </PressableScale>
@@ -281,7 +277,7 @@ export default function VocabScreen() {
                     <Text style={s.detailWordKu}>{selectedWord.wordKu}</Text>
                     {selectedWord.partOfSpeech && (
                       <Text style={s.detailPartOfSpeech}>
-                        {formatPartOfSpeech(selectedWord.partOfSpeech, selectedWord.gender)}
+                        {upper(formatPartOfSpeech(selectedWord.partOfSpeech, selectedWord.gender), lang)}
                       </Text>
                     )}
                   </View>
@@ -405,6 +401,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
 
   // Review banner (spaced-repetition deck)
   reviewBanner: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, backgroundColor: c.kurdish[600], borderRadius: RADIUS.lg, padding: SPACING.md, marginBottom: 12, ...SHADOWS.md },
+  weakBanner: { backgroundColor: c.fire[600] },
   reviewIconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.18)', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
   reviewInfo: { flex: 1 },
   reviewTitle: { fontSize: FONT_SIZE.md, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.2 },

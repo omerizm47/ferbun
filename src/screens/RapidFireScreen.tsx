@@ -5,7 +5,7 @@ import {
 import Animated, {
   useAnimatedStyle, useSharedValue, withTiming, withSpring, interpolate, runOnJS, ZoomIn, FadeIn
 } from 'react-native-reanimated';
-import { PanGestureHandler } from 'react-native-gesture-handler';
+import { PanGestureHandler, State } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,43 +13,49 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SPACING, RADIUS, FONT_SIZE, SHADOWS, ThemeColors, COLORS } from '../theme';
 import { useTheme } from '../theme/ThemeProvider';
 import { useLang } from '../i18n/LanguageProvider';
-import { vocabulary } from '../data/vocabulary';
+import { upper } from '../i18n/content';
+import { useProgressStore, RAPID_FIRE_HIGHSCORE_KEY } from '../stores/progressStore';
+import CelebrationOverlay, { Celebration } from '../components/ui/CelebrationOverlay';
+import { makeRapidFireCard, CardState } from '../utils/rapidFire';
 import { haptics } from '../utils/haptics';
 import { playSound } from '../utils/sounds';
 import { speakKurdish } from '../utils/speech';
 
 const { width: SCREEN_W } = Dimensions.get('window');
-
-interface CardState {
-  word: any;
-  candidateMeaning: string;
-  isCandidateCorrect: boolean;
-}
+const GAME_SECONDS = 30;
 
 export default function RapidFireScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { colors: c, scheme } = useTheme();
-  const { lang } = useLang();
+  const { t, lang } = useLang();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const recordRapidFire = useProgressStore((st) => st.recordRapidFire);
 
   const [score, setScore] = useState(0);
   const [highScore, setHighScore] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(30); // 30 seconds
+  const [timeLeft, setTimeLeft] = useState(GAME_SECONDS);
   const [gameState, setGameState] = useState<'idle' | 'playing' | 'gameover'>('idle');
   const [card, setCard] = useState<CardState | null>(null);
   const [combo, setCombo] = useState(0);
+  const [celebrations, setCelebrations] = useState<Celebration[]>([]);
 
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Refs mirror state for the swipe/timer callbacks, which can fire after the
+  // render they were created in (e.g. a fling finishing right as time runs out).
+  const gameStateRef = useRef<'idle' | 'playing' | 'gameover'>('idle');
+  const timeLeftRef = useRef(GAME_SECONDS);
+  const comboRef = useRef(0);
+  const maxComboRef = useRef(0);
+  const busyRef = useRef(false);
 
   // Load high score from AsyncStorage on mount
   useEffect(() => {
     (async () => {
       try {
-        const val = await AsyncStorage.getItem('@ferbun_rapid_fire_highscore');
-        if (val) {
-          setHighScore(parseInt(val, 10));
-        }
+        const val = await AsyncStorage.getItem(RAPID_FIRE_HIGHSCORE_KEY);
+        const parsed = val ? parseInt(val, 10) : 0;
+        if (Number.isFinite(parsed) && parsed > 0) setHighScore(parsed);
       } catch {
         // no-op
       }
@@ -60,71 +66,68 @@ export default function RapidFireScreen() {
   const updateHighScore = useCallback(async (newScore: number) => {
     setHighScore((prev) => {
       if (newScore > prev) {
-        AsyncStorage.setItem('@ferbun_rapid_fire_highscore', newScore.toString()).catch(() => {});
+        AsyncStorage.setItem(RAPID_FIRE_HIGHSCORE_KEY, newScore.toString()).catch(() => {});
         return newScore;
       }
       return prev;
     });
   }, []);
 
-  // Generate a random card
-  const generateNewCard = (): CardState => {
-    const randomIndex = Math.floor(Math.random() * vocabulary.length);
-    const word = vocabulary[randomIndex];
-    const isCorrect = Math.random() < 0.5;
-    let meaning = '';
-
-    if (isCorrect || vocabulary.length <= 1) {
-      meaning = lang === 'tr' ? word.wordTr || word.wordEn : word.wordEn;
-    } else {
-      let wrongWord = word;
-      let attempts = 0;
-      while (wrongWord.id === word.id && attempts < 10) {
-        const idx = Math.floor(Math.random() * vocabulary.length);
-        wrongWord = vocabulary[idx];
-        attempts++;
-      }
-      meaning = lang === 'tr' ? wrongWord.wordTr || wrongWord.wordEn : wrongWord.wordEn;
-    }
-
-    return {
-      word,
-      candidateMeaning: meaning,
-      isCandidateCorrect: isCorrect,
-    };
+  const setTime = (value: number) => {
+    timeLeftRef.current = value;
+    setTimeLeft(value);
   };
+
+  const endGame = useCallback(() => {
+    if (gameStateRef.current !== 'playing') return;
+    gameStateRef.current = 'gameover';
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = null;
+    timeLeftRef.current = 0;
+    setTimeLeft(0);
+    setGameState('gameover');
+    playSound('success');
+    haptics.success();
+    const { newBadgeIds } = recordRapidFire(maxComboRef.current);
+    setCelebrations(newBadgeIds.map((badgeId) => ({ kind: 'badge' as const, badgeId })));
+  }, [recordRapidFire]);
 
   // Start the game
   const startGame = () => {
     haptics.selection();
+    translateX.value = 0;
+    translateY.value = 0;
+    busyRef.current = false;
+    comboRef.current = 0;
+    maxComboRef.current = 0;
     setScore(0);
     setCombo(0);
-    setTimeLeft(30);
-    setCard(generateNewCard());
+    setTime(GAME_SECONDS);
+    setCelebrations([]);
+    setCard(makeRapidFireCard(lang));
+    gameStateRef.current = 'playing';
     setGameState('playing');
   };
 
-  // Handle countdown
+  // Countdown
   useEffect(() => {
-    if (gameState === 'playing') {
-      timerRef.current = setInterval(() => {
-        setTimeLeft((prev) => {
-          if (prev <= 1) {
-            clearInterval(timerRef.current!);
-            setGameState('gameover');
-            playSound('success'); // plays success sound when finishing
-            haptics.success();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    }
-
+    if (gameState !== 'playing') return;
+    timerRef.current = setInterval(() => {
+      const next = timeLeftRef.current - 1;
+      if (next <= 0) endGame();
+      else setTime(next);
+    }, 1000);
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
+      timerRef.current = null;
     };
-  }, [gameState]);
+  }, [gameState, endGame]);
+
+  // Leaving the screen mid-game stops everything.
+  useEffect(() => () => {
+    gameStateRef.current = 'gameover';
+    if (timerRef.current) clearInterval(timerRef.current);
+  }, []);
 
   // Save high score on game over
   useEffect(() => {
@@ -159,26 +162,33 @@ export default function RapidFireScreen() {
   });
 
   const handleChoice = (userSaysCorrect: boolean) => {
-    if (!card) return;
+    translateX.value = 0;
+    translateY.value = 0;
+    busyRef.current = false;
+    // A fling can finish after the clock ran out: it must not change the result.
+    if (!card || gameStateRef.current !== 'playing') return;
 
-    const isMatch = card.isCandidateCorrect;
-    const isUserCorrect = userSaysCorrect === isMatch;
-
-    if (isUserCorrect) {
-      setScore((s) => s + 1);
-      setCombo((c) => c + 1);
-      setTimeLeft((t) => Math.min(30, t + 1)); // reward 1 second
+    if (userSaysCorrect === card.isCandidateCorrect) {
+      setScore((n) => n + 1);
+      comboRef.current += 1;
+      maxComboRef.current = Math.max(maxComboRef.current, comboRef.current);
+      setCombo(comboRef.current);
+      setTime(Math.min(GAME_SECONDS, timeLeftRef.current + 1)); // reward 1 second
       haptics.light();
       playSound('click');
     } else {
+      comboRef.current = 0;
       setCombo(0);
-      setTimeLeft((t) => Math.max(0, t - 2)); // penalize 2 seconds
       haptics.error();
+      const next = timeLeftRef.current - 2; // penalize 2 seconds
+      if (next <= 0) {
+        endGame();
+        return;
+      }
+      setTime(next);
     }
 
-    setCard(generateNewCard());
-    translateX.value = 0;
-    translateY.value = 0;
+    setCard(makeRapidFireCard(lang));
   };
 
   const onGestureEvent = (event: any) => {
@@ -186,22 +196,28 @@ export default function RapidFireScreen() {
     translateY.value = event.nativeEvent.translationY;
   };
 
+  const springBack = () => {
+    translateX.value = withSpring(0, { damping: 15, stiffness: 120 });
+    translateY.value = withSpring(0, { damping: 15, stiffness: 120 });
+  };
+
   const onHandlerStateChange = (event: any) => {
-    if (event.nativeEvent.state === 5) { // ENDED
-      const { translationX } = event.nativeEvent;
-      if (translationX > 120) {
-        translateX.value = withTiming(SCREEN_W, { duration: 200 }, () => {
-          runOnJS(handleChoice)(true);
-        });
-      } else if (translationX < -120) {
-        translateX.value = withTiming(-SCREEN_W, { duration: 200 }, () => {
-          runOnJS(handleChoice)(false);
-        });
-      } else {
-        translateX.value = withSpring(0, { damping: 15, stiffness: 120 });
-        translateY.value = withSpring(0, { damping: 15, stiffness: 120 });
-      }
+    const { state, translationX } = event.nativeEvent;
+    if (state === State.CANCELLED || state === State.FAILED) {
+      springBack();
+      return;
     }
+    if (state !== State.END) return;
+    const right = translationX > 120;
+    const left = translationX < -120;
+    if ((!right && !left) || busyRef.current || gameStateRef.current !== 'playing') {
+      springBack();
+      return;
+    }
+    busyRef.current = true;
+    translateX.value = withTiming(right ? SCREEN_W : -SCREEN_W, { duration: 200 }, () => {
+      runOnJS(handleChoice)(right);
+    });
   };
 
   return (
@@ -214,7 +230,7 @@ export default function RapidFireScreen() {
           onPress={() => { haptics.selection(); navigation.goBack(); }}
           style={styles.closeBtn}
           accessibilityRole="button"
-          accessibilityLabel={lang === 'tr' ? 'Geri' : 'Back'}
+          accessibilityLabel={t.common.back}
         >
           <Ionicons name="close" size={24} color={c.midnight[800]} />
         </TouchableOpacity>
@@ -246,7 +262,7 @@ export default function RapidFireScreen() {
           </TouchableOpacity>
 
           <Text style={styles.highScoreText}>
-            {lang === 'tr' ? `En Yüksek Skor: ${highScore}` : `Best Score: ${highScore}`}
+            {upper(lang === 'tr' ? `En yüksek skor: ${highScore}` : `Best score: ${highScore}`, lang)}
           </Text>
         </Animated.View>
       )}
@@ -262,7 +278,7 @@ export default function RapidFireScreen() {
             {combo >= 3 && (
               <Animated.View entering={ZoomIn} style={styles.comboBadge}>
                 <Ionicons name="flame" size={14} color="#FFFFFF" />
-                <Text style={styles.comboText}>{combo} COMBO</Text>
+                <Text style={styles.comboText}>{combo} {lang === 'tr' ? 'KOMBO' : 'COMBO'}</Text>
               </Animated.View>
             )}
             <View style={styles.timeBadge}>
@@ -299,6 +315,8 @@ export default function RapidFireScreen() {
                     haptics.light();
                     speakKurdish(card.word.wordKu);
                   }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t.lesson.hearA11y(card.word.wordKu)}
                 >
                   <Ionicons name="volume-medium-outline" size={24} color={c.fire[600]} />
                 </TouchableOpacity>
@@ -345,19 +363,19 @@ export default function RapidFireScreen() {
           <View style={styles.sunWrap}>
             <Ionicons name="trophy" size={84} color="#F59E0B" />
           </View>
-          <Text style={styles.titleKu}>Yarış Bitti!</Text>
+          <Text style={styles.titleKu}>Dem qediya!</Text>
           <Text style={styles.titleEn}>
-            {lang === 'tr' ? 'Süreniz sona erdi.' : 'Time is up.'}
+            {lang === 'tr' ? 'Süren doldu.' : 'Time is up.'}
           </Text>
 
           <View style={styles.gameOverStatsCard}>
             <View style={styles.gameOverStatRow}>
-              <Text style={styles.gameOverStatLabel}>{lang === 'tr' ? 'Skorunuz' : 'Your Score'}</Text>
+              <Text style={styles.gameOverStatLabel}>{lang === 'tr' ? 'Skorun' : 'Your score'}</Text>
               <Text style={styles.gameOverStatVal}>{score}</Text>
             </View>
             <View style={styles.gameOverStatDivider} />
             <View style={styles.gameOverStatRow}>
-              <Text style={styles.gameOverStatLabel}>{lang === 'tr' ? 'En Yüksek Skor' : 'High Score'}</Text>
+              <Text style={styles.gameOverStatLabel}>{lang === 'tr' ? 'En yüksek skor' : 'High score'}</Text>
               <Text style={styles.gameOverStatVal}>{highScore}</Text>
             </View>
           </View>
@@ -378,6 +396,11 @@ export default function RapidFireScreen() {
           </TouchableOpacity>
         </Animated.View>
       )}
+
+      <CelebrationOverlay
+        celebration={celebrations[0] ?? null}
+        onDismiss={() => setCelebrations((q) => q.slice(1))}
+      />
     </View>
   );
 }

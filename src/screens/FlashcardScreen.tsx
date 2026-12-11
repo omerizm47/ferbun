@@ -1,15 +1,16 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, StatusBar, Pressable,
 } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming, withSpring, interpolate, runOnJS, FadeInUp } from 'react-native-reanimated';
-import { PanGestureHandler } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming, withSpring, interpolate, runOnJS, FadeInUp, FadeIn } from 'react-native-reanimated';
+import { PanGestureHandler, State } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { SPACING, RADIUS, FONT_SIZE, SHADOWS, TYPOGRAPHY, ThemeColors } from '../theme';
 import { useTheme } from '../theme/ThemeProvider';
 import { useLang } from '../i18n/LanguageProvider';
-import { vocabGloss, vocabExample } from '../i18n/content';
+import { vocabGloss, vocabExample, upper } from '../i18n/content';
+import { partOfSpeechLabel } from '../i18n/partOfSpeech';
 import { getVocabByTheme, getVocabById, VOCAB_THEMES } from '../data/vocabulary';
 import { VocabWord } from '../data/types';
 import { useProgressStore, selectWeakVocabIds } from '../stores/progressStore';
@@ -59,6 +60,16 @@ export default function FlashcardScreen() {
   const [isFlipped, setIsFlipped] = useState(false);
   const [knownCount, setKnownCount] = useState(0);
   const [celebrations, setCelebrations] = useState<Celebration[]>([]);
+  const [xpAwarded, setXpAwarded] = useState(0);
+  // One answer per card: a button tap during the swipe-away animation (or a
+  // double tap) must not process the same card twice or skip the next one.
+  const busyRef = useRef(false);
+  // Cards in this session that were real reviews (new to the deck or due).
+  const countedRef = useRef(0);
+  const finishedRef = useRef(false);
+  useEffect(() => {
+    busyRef.current = false;
+  }, [currentIndex]);
 
   const spin = useSharedValue(0);
   const frontStyle = useAnimatedStyle(() => ({
@@ -82,44 +93,62 @@ export default function FlashcardScreen() {
   const progress = queue.length > 0 ? currentIndex / queue.length : 0;
   const accent = themeInfo?.color || c.fire[600];
 
-  const handleKnow = () => {
+  /** Record the learner's verdict for the current card and move on. */
+  const answer = (known: boolean) => {
+    const current = queue[currentIndex];
+    if (!current) return;
     playSound('click');
-    updateVocabMastery(word.id, true);
-    if (!failedIds.has(word.id)) {
-      setKnownCount((c) => c + 1);
+    const missedThisSession = failedIds.has(current.id);
+    if (known) {
+      // A card missed earlier in this session was just shown with its answer, so
+      // "I know it" now is not evidence of memory: it stays at its reset level.
+      if (!missedThisSession) {
+        if (updateVocabMastery(current.id, true).counted) countedRef.current += 1;
+        setKnownCount((n) => n + 1);
+      }
+      haptics.success();
+      advance(false);
+    } else {
+      const { counted } = updateVocabMastery(current.id, false);
+      if (counted && !missedThisSession) countedRef.current += 1;
+      setFailedIds((prev) => {
+        const next = new Set(prev);
+        next.add(current.id);
+        return next;
+      });
+      setQueue((prev) => [...prev, current]);
+      haptics.light();
+      advance(true);
     }
-    haptics.success();
-    advance(false);
+  };
+
+  const handleKnow = () => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    answer(true);
   };
 
   const handleDontKnow = () => {
-    playSound('click');
-    updateVocabMastery(word.id, false);
-    setFailedIds((prev) => {
-      const next = new Set(prev);
-      next.add(word.id);
-      return next;
-    });
-    setQueue((prev) => [...prev, word]);
-    haptics.light();
-    advance(true);
+    if (busyRef.current) return;
+    busyRef.current = true;
+    answer(false);
   };
 
   const advance = (isAppending: boolean = false) => {
     setIsFlipped(false);
     spin.value = 0;
     if (!isAppending && currentIndex >= queue.length - 1) {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
       playSound('success');
-      const res = completeVocabReview(10);
+      // XP only when the session contained real reviews (new or due words), so
+      // re-running a deck that is not due cannot farm XP.
+      const res = completeVocabReview(countedRef.current > 0 ? 10 : 0);
+      setXpAwarded(res.xpAwarded);
       const queued: Celebration[] = [];
-      if (res.leveledUp) {
-        queued.push({ kind: 'level', level: res.newLevel });
-      }
-      if (res.newBadgeIds) {
-        res.newBadgeIds.forEach((badgeId) => {
-          queued.push({ kind: 'badge', badgeId });
-        });
-      }
+      if (res.streakMilestone) queued.push({ kind: 'streak', tier: res.streakMilestone });
+      if (res.leveledUp) queued.push({ kind: 'level', level: res.newLevel });
+      res.newBadgeIds.forEach((badgeId) => queued.push({ kind: 'badge', badgeId }));
       setCelebrations(queued);
       setCurrentIndex(queue.length); // trigger finish
     } else {
@@ -151,16 +180,12 @@ export default function FlashcardScreen() {
     return { opacity };
   });
 
-  const triggerKnow = () => {
-    handleKnow();
+  /** End of the fling animation: apply the verdict (the card is already locked). */
+  const finishSwipe = (known: boolean, finished: boolean) => {
     translateX.value = 0;
     translateY.value = 0;
-  };
-
-  const triggerDontKnow = () => {
-    handleDontKnow();
-    translateX.value = 0;
-    translateY.value = 0;
+    if (finished) answer(known);
+    else busyRef.current = false;
   };
 
   const onGestureEvent = (event: any) => {
@@ -168,22 +193,28 @@ export default function FlashcardScreen() {
     translateY.value = event.nativeEvent.translationY;
   };
 
+  const springBack = () => {
+    translateX.value = withSpring(0);
+    translateY.value = withSpring(0);
+  };
+
   const onHandlerStateChange = (event: any) => {
-    if (event.nativeEvent.state === 5) { // ENDED
-      const { translationX } = event.nativeEvent;
-      if (translationX > 120) {
-        translateX.value = withTiming(500, { duration: 250 }, () => {
-          runOnJS(triggerKnow)();
-        });
-      } else if (translationX < -120) {
-        translateX.value = withTiming(-500, { duration: 250 }, () => {
-          runOnJS(triggerDontKnow)();
-        });
-      } else {
-        translateX.value = withSpring(0);
-        translateY.value = withSpring(0);
-      }
+    const { state, translationX } = event.nativeEvent;
+    if (state === State.CANCELLED || state === State.FAILED) {
+      springBack();
+      return;
     }
+    if (state !== State.END) return;
+    const known = translationX > 120;
+    const unknown = translationX < -120;
+    if ((!known && !unknown) || busyRef.current) {
+      springBack();
+      return;
+    }
+    busyRef.current = true;
+    translateX.value = withTiming(known ? 500 : -500, { duration: 250 }, (finished) => {
+      runOnJS(finishSwipe)(known, !!finished);
+    });
   };
 
   // Empty state check
@@ -197,10 +228,10 @@ export default function FlashcardScreen() {
           <View style={{ flex: 1 }} />
         </View>
         <EmptyState
-          icon={isReview ? 'checkmark-done-circle-outline' : 'albums-outline'}
-          titleKu={isReview ? 'Baş e!' : 'Peyv tune'}
-          title={isReview ? t.review.emptyTitle : t.flashcard.noWordsTitle}
-          message={isReview ? t.review.emptyMessage : t.flashcard.noWordsMessage}
+          icon={isReview || isWeak ? 'checkmark-done-circle-outline' : 'albums-outline'}
+          titleKu={isReview || isWeak ? 'Baş e!' : 'Peyv tune'}
+          title={isReview ? t.review.emptyTitle : isWeak ? t.review.weakEmptyTitle : t.flashcard.noWordsTitle}
+          message={isReview ? t.review.emptyMessage : isWeak ? t.review.weakEmptyMessage : t.flashcard.noWordsMessage}
           actionLabel={t.common.goBack}
           onAction={() => navigation.goBack()}
         />
@@ -223,7 +254,7 @@ export default function FlashcardScreen() {
             </View>
           </View>
           <Text style={styles.finishTitle}>Baş e!</Text>
-          <Text style={styles.finishTitleEn}>{t.flashcard.reviewComplete}</Text>
+          <Text style={styles.finishTitleEn}>{upper(t.flashcard.reviewComplete, lang)}</Text>
           <View style={styles.finishKilim} pointerEvents="none">
             <KilimBorder width={120} color={c.fire[300]} />
           </View>
@@ -232,16 +263,16 @@ export default function FlashcardScreen() {
             <View style={styles.fStatBox}>
               <Ionicons name="checkmark-done" size={18} color={c.kurdish[500]} />
               <Text style={styles.fStatVal}>{knownCount}</Text>
-              <Text style={styles.fStatLabel}>{t.flashcard.known}</Text>
+              <Text style={styles.fStatLabel}>{upper(t.flashcard.known, lang)}</Text>
             </View>
             <View style={styles.fStatBox}>
               <Ionicons name="refresh" size={18} color={c.fire[500]} />
               <Text style={styles.fStatVal}>{words.length - knownCount}</Text>
-              <Text style={styles.fStatLabel}>{t.flashcard.learning}</Text>
+              <Text style={styles.fStatLabel}>{upper(t.flashcard.learning, lang)}</Text>
             </View>
             <View style={styles.fStatBox}>
               <Ionicons name="star" size={18} color={c.warning} />
-              <Text style={styles.fStatVal}>+10</Text>
+              <Text style={styles.fStatVal}>+{xpAwarded}</Text>
               <Text style={styles.fStatLabel}>{t.lesson.xpLabel}</Text>
             </View>
           </View>
@@ -282,7 +313,7 @@ export default function FlashcardScreen() {
               <KilimDiamond size={26} color={c.gray[100]} />
             </View>
             <Text style={[styles.cardLabel, { color: c.gray[300] }]}>
-              {cardDirection === 'tr_en_to_ku' ? t.flashcard.back : 'Kurdî'}
+              {cardDirection === 'tr_en_to_ku' ? upper(t.flashcard.back, lang) : 'Kurdî'}
             </Text>
             <Text style={[styles.cardWord, { color: c.gray[300] }]} numberOfLines={2} adjustsFontSizeToFit>
               {cardDirection === 'tr_en_to_ku'
@@ -338,7 +369,7 @@ export default function FlashcardScreen() {
                 </View>
 
                 <Text style={[styles.cardLabel, { color: cardDirection === 'tr_en_to_ku' ? c.kurdish[600] : accent }]}>
-                  {cardDirection === 'tr_en_to_ku' ? t.flashcard.back : 'Kurdî'}
+                  {cardDirection === 'tr_en_to_ku' ? upper(t.flashcard.back, lang) : 'Kurdî'}
                 </Text>
                 <Text style={styles.cardWord} numberOfLines={2} adjustsFontSizeToFit>
                   {cardDirection === 'tr_en_to_ku' ? vocabGloss(word, lang) : word.wordKu}
@@ -346,7 +377,7 @@ export default function FlashcardScreen() {
 
                 {cardDirection === 'tr_en_to_ku' ? (
                   <>
-                    <Text style={styles.cardPos}>{word.partOfSpeech}</Text>
+                    <Text style={styles.cardPos}>{partOfSpeechLabel(word.partOfSpeech, lang)}</Text>
                     {word.exampleKu && (
                       <View style={[styles.exampleBox, { backgroundColor: c.gray[50], borderLeftWidth: 3, borderLeftColor: c.kurdish[400] }]}>
                         <Text style={[styles.exampleEn, { color: c.midnight[800], fontStyle: 'italic' }]}>{vocabExample(word, lang)}</Text>
@@ -377,36 +408,8 @@ export default function FlashcardScreen() {
                   <KilimDiamond size={26} color={cardDirection === 'tr_en_to_ku' ? accent : c.kurdish[500]} />
                 </View>
 
-                {/* Normal Speaker Button */}
-                <TouchableOpacity
-                  style={styles.speakerBtn}
-                  onPress={(e) => {
-                    e.stopPropagation();
-                    speakKurdish(word.wordKu);
-                    haptics.light();
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Listen Kurdish pronunciation"
-                >
-                  <Ionicons name="volume-medium-outline" size={20} color={cardDirection === 'tr_en_to_ku' ? accent : c.kurdish[500]} />
-                </TouchableOpacity>
-
-                {/* Slow Speaker Button */}
-                <TouchableOpacity
-                  style={[styles.speakerBtn, { right: 58 }]}
-                  onPress={(e) => {
-                    e.stopPropagation();
-                    speakKurdish(word.wordKu, true);
-                    haptics.light();
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Listen slowly"
-                >
-                  <Ionicons name="volume-low-outline" size={20} color={cardDirection === 'tr_en_to_ku' ? accent : c.kurdish[500]} />
-                </TouchableOpacity>
-
                 <Text style={[styles.cardLabel, { color: cardDirection === 'tr_en_to_ku' ? accent : c.kurdish[600] }]}>
-                  {cardDirection === 'tr_en_to_ku' ? 'Kurdî' : t.flashcard.back}
+                  {cardDirection === 'tr_en_to_ku' ? 'Kurdî' : upper(t.flashcard.back, lang)}
                 </Text>
                 <Text style={styles.cardTranslation}>
                   {cardDirection === 'tr_en_to_ku' ? word.wordKu : vocabGloss(word, lang)}
@@ -419,7 +422,7 @@ export default function FlashcardScreen() {
                     </Text>
                   )
                 ) : (
-                  <Text style={styles.cardPos}>{word.partOfSpeech}</Text>
+                  <Text style={styles.cardPos}>{partOfSpeechLabel(word.partOfSpeech, lang)}</Text>
                 )}
 
                 {word.exampleKu && (
@@ -430,6 +433,36 @@ export default function FlashcardScreen() {
                 )}
               </Animated.View>
             </Pressable>
+
+            {/* Speaker buttons sit on top of the card as siblings of the flip
+                Pressable (a button inside a button is invalid on web and makes
+                the presses fight). Shown once the back face is turned up. */}
+            {isFlipped && (
+              <Animated.View entering={FadeIn.delay(220).duration(200)} style={styles.speakerLayer} pointerEvents="box-none">
+                <TouchableOpacity
+                  style={styles.speakerBtn}
+                  onPress={() => {
+                    speakKurdish(word.wordKu);
+                    haptics.light();
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t.lesson.hearA11y(word.wordKu)}
+                >
+                  <Ionicons name="volume-medium-outline" size={20} color={cardDirection === 'tr_en_to_ku' ? accent : c.kurdish[500]} />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.speakerBtn, { right: 58 }]}
+                  onPress={() => {
+                    speakKurdish(word.wordKu, true);
+                    haptics.light();
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t.lesson.listenSlowA11y}
+                >
+                  <Ionicons name="volume-low-outline" size={20} color={cardDirection === 'tr_en_to_ku' ? accent : c.kurdish[500]} />
+                </TouchableOpacity>
+              </Animated.View>
+            )}
           </Animated.View>
         </PanGestureHandler>
       </View>
@@ -520,6 +553,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   fStatVal: { fontSize: FONT_SIZE.xxl, fontWeight: '800', color: c.midnight[800] },
   fStatLabel: { fontSize: FONT_SIZE.xs, color: c.gray[500], textTransform: 'uppercase', letterSpacing: 0.5 },
   finishBtn: { alignSelf: 'stretch' },
+  speakerLayer: { ...StyleSheet.absoluteFillObject, zIndex: 20 },
   speakerBtn: {
     position: 'absolute',
     top: 14,

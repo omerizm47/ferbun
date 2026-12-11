@@ -60,7 +60,7 @@ export const ALL_BADGES: BadgeDef[] = [
   },
   {
     id: 'all_lessons',
-    nameKu: 'Mamosta',
+    nameKu: 'Mamoste',
     nameTr: 'Öğretmen',
     nameEn: 'Teacher',
     descTr: 'Tüm dersleri tamamla',
@@ -122,7 +122,7 @@ export const ALL_BADGES: BadgeDef[] = [
   },
   {
     id: 'vocab_50_mastered',
-    nameKu: 'Çêrvanê Peyvê',
+    nameKu: 'Parêzvanê Peyvan',
     nameTr: 'Kelime Koruyucusu',
     nameEn: 'Word Guardian',
     descTr: '50 kelimede ustalaş',
@@ -135,7 +135,7 @@ export const ALL_BADGES: BadgeDef[] = [
   // ──────────────────────────────────────────── Quality
   {
     id: 'perfect_lesson',
-    nameKu: 'Roja Bêkêmasî',
+    nameKu: 'Dersa Bêkêmasî',
     nameTr: 'Mükemmel Ders',
     nameEn: 'Perfect Lesson',
     descTr: 'Bir derste %100 al',
@@ -147,11 +147,11 @@ export const ALL_BADGES: BadgeDef[] = [
   },
   {
     id: 'combo_master',
-    nameKu: 'Şer-Komboyê',
-    nameTr: 'Combo Ustası',
+    nameKu: 'Şêrê Komboyan',
+    nameTr: 'Kombo Ustası',
     nameEn: 'Combo Master',
-    descTr: '10\'lu combo yap',
-    descEn: 'Achieve a 10-answer combo',
+    descTr: 'Üst üste 10 doğru cevap ver (ör. Kelime Maratonu’nda)',
+    descEn: 'Get 10 answers right in a row (e.g. in Rapid Fire)',
     icon: 'flame',
     motif: 'eagle',
     color: '#EF4444',

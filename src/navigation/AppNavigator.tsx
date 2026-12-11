@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { AppState, Platform } from 'react-native';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useOnboardingStore } from '../stores/onboardingStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import { scheduleDailyReminder } from '../utils/notifications';
+import { useProgressStore } from '../stores/progressStore';
+import { scheduleDailyReminder, cancelDailyReminder, hasNotificationPermission } from '../utils/notifications';
 import { useTheme } from '../theme/ThemeProvider';
 import { useLang } from '../i18n/LanguageProvider';
 import CraftedTabBar from '../components/ui/CraftedTabBar';
@@ -73,23 +75,54 @@ export default function AppNavigator() {
     };
   }, [scheme, c]);
 
-  useEffect(() => { hydrate(); }, [hydrate]);
+  const progressHydrated = useProgressStore((s) => s.hydrated);
+  const settingsHydrated = useSettingsStore((s) => s.hydrated);
+  const langRef = useRef(lang);
+  langRef.current = lang;
 
-  // Hydrate device settings on launch and (re)arm the daily reminder so it
-  // survives reinstalls / OS housekeeping. Cross-platform: scheduleDailyReminder
-  // ensures the Android channel and is a safe no-op where notifications aren't
-  // available (Expo Go / web).
+  // Read everything saved on the device exactly once, before any screen can
+  // change (and save) progress.
   useEffect(() => {
-    (async () => {
-      await useSettingsStore.getState().loadFromStorage();
-      const { notificationsEnabled, reminderHour } = useSettingsStore.getState();
-      if (notificationsEnabled) {
-        await scheduleDailyReminder(reminderHour, lang);
-      }
-    })();
-  }, [lang]);
+    hydrate();
+    useSettingsStore.getState().loadFromStorage();
+    useProgressStore.getState().loadFromStorage().then(() => {
+      useProgressStore.getState().checkStreakValidity();
+    });
+  }, [hydrate]);
 
-  if (showOnboarding === null) return <BrandSplash colors={c} />; // loading
+  // (Re)arm the rolling daily-reminder queue. If notification permission was
+  // revoked in the OS settings meanwhile, the in-app switch is turned off to
+  // match instead of pretending reminders are on.
+  const syncReminders = useCallback(async () => {
+    if (Platform.OS === 'web') return;
+    const { notificationsEnabled, reminderHour, setNotificationsEnabled } = useSettingsStore.getState();
+    if (!notificationsEnabled) return;
+    const permission = await hasNotificationPermission();
+    if (permission === null) return; // unknown right now — keep the user's setting
+    if (!permission) {
+      setNotificationsEnabled(false);
+      await cancelDailyReminder();
+      return;
+    }
+    await scheduleDailyReminder(reminderHour, langRef.current);
+  }, []);
+
+  // On launch and whenever the bridge language changes (the reminder text is localized).
+  useEffect(() => {
+    if (settingsHydrated) syncReminders();
+  }, [settingsHydrated, lang, syncReminders]);
+
+  // Coming back to the foreground: re-check the streak and top up the reminder queue.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      if (useProgressStore.getState().hydrated) useProgressStore.getState().checkStreakValidity();
+      if (useSettingsStore.getState().hydrated) syncReminders();
+    });
+    return () => sub.remove();
+  }, [syncReminders]);
+
+  if (showOnboarding === null || !progressHydrated) return <BrandSplash colors={c} />; // loading
 
   // Brand-new users pick their base language before the intro carousel, so the
   // onboarding copy is already in their language. Existing testers are past

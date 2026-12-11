@@ -1,16 +1,16 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, StyleSheet, StatusBar, ScrollView, TouchableOpacity, TextInput, Modal, Pressable, Dimensions, Alert, Switch, Linking } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Modal, Pressable, Dimensions, Alert, Switch, Linking, KeyboardAvoidingView, Keyboard, Platform, NativeSyntheticEvent, NativeScrollEvent, LayoutChangeEvent } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SPACING, RADIUS, FONT_SIZE, XP_PER_LEVEL, SHADOWS, TYPOGRAPHY, ThemeColors, DAILY_GOAL_OPTIONS, REMINDER_TIME_OPTIONS } from '../theme';
 import { useTheme, ThemeMode } from '../theme/ThemeProvider';
 import { useLang } from '../i18n/LanguageProvider';
 import { Lang } from '../i18n/types';
-import { useProgressStore } from '../stores/progressStore';
+import { useProgressStore, earnedBadgeSet } from '../stores/progressStore';
 import { getTotalLessons } from '../data/courses';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import FocusAwareStatusBar from '../components/ui/FocusAwareStatusBar';
 import AnimatedProgressBar from '../components/ui/AnimatedProgressBar';
 import { MountainSilhouette, KurdishSun } from '../components/ui/KurdishDecorations';
 import MotifTile from '../components/ui/MotifTile';
@@ -21,7 +21,8 @@ import { useOnboardingStore } from '../stores/onboardingStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { requestNotificationPermission, scheduleDailyReminder, cancelDailyReminder } from '../utils/notifications';
 import { getBadgeProgress } from '../utils/badges';
-import { stories } from '../data/stories';
+import { upper } from '../i18n/content';
+import { confirmDestructive } from '../utils/confirm';
 import BadgeCard from '../components/ui/BadgeCard';
 
 const { width: SCREEN_W } = Dimensions.get('window');
@@ -30,15 +31,15 @@ const { width: SCREEN_W } = Dimensions.get('window');
 // (see KurdishAvatar): the sun (Roj) of the Kurdistan flag, the Newroz fire, the
 // mountains, wheat of the plains, the tulip (gul/lale), the eight-point star,
 // the heart (dil), and the open book of learning. Ids kept stable for storage.
-const AVATAR_ICONS: { icon: string; label: string }[] = [
-  { icon: 'sunny', label: 'Roj (Sun)' },
-  { icon: 'flame', label: 'Agirê Newrozê' },
-  { icon: 'triangle', label: 'Çiya (Mountains)' },
-  { icon: 'leaf', label: 'Genim (Wheat)' },
-  { icon: 'flower', label: 'Gul (Tulip)' },
-  { icon: 'star', label: 'Stêrk (Star)' },
-  { icon: 'heart', label: 'Dil (Heart)' },
-  { icon: 'book', label: 'Pirtûk (Learning)' },
+const AVATAR_ICONS: { icon: string; ku: string; en: string; tr: string }[] = [
+  { icon: 'sunny', ku: 'Roj', en: 'Sun', tr: 'Güneş' },
+  { icon: 'flame', ku: 'Agirê Newrozê', en: 'Newroz fire', tr: 'Newroz ateşi' },
+  { icon: 'triangle', ku: 'Çiya', en: 'Mountains', tr: 'Dağlar' },
+  { icon: 'leaf', ku: 'Genim', en: 'Wheat', tr: 'Buğday' },
+  { icon: 'flower', ku: 'Gul', en: 'Flower', tr: 'Çiçek' },
+  { icon: 'star', ku: 'Stêrk', en: 'Star', tr: 'Yıldız' },
+  { icon: 'heart', ku: 'Dil', en: 'Heart', tr: 'Kalp' },
+  { icon: 'book', ku: 'Pirtûk', en: 'Learning', tr: 'Öğrenme' },
 ];
 
 // Palette drawn from the Kurdistan flag (red, green, yellow/gold), the
@@ -74,7 +75,8 @@ export default function ProfileScreen() {
   const { t, lang, setLang } = useLang();
   const targetLangName = lang === 'tr' ? 'Türkçe' : 'English';
   const s = useMemo(() => makeStyles(c), [c]);
-  const { displayName, setDisplayName, avatarIcon, avatarColor, setAvatar, totalXp, currentLevel, streakCount, getStreakLevel, lessonProgress, vocabMastery, completedStories, maxComboEver } = useProgressStore();
+  const progress = useProgressStore();
+  const { displayName, setDisplayName, avatarIcon, avatarColor, setAvatar, totalXp, currentLevel, streakCount, getStreakLevel, lessonProgress, vocabMastery, completedStories, maxComboEver, earnedBadgeIds, resetProgress } = progress;
   const streakLevel = getStreakLevel();
   const completed = Object.values(lessonProgress).filter((p) => p.completed).length;
   const total = getTotalLessons();
@@ -82,6 +84,15 @@ export default function ProfileScreen() {
   const progressPct = Math.round((completed / total) * 100);
 
   const [editing, setEditing] = useState(false);
+  // The header is a dark-orange gradient (light icons); once it scrolls away the
+  // cream page needs dark status-bar icons in light mode.
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const [headerScrolledAway, setHeaderScrolledAway] = useState(false);
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const away = headerHeight > 0 && e.nativeEvent.contentOffset.y > headerHeight - insets.top;
+    if (away !== headerScrolledAway) setHeaderScrolledAway(away);
+  };
+  const statusBarStyle = headerScrolledAway && scheme !== 'dark' ? 'dark-content' : 'light-content';
   const [showBadgesModal, setShowBadgesModal] = useState(false);
   const [nameInput, setNameInput] = useState(displayName);
   const [iconChoice, setIconChoice] = useState(avatarIcon);
@@ -147,33 +158,21 @@ export default function ProfileScreen() {
 
   const handleReset = () => {
     haptics.selection();
-    Alert.alert(
-      t.profile.resetTitle,
-      t.profile.resetMessage,
-      [
-        { text: t.common.cancel, style: 'cancel' },
-        {
-          text: t.profile.resetConfirm,
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await AsyncStorage.removeItem('@ferbun_progress');
-              useProgressStore.setState({
-                displayName: '',
-                totalXp: 0, currentLevel: 1, streakCount: 0, lastActiveDate: null,
-                dailyXp: 0, dailyXpDate: null,
-                lessonProgress: {}, vocabMastery: {}, completedStories: {},
-                avatarIcon: 'sunny', avatarColor: '#E85D00',
-              });
-              haptics.success();
-              navigation.navigate('Home' as never);
-            } catch {
-              haptics.error();
-            }
-          },
-        },
-      ],
-    );
+    confirmDestructive({
+      title: t.profile.resetTitle,
+      message: t.profile.resetMessage,
+      cancelText: t.common.cancel,
+      confirmText: t.profile.resetConfirm,
+      onConfirm: async () => {
+        try {
+          await resetProgress();
+          haptics.success();
+          navigation.navigate('Home' as never);
+        } catch {
+          haptics.error();
+        }
+      },
+    });
   };
 
   const STREAK_TIERS = [
@@ -209,15 +208,12 @@ export default function ProfileScreen() {
 
   const srsA11yLabel = `${t.profile.srsTitle}. ${vocabStats.learning} ${t.profile.srsLearning}, ${vocabStats.familiar} ${t.profile.srsFamiliar}, ${vocabStats.mastered} ${t.profile.statMastered}. ${t.profile.forgettingCurveTip}`;
 
-  const badgeProgress = useMemo(() => getBadgeProgress({
-    lessonProgress,
-    vocabMastery,
-    streakCount,
-    completedStories,
-    maxComboEver,
-    totalLessons: total,
-    totalStories: stories.length,
-  }), [lessonProgress, vocabMastery, streakCount, completedStories, maxComboEver, total]);
+  // Badges once earned stay earned, even if e.g. the streak later breaks.
+  const badgeProgress = useMemo(
+    () => getBadgeProgress(earnedBadgeSet({ ...progress })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lessonProgress, vocabMastery, streakCount, completedStories, maxComboEver, earnedBadgeIds],
+  );
 
   const stats = [
     {
@@ -248,11 +244,11 @@ export default function ProfileScreen() {
 
   return (
     <View style={s.container}>
-      <StatusBar barStyle="light-content" />
-      <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
+      <FocusAwareStatusBar barStyle={statusBarStyle} />
+      <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={32}>
         {/* Gradient Header */}
-        <LinearGradient colors={[c.fire[700], c.fire[900], '#3D1700']} start={{ x: 0, y: 0 }} end={{ x: 0.4, y: 1 }} style={[s.headerGradient, { paddingTop: insets.top + SPACING.lg }]}>
-          <View style={s.sunWatermark} pointerEvents="none">
+        <LinearGradient onLayout={(e: LayoutChangeEvent) => setHeaderHeight(e.nativeEvent.layout.height)} colors={[c.fire[700], c.fire[900], '#3D1700']} start={{ x: 0, y: 0 }} end={{ x: 0.4, y: 1 }} style={[s.headerGradient, { paddingTop: insets.top + SPACING.lg }]}>
+          <View style={[s.sunWatermark, { top: insets.top - 16 }]} pointerEvents="none">
             <KurdishSun size={120} color="rgba(255,255,255,0.08)" animate={true} />
           </View>
           <View style={s.headerMountain} pointerEvents="none">
@@ -284,7 +280,7 @@ export default function ProfileScreen() {
                   <Ionicons name={st.icon} size={15} color="#FFFFFF" />
                 </View>
                 <Text style={s.statVal}>{st.value}</Text>
-                <Text style={s.statSub}>{st.sub}</Text>
+                <Text style={s.statSub}>{upper(st.sub, lang)}</Text>
               </View>
             ))}
           </View>
@@ -358,7 +354,7 @@ export default function ProfileScreen() {
                 </View>
                 <View style={s.tipHeader}>
                   <Ionicons name="bulb-outline" size={14} color={c.fire[600]} style={{ marginRight: 4 }} />
-                  <Text style={s.tipTitle}>{lang === 'tr' ? 'BİLİYOR MUYDUNUZ?' : 'DID YOU KNOW?'}</Text>
+                  <Text style={s.tipTitle}>{lang === 'tr' ? 'BİLİYOR MUYDUN?' : 'DID YOU KNOW?'}</Text>
                 </View>
                 <Text style={s.tipText}>{t.profile.forgettingCurveTip}</Text>
               </View>
@@ -440,7 +436,7 @@ export default function ProfileScreen() {
                 >
                   <Ionicons name={opt.icon} size={18} color={active ? '#FFFFFF' : c.gray[500]} />
                   <Text style={[s.segmentKu, active && s.segmentLabelActive]}>{opt.ku}</Text>
-                  <Text style={[s.segmentEn, active && s.segmentSubActive]}>{label}</Text>
+                  <Text style={[s.segmentEn, active && s.segmentSubActive]}>{upper(label, lang)}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -449,7 +445,7 @@ export default function ProfileScreen() {
 
         {/* Language (the bridge language: how Kurdish is taught) */}
         <View style={s.section}>
-          <Text style={s.sectionTitle}>{t.language.settingTitle}</Text>
+          <Text style={s.sectionTitle}>{upper(t.language.settingTitle, lang)}</Text>
           <View style={s.segment}>
             {LANGUAGE_OPTIONS.map((opt) => {
               const active = lang === opt.lang;
@@ -592,7 +588,7 @@ export default function ProfileScreen() {
                 >
                   <Ionicons name="swap-horizontal-outline" size={18} color={active ? '#FFFFFF' : c.gray[500]} />
                   <Text style={[s.segmentKu, active && s.segmentLabelActive]}>{opt.ku}</Text>
-                  <Text style={[s.segmentEn, active && s.segmentSubActive]}>{opt.label}</Text>
+                  <Text style={[s.segmentEn, active && s.segmentSubActive]}>{upper(opt.label, lang)}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -624,6 +620,12 @@ export default function ProfileScreen() {
 
         <View style={{ height: 32 }} />
       </ScrollView>
+
+      {/* Once the gradient header has scrolled away, give the status bar an
+          opaque backdrop so the clock/battery never sit on top of content. */}
+      {headerScrolledAway && (
+        <View pointerEvents="none" style={[s.statusBackdrop, { height: insets.top }]} />
+      )}
 
       {/* Achievements Detail Modal */}
       <Modal
@@ -663,7 +665,7 @@ export default function ProfileScreen() {
                 {badgeProgress.filter((b) => b.earned).length} / {badgeProgress.length}
               </Text>
               <Text style={s.badgeCountLabel}>
-                {lang === 'tr' ? 'Kazanılan Rozet' : 'Badges Earned'}
+                {lang === 'tr' ? 'KAZANILAN ROZET' : 'BADGES EARNED'}
               </Text>
             </View>
 
@@ -676,8 +678,17 @@ export default function ProfileScreen() {
 
       {/* Edit profile */}
       <Modal visible={editing} transparent animationType="fade" onRequestClose={() => setEditing(false)}>
-        <Pressable style={s.modalOverlay} onPress={() => setEditing(false)}>
-          <Pressable style={s.modalCard} onPress={() => {}}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <Pressable
+          style={s.modalOverlay}
+          onPress={() => {
+            // First tap outside only hides the keyboard; it never throws away the edit.
+            if (Keyboard.isVisible()) Keyboard.dismiss();
+            else setEditing(false);
+          }}
+        >
+          <Pressable style={s.modalCard} onPress={() => Keyboard.dismiss()}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false}>
             <View style={s.previewRow}>
               <View style={[s.previewAvatar, { backgroundColor: colorChoice + '22', borderColor: colorChoice }]}>
                 <KurdishAvatar id={iconChoice} color={colorChoice} size={30} />
@@ -714,7 +725,7 @@ export default function ProfileScreen() {
                     activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
-                    accessibilityLabel={opt.label}
+                    accessibilityLabel={`${opt.ku} (${lang === 'tr' ? opt.tr : opt.en})`}
                   >
                     <KurdishAvatar id={opt.icon} color={selected ? colorChoice : c.gray[500]} size={24} />
                   </TouchableOpacity>
@@ -750,8 +761,10 @@ export default function ProfileScreen() {
                 <Text style={s.modalSaveText}>{t.common.save}</Text>
               </TouchableOpacity>
             </View>
+          </ScrollView>
           </Pressable>
         </Pressable>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
@@ -764,6 +777,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   // Header — top padding is applied inline from safe-area insets (iOS notch / Android status bar).
   headerGradient: { paddingBottom: SPACING.xl, paddingHorizontal: SPACING.lg, alignItems: 'center', borderBottomLeftRadius: 24, borderBottomRightRadius: 24, overflow: 'hidden' },
   sunWatermark: { position: 'absolute', top: -16, right: -16 },
+  statusBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: c.cream[50] },
   headerMountain: { position: 'absolute', bottom: 0, left: 0, right: 0 },
   avatarRing: { width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(255,255,255,0.15)', borderWidth: 2, borderColor: 'rgba(255,255,255,0.3)', justifyContent: 'center', alignItems: 'center', marginBottom: SPACING.sm },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -834,7 +848,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
 
   // Name editor modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', paddingHorizontal: SPACING.lg },
-  modalCard: { backgroundColor: c.white, borderRadius: RADIUS.lg, padding: SPACING.lg, ...SHADOWS.lg },
+  modalCard: { backgroundColor: c.white, borderRadius: RADIUS.lg, padding: SPACING.lg, maxHeight: '90%', ...SHADOWS.lg },
   modalTitle: { fontSize: FONT_SIZE.lg, fontWeight: '800', color: c.midnight[800] },
   modalSub: { fontSize: FONT_SIZE.xs, color: c.gray[400], marginTop: 2, marginBottom: SPACING.md },
   modalInput: { borderWidth: 2, borderColor: c.gray[200], borderRadius: RADIUS.md, padding: SPACING.md, fontSize: FONT_SIZE.lg, color: c.midnight[800], backgroundColor: c.cream[50] },
