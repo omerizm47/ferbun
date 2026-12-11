@@ -92,8 +92,7 @@ export function computeBadges(p: ProgressSnapshot): Set<string> {
  * 1. Earned first, then unearned.
  * 2. Within each group, ordered by category priority.
  */
-export function getBadgeProgress(p: ProgressSnapshot): BadgeProgress[] {
-  const earned = computeBadges(p);
+export function getBadgeProgress(earned: Set<string>): BadgeProgress[] {
   return ALL_BADGES
     .map((def) => ({ def, earned: earned.has(def.id) }))
     .sort((a, b) => {

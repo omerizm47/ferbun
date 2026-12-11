@@ -39,9 +39,16 @@
     "plugins": [
       "expo-font",
       [
+        "expo-av",
+        {
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-notifications",
         {
-          "color": "#E85D00"
+          "color": "#E85D00",
+          "icon": "./assets/notification-icon.png"
         }
       ]
     ],

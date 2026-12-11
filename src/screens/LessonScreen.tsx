@@ -1,16 +1,18 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useRef } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, StatusBar, ScrollView, Alert,
+  View, Text, TouchableOpacity, StyleSheet, StatusBar, ScrollView, LayoutChangeEvent,
 } from 'react-native';
-import Animated, { FadeInUp, FadeIn, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeInUp, FadeIn, ZoomIn, useSharedValue, useAnimatedStyle, withSequence, withSpring } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import { SPACING, RADIUS, FONT_SIZE, XP_PER_LESSON, XP_PER_PERFECT_LESSON, SHADOWS, TYPOGRAPHY, ThemeColors } from '../theme';
+import { useNavigation, useRoute, RouteProp, usePreventRemove } from '@react-navigation/native';
+import { SPACING, RADIUS, FONT_SIZE, SHADOWS, TYPOGRAPHY, ThemeColors } from '../theme';
 import { useTheme } from '../theme/ThemeProvider';
 import { useLang } from '../i18n/LanguageProvider';
-import { lessonTitle, exerciseExplanation, resolveChoices, resolveTypedAnswer } from '../i18n/content';
+import { lessonTitle, exerciseExplanation, exercisePromptKu, resolveChoices, resolveTypedAnswer } from '../i18n/content';
 import { useProgressStore } from '../stores/progressStore';
+import { Exercise } from '../data/types';
+import { Lang, UiStrings } from '../i18n/types';
 import { TaughtChrome, bilingualKicker } from '../data/chrome';
 import { useTrackContent } from '../hooks/useTrackContent';
 import { useChrome } from '../hooks/useChrome';
@@ -34,6 +36,10 @@ import TrueFalseExercise from '../components/exercises/TrueFalseExercise';
 import FillBlankExercise from '../components/exercises/FillBlankExercise';
 import WritingExercise from '../components/exercises/WritingExercise';
 import { playSound } from '../utils/sounds';
+import { AnswerMeta } from '../components/exercises/answerTypes';
+import { displayAnswer } from '../utils/answers';
+import { comboBonusXp, lessonScore, lessonXp } from '../utils/lessonScoring';
+import { confirmDestructive } from '../utils/confirm';
 
 // Combo praise. The taught half lives in the chrome table, one slot per entry,
 // so a track without those slots drops to the bridge line alone.
@@ -55,6 +61,47 @@ const LESSON_COACH_CONFIG: { icon: CoachStep['icon']; align: CoachStep['align'] 
   { icon: 'speedometer', align: 'top' },
 ];
 
+const firstAnswer = (v: string | string[] | undefined): string => (Array.isArray(v) ? v[0] : v) ?? '';
+
+/**
+ * Taught line (left) and its meaning (right) for the "needs review" list at
+ * the end of a lesson, always in the learner's bridge language.
+ */
+function resolveMistakePair(ex: Exercise, lang: Lang, t: UiStrings): { ku: string; gloss: string } {
+  if (ex.type === 'true_false') {
+    return {
+      ku: exercisePromptKu(ex, lang) ?? '',
+      gloss: ex.correctAnswer === 'True' ? t.exercises.true : t.exercises.false,
+    };
+  }
+  if (ex.type === 'match_pairs' && ex.pairs) {
+    return {
+      ku: ex.pairs.map((p) => p.ku).join(', '),
+      gloss: ex.pairs.map((p) => (lang === 'tr' && p.tr ? p.tr : p.en)).join(', '),
+    };
+  }
+  if (ex.questionKu) {
+    const ku = exercisePromptKu(ex, lang) ?? ex.questionKu;
+    const gloss = firstAnswer(lang === 'tr' && ex.correctAnswerTr !== undefined ? ex.correctAnswerTr : ex.correctAnswer);
+    return { ku, gloss };
+  }
+  const ku = firstAnswer(ex.correctAnswer);
+  const question = (lang === 'tr' ? ex.questionTr : ex.questionEn) || ex.questionEn || '';
+  const match = question.match(/["'«“](.+?)["'»”]/);
+  let gloss = match ? match[1] : question;
+  if (!match) {
+    gloss = gloss
+      .replace(/Translate to Kurdish:\s*/i, '')
+      .replace(/Kürtçeye çevir:\s*/i, '')
+      .replace(/How do you say\s*/i, '')
+      .replace(/\s*in Kurdish\??/i, '')
+      .replace(/\s*Kürtçe nasıl denir\??/i, '')
+      .replace(/Tamamla:\s*/i, '')
+      .replace(/Complete:\s*/i, '');
+  }
+  return { ku, gloss };
+}
+
 export default function LessonScreen() {
   const navigation = useNavigation();
   const route = useRoute<RoutePropType>();
@@ -75,12 +122,14 @@ export default function LessonScreen() {
   const [sessionExercises, setSessionExercises] = useState(() => exercises);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
-  const [mistakeCount, setMistakeCount] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
+  const [xpAwarded, setXpAwarded] = useState(0);
+  const [spellingNote, setSpellingNote] = useState<string | null>(null);
+  const [headerHeight, setHeaderHeight] = useState(0);
   const [showFeedback, setShowFeedback] = useState(false);
   const [lastCorrect, setLastCorrect] = useState(false);
-  const [lastExact, setLastExact] = useState(true);
   const [celebrations, setCelebrations] = useState<Celebration[]>([]);
+  const [mistakeExerciseIds, setMistakeExerciseIds] = useState<string[]>([]);
 
   // Combo system state
   const [comboCount, setComboCount] = useState(0);
@@ -88,91 +137,109 @@ export default function LessonScreen() {
   const [endedCombo, setEndedCombo] = useState(0);
   const [currentEncouragement, setCurrentEncouragement] = useState<Encouragement | null>(null);
 
+  // Guards against double taps: one verdict per question, one advance per verdict,
+  // one completion per lesson.
+  const answerLockRef = useRef(false);
+  const finishedRef = useRef(false);
+  const comboRef = useRef(0);
+
+  // Combo pulse animation
+  const comboPulse = useSharedValue(1);
+  const comboPulseStyle = useAnimatedStyle(() => ({ transform: [{ scale: comboPulse.value }] }));
+
   const progress = exercises.length > 0 ? Math.min(1, correctCount / exercises.length) : 0;
 
-  // Confirm before discarding an in-progress practice run (≥1 answer given,
-  // not yet finished). Teach phase / empty state / pre-first-answer exit freely.
-  const handleClose = useCallback(() => {
-    const answered = currentIndex > 0 || showFeedback;
-    if (phase === 'practice' && answered && !isFinished) {
-      haptics.selection();
-      Alert.alert(
-        t.lesson.quitTitle,
-        t.lesson.quitMessage,
-        [
-          { text: t.lesson.keepGoing, style: 'cancel' },
-          { text: t.lesson.quit, style: 'destructive', onPress: () => navigation.goBack() },
-        ],
-      );
-    } else {
-      navigation.goBack();
-    }
-  }, [phase, currentIndex, showFeedback, isFinished, navigation, t]);
+  // Confirm before discarding an in-progress practice run (at least one answer
+  // given, not yet finished), for the close button, the Android back button and
+  // gestures alike. Teach phase / empty state / pre-first-answer exit freely.
+  const hasProgress = phase === 'practice' && (currentIndex > 0 || showFeedback) && !isFinished;
+  usePreventRemove(hasProgress, ({ data }) => {
+    haptics.selection();
+    confirmDestructive({
+      title: t.lesson.quitTitle,
+      message: t.lesson.quitMessage,
+      cancelText: t.lesson.keepGoing,
+      confirmText: t.lesson.quit,
+      onConfirm: () => navigation.dispatch(data.action),
+    });
+  });
 
-  const handleAnswer = useCallback((correct: boolean, opts?: { exact?: boolean }) => {
+  const handleClose = useCallback(() => {
+    navigation.goBack();
+  }, [navigation]);
+
+  const handleAnswer = useCallback((correct: boolean, meta?: AnswerMeta) => {
+    if (answerLockRef.current) return;
+    answerLockRef.current = true;
     setLastCorrect(correct);
-    setLastExact(opts?.exact ?? true);
+    setSpellingNote(correct && meta?.spelling ? meta.spelling : null);
     setShowFeedback(true);
     if (correct) {
       playSound('correct');
-      setCorrectCount((c) => c + 1);
-      setComboCount((prev) => {
-        const next = prev + 1;
-        if (next > maxCombo) {
-          setMaxCombo(next);
-        }
-        if (next >= 3) {
-          const rand = ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
-          setCurrentEncouragement(rand);
-        }
-        return next;
-      });
+      setCorrectCount((n) => n + 1);
+      const next = comboRef.current + 1;
+      comboRef.current = next;
+      setComboCount(next);
+      setMaxCombo((m) => Math.max(m, next));
+      if (next >= 3) {
+        setCurrentEncouragement(ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)]);
+        // Pulse the combo counter
+        comboPulse.value = withSequence(
+          withSpring(1.4, { damping: 6, stiffness: 220 }),
+          withSpring(1, { damping: 10, stiffness: 180 }),
+        );
+      }
       setEndedCombo(0);
     } else {
       playSound('wrong');
-      setMistakeCount((m) => m + 1);
+      // Track which exercises were missed (for the score and the review list),
+      // then re-queue the exercise so it must still be answered correctly.
+      const id = sessionExercises[currentIndex]?.id;
+      setMistakeExerciseIds((prev) => (id && !prev.includes(id) ? [...prev, id] : prev));
       setSessionExercises((prev) => [...prev, prev[currentIndex]]);
-      setComboCount((prev) => {
-        if (prev >= 3) {
-          setEndedCombo(prev);
-        } else {
-          setEndedCombo(0);
-        }
-        return 0;
-      });
+      const ended = comboRef.current;
+      comboRef.current = 0;
+      setComboCount(0);
+      setEndedCombo(ended >= 3 ? ended : 0);
       setCurrentEncouragement(null);
     }
-  }, [currentIndex, maxCombo]);
+  }, [currentIndex, sessionExercises, comboPulse]);
 
   const handleNext = useCallback(() => {
+    // Only advance once per answered question (a fast double tap would skip one).
+    if (!answerLockRef.current) return;
+    answerLockRef.current = false;
     haptics.medium();
     setShowFeedback(false);
     setEndedCombo(0);
+    setSpellingNote(null);
     if (currentIndex + 1 >= sessionExercises.length) {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
       playSound('success');
+      const score = lessonScore(exercises.length, mistakeExerciseIds.length);
+      const missedKu = mistakeExerciseIds
+        .map((id) => exercises.find((e) => e.id === id))
+        .filter((e): e is Exercise => !!e)
+        .map((e) => resolveMistakePair(e, lang, t).ku);
+      const result = completeLesson(lessonId, score, lessonXp(score, maxCombo), maxCombo, {
+        taught: teachCards.map((card) => card.ku),
+        missed: missedKu,
+      });
+      setXpAwarded(result.xpAwarded);
       setIsFinished(true);
-      const score = exercises.length > 0
-        ? Math.max(0, Math.round((exercises.length - mistakeCount) / exercises.length * 100))
-        : 100;
-      const xpBase = score === 100 ? XP_PER_PERFECT_LESSON : XP_PER_LESSON;
-      const comboBonusXp = maxCombo >= 10 ? 5 : (maxCombo >= 5 ? 3 : 0);
-      const totalXp = xpBase + comboBonusXp;
-      
-      const result = completeLesson(lessonId, score, totalXp, maxCombo);
-      // Queue any milestone celebrations to play over the finish screen.
+      // Queue any milestone celebrations to play before the finish screen.
       const queued: Celebration[] = [];
       if (result.streakMilestone) queued.push({ kind: 'streak', tier: result.streakMilestone });
       if (result.leveledUp) queued.push({ kind: 'level', level: result.newLevel });
-      if (result.newBadgeIds) {
-        result.newBadgeIds.forEach((badgeId) => queued.push({ kind: 'badge', badgeId }));
-      }
+      result.newBadgeIds.forEach((badgeId) => queued.push({ kind: 'badge', badgeId }));
       setCelebrations(queued);
       if (queued.length === 0) haptics.success();
     } else {
       playSound('click');
       setCurrentIndex((i) => i + 1);
     }
-  }, [currentIndex, sessionExercises.length, exercises.length, mistakeCount, maxCombo, lessonId, completeLesson]);
+  }, [currentIndex, sessionExercises.length, exercises, mistakeExerciseIds, maxCombo, lessonId, completeLesson, teachCards, lang, t]);
 
   const coach = useCoachMarks(CM_LESSON_KEY, LESSON_COACH_CONFIG.length, !!lesson && exercises.length > 0);
   const coachSteps = LESSON_COACH_CONFIG.map((cfg, i) => ({ ...cfg, ...t.lesson.coach[i] }));
@@ -216,12 +283,8 @@ export default function LessonScreen() {
   }
 
   if (isFinished) {
-    const finalScore = exercises.length > 0
-      ? Math.max(0, Math.round((exercises.length - mistakeCount) / exercises.length * 100))
-      : 100;
-    const xpBase = finalScore === 100 ? XP_PER_PERFECT_LESSON : XP_PER_LESSON;
-    const comboBonusXp = maxCombo >= 10 ? 5 : (maxCombo >= 5 ? 3 : 0);
-    const totalXpEarned = xpBase + comboBonusXp;
+    const finalScore = lessonScore(exercises.length, mistakeExerciseIds.length);
+    const comboBonus = xpAwarded > 0 ? Math.min(comboBonusXp(maxCombo), xpAwarded) : 0;
     const messages = [
       { min: 0, text: t.lesson.finishMessages.min0, icon: 'refresh' as const },
       { min: 50, text: t.lesson.finishMessages.min50, icon: 'trending-up' as const },
@@ -230,62 +293,92 @@ export default function LessonScreen() {
     ];
     const msg = [...messages].reverse().find((m) => finalScore >= m.min)!;
 
+    // Milestone celebrations play first; the finish screen (and its entrance
+    // animations) follows once they are dismissed.
+    const hasCelebration = celebrations.length > 0;
+
     return (
-      <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-        <View style={styles.finishScreen}>
-          <Animated.View entering={ZoomIn.duration(320)} style={styles.medalWrap}>
-            <View style={styles.medalRays} pointerEvents="none">
-              <KurdishSun size={150} color={c.fire[200]} />
-            </View>
-            <LinearGradient
-              colors={[c.fire[400], c.fire[600], c.fire[800]]}
-              start={{ x: 0.1, y: 0 }}
-              end={{ x: 0.9, y: 1 }}
-              style={styles.medal}
-            >
-              <Ionicons name={msg.icon} size={56} color="#FFFFFF" />
-            </LinearGradient>
-          </Animated.View>
-          {chrome.congratsTitle ? <Text style={styles.finishTitleKu}>{chrome.congratsTitle}</Text> : null}
-          <Text style={styles.finishTitleEn}>{t.lesson.complete}</Text>
-          <View style={styles.finishKilim} pointerEvents="none">
-            <KilimBorder width={120} color={c.fire[300]} />
-          </View>
-          <Text style={styles.finishMessage}>{msg.text}</Text>
-          {maxCombo >= 3 && (
-            <Animated.View entering={ZoomIn.delay(300)} style={styles.finishComboBanner}>
-              <NewrozFlame size={24} intensity={3} />
-              <Text style={styles.finishComboText}>
-                {lang === 'tr' ? `En Yüksek Kombo: ${maxCombo} Doğru 🔥` : `Max Combo: ${maxCombo} Correct 🔥`}
-              </Text>
+      <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom, backgroundColor: hasCelebration ? '#020617' : c.cream[50] }]}>
+        {hasCelebration ? (
+          <CelebrationOverlay
+            celebration={celebrations[0] ?? null}
+            onDismiss={() => setCelebrations((q) => q.slice(1))}
+          />
+        ) : (
+          <ScrollView style={styles.finishScrollView} contentContainerStyle={styles.finishScroll} showsVerticalScrollIndicator={false}>
+            <Animated.View entering={ZoomIn.duration(320)} style={styles.medalWrap}>
+              <View style={styles.medalRays} pointerEvents="none">
+                <KurdishSun size={110} color={c.fire[200]} />
+              </View>
+              <LinearGradient
+                colors={[c.fire[400], c.fire[600], c.fire[800]]}
+                start={{ x: 0.1, y: 0 }}
+                end={{ x: 0.9, y: 1 }}
+                style={styles.medal}
+              >
+                <Ionicons name={msg.icon} size={36} color="#FFFFFF" />
+              </LinearGradient>
             </Animated.View>
-          )}
-          <View style={styles.finishStats}>
-            <View style={styles.statBox}>
-              <Ionicons name="ribbon" size={18} color={c.fire[500]} />
-              <Text style={styles.statValue}>{finalScore}%</Text>
-              <UpperText style={styles.statLabel}>{t.lesson.scoreLabel}</UpperText>
+            {chrome.congratsTitle ? <Text style={styles.finishTitleKu}>{chrome.congratsTitle}</Text> : null}
+            <Text style={styles.finishTitleEn}>{t.lesson.complete}</Text>
+            <View style={styles.finishKilim} pointerEvents="none">
+              <KilimBorder width={120} color={c.fire[300]} />
             </View>
-            <View style={styles.statBox}>
-              <Ionicons name="checkmark-done" size={18} color={c.kurdish[500]} />
-              <Text style={styles.statValue}>{exercises.length}/{exercises.length}</Text>
-              <UpperText style={styles.statLabel}>{t.lesson.correctLabel}</UpperText>
+            <Text style={styles.finishMessage}>{msg.text}</Text>
+            {maxCombo >= 3 && (
+              <Animated.View entering={ZoomIn.delay(300)} style={styles.finishComboBanner}>
+                <NewrozFlame size={20} intensity={3} />
+                <Text style={styles.finishComboText}>{t.lesson.maxCombo(maxCombo)}</Text>
+              </Animated.View>
+            )}
+            {/* Lesson result: wrong exercises list */}
+            {mistakeExerciseIds.length > 0 && (
+              <Animated.View entering={FadeInUp.delay(400).duration(350)} style={styles.mistakesBox}>
+                <Text style={styles.mistakesLabel}>{t.lesson.mistakesTitle}</Text>
+                <ScrollView style={styles.mistakesScroll} nestedScrollEnabled showsVerticalScrollIndicator={false}>
+                  {mistakeExerciseIds.slice(0, 5).map((id) => {
+                    const ex = exercises.find((e) => e.id === id);
+                    if (!ex) return null;
+                    const pair = resolveMistakePair(ex, lang, t);
+                    return (
+                      <View key={id} style={styles.mistakeRow}>
+                        <Text style={styles.mistakeKu}>{pair.ku}</Text>
+                        <Text style={styles.mistakeEn}>{pair.gloss}</Text>
+                      </View>
+                    );
+                  })}
+                </ScrollView>
+                {mistakeExerciseIds.length > 5 && (
+                  <Text style={styles.mistakeMore}>{t.lesson.moreMistakes(mistakeExerciseIds.length - 5)}</Text>
+                )}
+              </Animated.View>
+            )}
+            <View style={styles.finishStats}>
+              <View style={styles.statBox}>
+                <Ionicons name="ribbon" size={18} color={c.fire[500]} />
+                <Text style={styles.statValue}>{finalScore}%</Text>
+                <UpperText style={styles.statLabel}>{t.lesson.scoreLabel}</UpperText>
+              </View>
+              <View style={styles.statBox}>
+                <Ionicons name="checkmark-done" size={18} color={c.kurdish[500]} />
+                <Text style={styles.statValue}>{exercises.length - mistakeExerciseIds.length}/{exercises.length}</Text>
+                <UpperText style={styles.statLabel}>{t.lesson.correctLabel}</UpperText>
+              </View>
+              <View style={styles.statBox}>
+                <Ionicons name="star" size={18} color={c.warning} />
+                <Text style={styles.statValue}>+{xpAwarded}</Text>
+                <UpperText style={styles.statLabel}>{t.lesson.xpLabel}</UpperText>
+                {comboBonus > 0 && (
+                  <Text style={styles.bonusText}>+{comboBonus} {lang === 'tr' ? 'XP Bonusu' : 'XP Bonus'}</Text>
+                )}
+              </View>
             </View>
-            <View style={styles.statBox}>
-              <Ionicons name="star" size={18} color={c.warning} />
-              <Text style={styles.statValue}>+{totalXpEarned}</Text>
-              <UpperText style={styles.statLabel}>{t.lesson.xpLabel}</UpperText>
-              {comboBonusXp > 0 && (
-                <Text style={styles.bonusText}>+{comboBonusXp} {lang === 'tr' ? 'XP Bonusu' : 'XP Bonus'}</Text>
-              )}
-            </View>
-          </View>
-          <Button label={t.common.continue} icon="arrow-forward" iconPosition="right" onPress={() => navigation.goBack()} style={styles.finishBtn} />
-        </View>
-        <CelebrationOverlay
-          celebration={celebrations[0] ?? null}
-          onDismiss={() => setCelebrations((q) => q.slice(1))}
-        />
+            {xpAwarded === 0 && (
+              <Text style={styles.replayHint}>{t.lesson.replayXpHint}</Text>
+            )}
+            <Button label={t.common.continue} icon="arrow-forward" iconPosition="right" onPress={() => navigation.goBack()} style={styles.finishBtn} />
+          </ScrollView>
+        )}
       </View>
     );
   }
@@ -327,21 +420,25 @@ export default function LessonScreen() {
   }
 
   const currentExercise = sessionExercises[currentIndex];
+  // The exercise area starts below the safe area and the header; keyboard
+  // avoidance inside it needs that distance to compute the real overlap.
+  const keyboardOffset = insets.top + headerHeight;
+  const onHeaderLayout = (e: LayoutChangeEvent) => setHeaderHeight(e.nativeEvent.layout.height);
 
   const renderExercise = () => {
     switch (currentExercise.type) {
       case 'multiple_choice':
         return <MultipleChoiceExercise exercise={currentExercise} onAnswer={handleAnswer} disabled={showFeedback} />;
       case 'translation':
-        return <TranslationExercise exercise={currentExercise} onAnswer={handleAnswer} disabled={showFeedback} />;
+        return <TranslationExercise exercise={currentExercise} onAnswer={handleAnswer} disabled={showFeedback} keyboardVerticalOffset={keyboardOffset} />;
       case 'match_pairs':
         return <MatchPairsExercise exercise={currentExercise} onAnswer={handleAnswer} disabled={showFeedback} />;
       case 'true_false':
         return <TrueFalseExercise exercise={currentExercise} onAnswer={handleAnswer} disabled={showFeedback} />;
       case 'fill_blank':
-        return <FillBlankExercise exercise={currentExercise} onAnswer={handleAnswer} disabled={showFeedback} />;
+        return <FillBlankExercise exercise={currentExercise} onAnswer={handleAnswer} disabled={showFeedback} keyboardVerticalOffset={keyboardOffset} />;
       case 'writing':
-        return <WritingExercise exercise={currentExercise} onAnswer={handleAnswer} disabled={showFeedback} />;
+        return <WritingExercise exercise={currentExercise} onAnswer={handleAnswer} disabled={showFeedback} keyboardVerticalOffset={keyboardOffset} />;
       default:
         return null;
     }
@@ -350,7 +447,7 @@ export default function LessonScreen() {
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <StatusBar barStyle={barStyle} />
-      <View style={styles.header}>
+      <View style={styles.header} onLayout={onHeaderLayout}>
         <TouchableOpacity onPress={handleClose} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel={t.lesson.closeLessonA11y}>
           <Ionicons name="close" size={28} color={c.gray[600]} />
         </TouchableOpacity>
@@ -358,7 +455,7 @@ export default function LessonScreen() {
           <AnimatedProgressBar progress={progress} height={10} fillColor={c.fire[500]} minFill={0.02} />
         </View>
         {comboCount >= 3 && (
-          <Animated.View entering={ZoomIn.duration(200)} style={styles.headerCombo}>
+          <Animated.View entering={ZoomIn.duration(200)} style={[styles.headerCombo, comboPulseStyle]}>
             <NewrozFlame size={20} intensity={2} />
             <Text style={styles.headerComboText}>{comboCount}</Text>
           </Animated.View>
@@ -366,7 +463,7 @@ export default function LessonScreen() {
         <Text style={styles.counterText}>{currentIndex + 1}/{sessionExercises.length}</Text>
       </View>
 
-      <View style={styles.exerciseArea} key={`${currentIndex}-${currentExercise.id}`}>
+      <View style={[styles.exerciseArea, { paddingBottom: showFeedback ? 0 : Math.max(12, insets.bottom) }]} key={`${currentIndex}-${currentExercise.id}`}>
         {renderExercise()}
       </View>
 
@@ -391,15 +488,11 @@ export default function LessonScreen() {
               </View>
             </Animated.View>
           )}
-          {lastCorrect && !lastExact && (
+          {lastCorrect && spellingNote && (
             <View style={styles.spellingTipBox}>
               <Text style={styles.spellingTipLabel}>{bilingualKicker(chrome.spellingLabel, t.exercises.correctSpelling)}</Text>
-              <Text style={styles.spellingTipText}>
-                {(() => {
-                  const ans = resolveTypedAnswer(currentExercise, lang);
-                  return Array.isArray(ans) ? ans[0] : ans;
-                })()}
-              </Text>
+              <Text style={styles.spellingTipText}>{spellingNote}</Text>
+              <Text style={styles.spellingHint}>{t.lesson.spellingHint}</Text>
             </View>
           )}
           {!lastCorrect && (
@@ -407,9 +500,7 @@ export default function LessonScreen() {
               {endedCombo >= 3 && (
                 <Animated.View entering={FadeInUp.duration(300)} style={styles.comboBrokenBadge}>
                   <Ionicons name="flame-outline" size={14} color={c.gray[400]} />
-                  <UpperText style={styles.comboBrokenText}>
-                    {lang === 'tr' ? `Kombo bitti (En Yüksek: ${endedCombo})` : `Combo broke (Max: ${endedCombo})`}
-                  </UpperText>
+                  <Text style={styles.comboBrokenText}>{t.lesson.comboBroke(endedCombo)}</Text>
                 </Animated.View>
               )}
               <Text style={styles.correctAnswerLabel}>{bilingualKicker(chrome.correctAnswerLabel, t.exercises.correctAnswer)}</Text>
@@ -426,7 +517,7 @@ export default function LessonScreen() {
                     return Array.isArray(correct) ? correct.join(', ') : correct;
                   }
                   const ans = resolveTypedAnswer(currentExercise, lang);
-                  return Array.isArray(ans) ? ans.join(', ') : ans;
+                  return displayAnswer(ans);
                 })()}
               </Text>
             </View>
@@ -481,20 +572,39 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   spellingTipBox: { backgroundColor: c.white, padding: SPACING.md, borderRadius: RADIUS.md, marginBottom: SPACING.sm, borderLeftWidth: 3, borderLeftColor: c.success },
   spellingTipLabel: { fontSize: 10, fontWeight: '700', color: c.successText, letterSpacing: 1, marginBottom: 4 },
   spellingTipText: { fontSize: FONT_SIZE.lg, fontWeight: '800', color: c.midnight[800] },
+  spellingHint: { fontSize: FONT_SIZE.sm, color: c.gray[600], marginTop: 6, lineHeight: 18 },
+  replayHint: { fontSize: FONT_SIZE.sm, color: c.gray[500], textAlign: 'center', marginBottom: SPACING.md },
   explanationText: { fontSize: FONT_SIZE.sm, color: c.gray[600], marginBottom: SPACING.md, lineHeight: 20, backgroundColor: c.tintSoft, padding: SPACING.md, borderRadius: RADIUS.md },
-  finishScreen: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: SPACING.xl, backgroundColor: c.cream[50] },
-  medalWrap: { width: 150, height: 150, justifyContent: 'center', alignItems: 'center', marginBottom: SPACING.lg },
+  finishScrollView: { flex: 1, width: '100%' },
+  finishScroll: { flexGrow: 1, alignItems: 'center', paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm, paddingBottom: SPACING.lg },
+  medalWrap: { width: 110, height: 110, justifyContent: 'center', alignItems: 'center', marginBottom: SPACING.xs },
   medalRays: { position: 'absolute', opacity: 0.55 },
-  medal: { width: 96, height: 96, borderRadius: 48, justifyContent: 'center', alignItems: 'center', ...SHADOWS.lg },
-  finishTitleKu: { fontSize: FONT_SIZE.xxxl, fontWeight: '800', color: c.fire[600], letterSpacing: -0.5 },
-  finishTitleEn: { fontSize: 11, fontWeight: '700', color: c.gray[500], textTransform: 'uppercase', letterSpacing: 2, marginTop: 2 },
-  finishKilim: { marginVertical: SPACING.md, opacity: 0.9 },
-  finishMessage: { fontSize: FONT_SIZE.md, color: c.gray[600], textAlign: 'center', marginBottom: SPACING.xl },
-  finishStats: { flexDirection: 'row', gap: SPACING.md, marginBottom: SPACING.xl, alignSelf: 'stretch', justifyContent: 'center' },
-  statBox: { flex: 1, alignItems: 'center', backgroundColor: c.white, paddingVertical: SPACING.lg, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: c.gray[100], gap: 4, ...SHADOWS.sm, maxWidth: 110 },
-  statValue: { fontSize: FONT_SIZE.xl, fontWeight: '800', color: c.midnight[800] },
-  statLabel: { fontSize: FONT_SIZE.xs, color: c.gray[500], textTransform: 'uppercase', letterSpacing: 0.5 },
-  finishBtn: { alignSelf: 'stretch' },
+  medal: { width: 70, height: 70, borderRadius: 35, justifyContent: 'center', alignItems: 'center', ...SHADOWS.md },
+  finishTitleKu: { fontSize: FONT_SIZE.xxl, fontWeight: '800', color: c.fire[600], letterSpacing: -0.5 },
+  finishTitleEn: { fontSize: 10, fontWeight: '700', color: c.gray[500], textTransform: 'uppercase', letterSpacing: 2, marginTop: 1 },
+  finishKilim: { marginVertical: SPACING.xs, opacity: 0.9 },
+  finishMessage: { fontSize: FONT_SIZE.sm, color: c.gray[600], textAlign: 'center', marginBottom: SPACING.md },
+  finishStats: { flexDirection: 'row', gap: SPACING.sm, marginBottom: SPACING.md, alignSelf: 'stretch', justifyContent: 'center' },
+  statBox: { flex: 1, alignItems: 'center', backgroundColor: c.white, paddingVertical: SPACING.md, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: c.gray[100], gap: 2, ...SHADOWS.sm, maxWidth: 100 },
+  statValue: { fontSize: FONT_SIZE.lg, fontWeight: '800', color: c.midnight[800] },
+  statLabel: { fontSize: 10, color: c.gray[500], textTransform: 'uppercase', letterSpacing: 0.5 },
+  finishBtn: { alignSelf: 'stretch', marginTop: 'auto' },
+
+  // Lesson result: wrong exercises (theme-aware colors)
+  mistakesBox: {
+    alignSelf: 'stretch', backgroundColor: c.white, borderRadius: RADIUS.lg,
+    borderWidth: 1, borderColor: c.gray[200], padding: SPACING.sm, marginBottom: SPACING.md,
+    ...SHADOWS.sm,
+  },
+  mistakesScroll: { maxHeight: 85 },
+  mistakesLabel: { fontSize: 10, fontWeight: '800', color: c.fire[600], letterSpacing: 1, marginBottom: SPACING.sm },
+  mistakeRow: {
+    flexDirection: 'row', alignItems: 'center', gap: SPACING.sm,
+    paddingVertical: 8, borderTopWidth: 1, borderTopColor: c.gray[100],
+  },
+  mistakeKu: { fontSize: FONT_SIZE.md, fontWeight: '800', color: c.midnight[800], flex: 1 },
+  mistakeEn: { fontSize: FONT_SIZE.xs, color: c.gray[500], flex: 1, textAlign: 'right', fontStyle: 'italic' },
+  mistakeMore: { fontSize: FONT_SIZE.xs, color: c.fire[600], fontWeight: '700', marginTop: SPACING.sm, textAlign: 'center' },
 
   headerCombo: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.fireSoft, paddingHorizontal: 8, paddingVertical: 4, borderRadius: RADIUS.full, borderWidth: 1, borderColor: c.fireSoftBorder, gap: 2, marginRight: 4 },
   headerComboText: { fontSize: 13, fontWeight: '800', color: c.fire[600] },

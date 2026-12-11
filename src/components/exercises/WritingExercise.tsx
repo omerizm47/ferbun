@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, Pressable, Keyboard } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
@@ -6,7 +6,10 @@ import { SPACING, RADIUS, FONT_SIZE, SHADOWS, TYPOGRAPHY, ThemeColors } from '..
 import { useTheme } from '../../theme/ThemeProvider';
 import { Exercise } from '../../data/types';
 import { haptics } from '../../utils/haptics';
-import { gradeTypedAnswer } from '../../utils/answers';
+import { evaluateTypedAnswer } from '../../utils/answers';
+import { useKurdishTextInput } from '../../hooks/useKurdishTextInput';
+import { useTrackContent } from '../../hooks/useTrackContent';
+import { AnswerHandler } from './answerTypes';
 import { useLang } from '../../i18n/LanguageProvider';
 import { exercisePrompt, resolveTypedAnswer } from '../../i18n/content';
 import { useChrome } from '../../hooks/useChrome';
@@ -24,20 +27,22 @@ import KurdishKeyboardRow from '../ui/KurdishKeyboardRow';
 
 interface Props {
   exercise: Exercise;
-  onAnswer: (correct: boolean, opts?: { exact?: boolean }) => void;
+  onAnswer: AnswerHandler;
+  /** Distance from the window top to this exercise's container (header + safe area). */
+  keyboardVerticalOffset?: number;
   disabled: boolean;
 }
 
-export default function WritingExercise({ exercise, onAnswer, disabled }: Props) {
+export default function WritingExercise({ exercise, onAnswer, disabled, keyboardVerticalOffset = 0 }: Props) {
   const { colors: c, scheme } = useTheme();
   const { t, lang } = useLang();
   const chrome = useChrome();
+  const { vocabulary } = useTrackContent();
   const styles = useMemo(() => makeStyles(c), [c]);
-  const [input, setInput] = useState('');
+  const { value: input, inputRef, onChangeText, onSelectionChange, insert: handleInsert } = useKurdishTextInput();
   const [submitted, setSubmitted] = useState(false);
   const [focused, setFocused] = useState(false);
   const [showUpper, setShowUpper] = useState(false);
-  const inputRef = useRef<TextInput>(null);
 
   const meaning = exercisePrompt(exercise, lang); // TR or EN meaning to display
 
@@ -48,20 +53,16 @@ export default function WritingExercise({ exercise, onAnswer, disabled }: Props)
     if (!input.trim()) { inputRef.current?.focus(); return; }
     Keyboard.dismiss();
     setSubmitted(true);
-    const grade = gradeTypedAnswer(input, resolveTypedAnswer(exercise, lang));
-    if (grade.correct) haptics.success(); else haptics.error();
-    onAnswer(grade.correct, { exact: grade.exact });
-  };
-
-  const handleInsert = (char: string) => {
-    setInput((prev) => prev + char);
-    inputRef.current?.focus();
+    const result = evaluateTypedAnswer(input, resolveTypedAnswer(exercise, lang), { vocabulary });
+    if (result.correct) haptics.success(); else haptics.error();
+    onAnswer(result.correct, result.correct && !result.exact ? { spelling: result.expected } : undefined);
   };
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.select({ ios: 'padding', android: 'height' })}
+      keyboardVerticalOffset={keyboardVerticalOffset}
     >
       <Pressable onPress={Keyboard.dismiss} accessible={false} style={styles.inner}>
         {/* Kicker */}
@@ -83,7 +84,8 @@ export default function WritingExercise({ exercise, onAnswer, disabled }: Props)
           cursorColor={c.fire[500]}
           keyboardAppearance={scheme === 'dark' ? 'dark' : 'light'}
           value={input}
-          onChangeText={setInput}
+          onChangeText={onChangeText}
+        onSelectionChange={onSelectionChange}
           editable={!disabled}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, StatusBar,
 } from 'react-native';
@@ -17,6 +17,7 @@ import { useProgressStore } from '../stores/progressStore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptics } from '../utils/haptics';
 import { shuffle } from '../utils/shuffle';
+import { storyPassMark, storyPassed } from '../utils/lessonScoring';
 import ScreenHeader from '../components/ui/ScreenHeader';
 import EmptyState from '../components/ui/EmptyState';
 import Button from '../components/ui/Button';
@@ -44,23 +45,31 @@ export default function StoryScreen() {
   const [correctCount, setCorrectCount] = useState(0);
   const [quizDone, setQuizDone] = useState(false);
   const [celebrations, setCelebrations] = useState<Celebration[]>([]);
-  const [earnedXp, setEarnedXp] = useState(false);
+  const [xpAwarded, setXpAwarded] = useState(0);
+  const [passed, setPassed] = useState(false);
+  // Bumped on every new quiz attempt so the answer order is reshuffled.
+  const [attempt, setAttempt] = useState(0);
+  // Double-tap guards: one verdict per question, one advance per verdict, one result per attempt.
+  const answerLockRef = useRef(false);
+  const doneRef = useRef(false);
   const insets = useSafeAreaInsets();
-  const { markStoryComplete, isStoryComplete } = useProgressStore();
+  const markStoryComplete = useProgressStore((st) => st.markStoryComplete);
+  const recordPractice = useProgressStore((st) => st.recordPractice);
   const { colors: c, scheme } = useTheme();
   const { t, lang } = useLang();
   const chrome = useChrome();
   const s = useMemo(() => makeStyles(c), [c]);
   const barStyle = scheme === 'dark' ? 'light-content' : 'dark-content';
 
-  // Shuffle the current question's options so the correct answer isn't always
-  // first (the data lists the correct answer first). Re-shuffles only when the
-  // question or language changes, so options never jump around on re-render.
-  const shuffledOptions = useMemo(() => {
-    const q = story?.comprehensionQuestions?.[quizIndex];
-    if (!q) return [] as string[];
-    return shuffle(resolveStoryQuestion(q, lang).options);
-  }, [story, quizIndex, lang]);
+  // Options in a random order per question (stable while the question is shown),
+  // so the right answer is never simply "always A".
+  const question = story?.comprehensionQuestions[quizIndex];
+  const resolved = useMemo(() => (question ? resolveStoryQuestion(question, lang) : null), [question, lang]);
+  const shuffledOptions = useMemo(
+    () => (resolved ? shuffle(resolved.options) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [resolved, attempt],
+  );
 
   if (!story) {
     return (
@@ -77,13 +86,22 @@ export default function StoryScreen() {
     );
   }
 
-  const closeQuiz = () => {
-    setShowQuiz(false);
+  const resetQuiz = () => {
+    answerLockRef.current = false;
+    doneRef.current = false;
     setQuizDone(false);
     setQuizIndex(0);
     setQuizAnswer(null);
     setCorrectCount(0);
-    setEarnedXp(false);
+    setXpAwarded(0);
+    setPassed(false);
+    setCelebrations([]);
+    setAttempt((a) => a + 1);
+  };
+
+  const closeQuiz = () => {
+    setShowQuiz(false);
+    resetQuiz();
   };
 
   const handleWordTap = (word: StoryWord) => {
@@ -92,7 +110,8 @@ export default function StoryScreen() {
   };
 
   const handleQuizAnswer = (answer: string) => {
-    if (quizAnswer) return;
+    if (quizAnswer || answerLockRef.current) return;
+    answerLockRef.current = true;
     setQuizAnswer(answer);
     if (sameAnswer(answer, resolveStoryQuestion(story.comprehensionQuestions[quizIndex], lang).correct)) {
       setCorrectCount((c) => c + 1);
@@ -103,26 +122,36 @@ export default function StoryScreen() {
   };
 
   const handleNextQuestion = () => {
+    if (!answerLockRef.current) return;
+    answerLockRef.current = false;
     setQuizAnswer(null);
     if (quizIndex + 1 < story.comprehensionQuestions.length) {
       setQuizIndex((i) => i + 1);
     } else {
+      if (doneRef.current) return;
+      doneRef.current = true;
       setQuizDone(true);
-      const isAlreadyComplete = isStoryComplete(story.id);
+      const total = story.comprehensionQuestions.length;
+      if (!storyPassed(correctCount, total)) {
+        // Reading and attempting still counts as today's practice, but the story
+        // is only marked read (XP, badge, ✓) once the quiz is passed.
+        setPassed(false);
+        setXpAwarded(0);
+        const res = recordPractice();
+        const queued: Celebration[] = [];
+        if (res.streakMilestone) queued.push({ kind: 'streak', tier: res.streakMilestone });
+        res.newBadgeIds.forEach((badgeId) => queued.push({ kind: 'badge', badgeId }));
+        setCelebrations(queued);
+        return;
+      }
+      setPassed(true);
       const res = markStoryComplete(story.id);
       const queued: Celebration[] = [];
-      if (res.leveledUp) {
-        queued.push({ kind: 'level', level: res.newLevel });
-      }
-      if (res.newBadgeIds) {
-        res.newBadgeIds.forEach((badgeId) => {
-          queued.push({ kind: 'badge', badgeId });
-        });
-      }
+      if (res.streakMilestone) queued.push({ kind: 'streak', tier: res.streakMilestone });
+      if (res.leveledUp) queued.push({ kind: 'level', level: res.newLevel });
+      res.newBadgeIds.forEach((badgeId) => queued.push({ kind: 'badge', badgeId }));
       setCelebrations(queued);
-      if (!isAlreadyComplete) {
-        setEarnedXp(true);
-      }
+      setXpAwarded(res.xpAwarded);
     }
   };
 
@@ -151,19 +180,25 @@ export default function StoryScreen() {
                 <Ionicons name="book" size={48} color="#FFFFFF" />
               </View>
             </View>
-            {chrome.storyDoneTitle ? <Text style={s.resultTitle}>{chrome.storyDoneTitle}</Text> : null}
-            <Text style={s.resultTitleEn}>{t.story.comprehensionComplete}</Text>
+            {passed && chrome.storyDoneTitle ? <Text style={s.resultTitle}>{chrome.storyDoneTitle}</Text> : null}
+            <Text style={s.resultTitleEn}>{passed ? t.story.comprehensionComplete : t.story.failGloss}</Text>
             <View style={s.finishKilim} pointerEvents="none">
               <KilimBorder width={120} color={c.fire[300]} />
             </View>
-            <Text style={[s.resultScore, { marginBottom: earnedXp ? SPACING.md : SPACING.xl }]}>{t.story.scoreResult(correctCount, totalQ, pct)}</Text>
-            {earnedXp && (
+            <Text style={[s.resultScore, { marginBottom: xpAwarded > 0 || !passed ? SPACING.md : SPACING.xl }]}>{t.story.scoreResult(correctCount, totalQ, pct)}</Text>
+            {xpAwarded > 0 && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: SPACING.xl }}>
                 <Ionicons name="star" size={18} color={c.warning} />
-                <Text style={{ fontSize: FONT_SIZE.md, fontWeight: '700', color: c.warning }}>+15 {t.lesson.xpLabel}</Text>
+                <Text style={{ fontSize: FONT_SIZE.md, fontWeight: '700', color: c.warning }}>+{xpAwarded} {t.lesson.xpLabel}</Text>
               </View>
             )}
-            <Button label={t.story.backToStory} icon="arrow-back" onPress={closeQuiz} style={s.resultBtn} />
+            {!passed && (
+              <Text style={[s.resultScore, { marginBottom: SPACING.xl }]}>{t.story.passNeeded(storyPassMark(totalQ), totalQ)}</Text>
+            )}
+            {!passed && (
+              <Button label={t.story.retryQuiz} icon="refresh" onPress={resetQuiz} style={[s.resultBtn, { marginBottom: SPACING.sm }]} />
+            )}
+            <Button label={t.story.backToStory} icon="arrow-back" onPress={closeQuiz} style={s.resultBtn} variant={passed ? undefined : 'secondary'} />
           </View>
           <CelebrationOverlay
             celebration={celebrations[0] ?? null}
@@ -173,8 +208,7 @@ export default function StoryScreen() {
       );
     }
 
-    const q = story.comprehensionQuestions[quizIndex];
-    const rq = resolveStoryQuestion(q, lang);
+    const rq = resolved ?? resolveStoryQuestion(story.comprehensionQuestions[quizIndex], lang);
     const isLast = quizIndex === totalQ - 1;
     const progress = (quizIndex + (quizAnswer ? 1 : 0)) / totalQ;
 

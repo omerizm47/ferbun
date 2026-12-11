@@ -7,7 +7,7 @@
 // Kurdish story text) is never routed through here — it is identical for every
 // learner.
 
-import { Lang } from './types';
+import { Lang, UiStrings } from './types';
 import type { Course, Unit, Lesson, Exercise, VocabWord } from '../data/types';
 import type { Story, StoryWord, ComprehensionQuestion } from '../data/stories';
 
@@ -90,4 +90,29 @@ export function resolveStoryQuestion(
     return { question: q.questionTr, options: q.optionsTr, correct: q.correctAnswerTr };
   }
   return { question: q.question, options: q.options, correct: q.correctAnswer };
+}
+
+// --- Display casing ----------------------------------------------------------
+/**
+ * Uppercase a bridge-language (TR/EN) label for display. Native and CSS
+ * `textTransform: 'uppercase'` ignore Turkish casing rules (i → İ), turning
+ * "Sistem" into "SISTEM"; pre-uppercasing with the right rule fixes that (the
+ * style's own transform then leaves it unchanged). Never use on Kurmanji text:
+ * in Kurmanji, i uppercases to a dotless I.
+ */
+export function upper(s: string, lang: Lang): string {
+  return lang === 'tr' ? s.replace(/i/g, 'İ').toUpperCase() : s.toUpperCase();
+}
+
+// --- Streak tiers ------------------------------------------------------------
+/** Localized name of a streak tier (STREAK_LEVELS[*].label is the stable English key). */
+export function streakTierName(label: string, t: UiStrings): string {
+  switch (label) {
+    case 'Candle': return t.profile.tiers.candle;
+    case 'Spark': return t.profile.tiers.spark;
+    case 'Campfire': return t.profile.tiers.campfire;
+    case 'Bonfire': return t.profile.tiers.bonfire;
+    case 'Newroz Fire': return t.profile.tiers.newrozFire;
+    default: return label;
+  }
 }

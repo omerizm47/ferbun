@@ -23,12 +23,12 @@ import { CKB_COURSES, CKB_TITLES, isCitedTitle } from './ckb/courses';
 import { CKB_STORIES } from './ckb/stories';
 import { CKB_VOCABULARY, CKB_VOCAB_THEMES, getCkbVocabByTheme, isCitedTheme } from './ckb/vocabulary';
 import { courses } from './courses';
-import { getExercisesForLesson } from './exercises';
+import { getExercisesForLesson, getLessonTeachCards } from './exercises';
 import { SORANI_LATIN, checkOrthography, OrthographySpec } from './orthography';
 import { resolveCitation } from './sources';
 import { stories } from './stories';
 import type { Exercise } from './types';
-import { VOCAB_THEMES, getVocabByTheme } from './vocabulary';
+import { VOCAB_THEMES, getVocabByTheme, vocabulary } from './vocabulary';
 
 export type IssueSeverity = 'error' | 'info';
 
@@ -312,9 +312,11 @@ export function checkExerciseShapes(exercises: Exercise[]): ContentIssue[] {
       if (ca !== 'True' && ca !== 'False') {
         problems.push({ severity: 'error', message: `Exercise "${ex.id}" (true_false) correctAnswer must be "True" or "False", got "${String(ca)}".` });
       }
-    } else if (ex.type === 'translation' || ex.type === 'fill_blank') {
-      if (typeof ca !== 'string' || ca.trim() === '') {
-        problems.push({ severity: 'error', message: `Exercise "${ex.id}" (${ex.type}) correctAnswer must be a non-empty string.` });
+    } else if (ex.type === 'translation' || ex.type === 'fill_blank' || ex.type === 'writing') {
+      // Typed answers: one string, or a non-empty list of acceptable answers.
+      const list = Array.isArray(ca) ? ca : [ca];
+      if (list.length === 0 || list.some((a) => typeof a !== 'string' || a.trim() === '')) {
+        problems.push({ severity: 'error', message: `Exercise "${ex.id}" (${ex.type}) correctAnswer must be a non-empty string or list of non-empty strings.` });
       }
     } else if (ex.type === 'match_pairs') {
       if (!ex.pairs || ex.pairs.length < 2) {
@@ -634,9 +636,40 @@ export function validateContentDetailed(): ContentIssue[] {
         const exercises = getExercisesForLesson(lesson.id);
         lessonSummaries.push({ id: lesson.id, title: lesson.title, exerciseCount: exercises.length });
         problems.push(...checkExerciseShapes(exercises));
+
+        // Kurmanji teach cards are read out of a writing prompt's quoted gloss,
+        // so a writing prompt must quote one, and the word it asks for must be
+        // on the lesson's teach cards before the learner is asked to write it.
+        for (const ex of exercises) {
+          if (ex.type === 'writing' && !(ex.questionEn || '').match(/"([^"]+)"/)) {
+            problems.push({ severity: 'error', message: `Exercise "${ex.id}" (writing) prompt must quote the word to write (e.g. Write "friend" in Kurdish.).` });
+          }
+        }
+        for (const lang of ['en', 'tr'] as const) {
+          const cards = getLessonTeachCards(lesson.id, lang);
+          if (cards.length < 2) continue; // no teach phase for this lesson
+          const taught = new Set(cards.map((c) => c.ku.trim().toLowerCase()));
+          for (const ex of exercises) {
+            if (ex.type !== 'writing') continue;
+            const answer = (Array.isArray(ex.correctAnswer) ? ex.correctAnswer[0] : ex.correctAnswer).trim().toLowerCase();
+            if (!taught.has(answer)) {
+              problems.push({ severity: 'error', message: `Lesson "${lesson.id}" (${lang}) asks to write "${answer}" (exercise "${ex.id}") but never teaches it.` });
+            }
+          }
+        }
       }
     }
   }
+
+  // Progress is keyed by id, so a duplicate silently merges two items.
+  problems.push(
+    ...checkDuplicateIds(
+      courses.flatMap((c) => c.units.flatMap((u) => u.lessons.flatMap((l) => getExercisesForLesson(l.id).map((e) => e.id)))),
+      'Kurmanji exercises',
+    ),
+  );
+  problems.push(...checkDuplicateIds(vocabulary.map((v) => v.id), 'Kurmanji vocabulary'));
+  problems.push(...checkDuplicateIds(stories.map((s) => s.id), 'Kurmanji stories'));
 
   problems.push(...checkLessonCoverage(lessonSummaries, KMR_POLICY));
 

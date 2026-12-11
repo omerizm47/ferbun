@@ -34,6 +34,8 @@ export interface PersistedProgress {
   dailyXp: number;
   dailyXpDate: string | null;
   maxComboEver: number;
+  /** Absent in saves made before badges were stored; the store adopts what is earned on load. */
+  earnedBadgeIds?: string[];
   activeTrack: TrackId;
   tracks: Record<TrackId, TrackProgress>;
 }
@@ -85,6 +87,10 @@ function nullableStr(value: unknown): string | null {
 
 function num(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+function strings(value: unknown): string[] | undefined {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : undefined;
 }
 
 function normalizeTrackProgress(value: unknown): TrackProgress {
@@ -185,6 +191,7 @@ export function migrateProgress(raw: unknown): MigrationOutcome {
       dailyXp: num(source.dailyXp, 0),
       dailyXpDate: nullableStr(source.dailyXpDate),
       maxComboEver: num(source.maxComboEver, 0),
+      earnedBadgeIds: strings(source.earnedBadgeIds),
       activeTrack: isTrackId(source.activeTrack) ? source.activeTrack : LEGACY_TRACK,
       tracks,
     },

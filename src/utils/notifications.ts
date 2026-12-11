@@ -1,19 +1,20 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { getActiveTrackContent } from '../hooks/useTrackContent';
+import type { VocabWord } from '../data/types';
 import { Lang } from '../i18n/types';
 import { STRINGS } from '../i18n/strings';
 
 /**
- * Thin, defensive wrapper around expo-notifications for the daily streak
- * reminder. Every call is best-effort and never throws into UI handlers — on
- * Expo Go (where the native module is limited) or the web build it simply
- * no-ops. Local notifications require a development or production build to
- * actually fire; the code below is identical on iOS and Android, with the one
- * Android-only call (notification channel) guarded by Platform.
+ * Daily "word of the day" reminder (local notifications only: nothing leaves
+ * the device). Every call is best-effort and never throws into UI handlers; on
+ * Expo Go or the web build it simply no-ops. The code is identical on iOS and
+ * Android, with the Android-only notification channel guarded by Platform.
  */
 
 const CHANNEL_ID = 'daily-reminders';
+/** How many upcoming daily reminders are queued (re-armed on every launch). */
+export const REMINDER_QUEUE_DAYS = 7;
 
 // Foreground presentation (iOS 14+ uses banner/list, not the deprecated alert).
 try {
@@ -43,17 +44,29 @@ export async function ensureAndroidChannel(): Promise<void> {
   }
 }
 
+const isGranted = (p: Notifications.NotificationPermissionsStatus) =>
+  p.granted || p.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
+
+/**
+ * Current permission, without prompting: true / false, or null when it could
+ * not be read (so callers never treat a transient error as a denial).
+ */
+export async function hasNotificationPermission(): Promise<boolean | null> {
+  try {
+    return isGranted(await Notifications.getPermissionsAsync());
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Ask for permission. iOS will not re-prompt once denied, so callers should
- * offer a "open Settings" path when this resolves false. Returns true when
+ * offer an "open Settings" path when this resolves false. Returns true when
  * notifications may be shown (granted or provisional).
  */
 export async function requestNotificationPermission(): Promise<boolean> {
   try {
     const current = await Notifications.getPermissionsAsync();
-    const isGranted = (p: Notifications.NotificationPermissionsStatus) =>
-      p.granted || p.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
-
     if (isGranted(current)) return true;
     if (current.canAskAgain === false) return false;
 
@@ -67,74 +80,87 @@ export async function requestNotificationPermission(): Promise<boolean> {
 }
 
 /**
- * Reschedule a rolling queue of 7 daily reminders, each with a different "Word of the Day".
- * Cancels all previous schedules to avoid cluttering. If the user doesn't launch the app
- * for 7 days, notifications stop (preventing ghost spam, which is standard OS practice).
+ * The fire times for the reminder queue: `hour`:00 local time on each of the
+ * next days, starting today when that time is still ahead (with a minute of
+ * margin), so turning reminders on in the morning still reminds this evening.
  */
-export async function scheduleDailyReminder(
-  hour: number,
-  lang: Lang,
-): Promise<void> {
+export function reminderDates(hour: number, now: Date = new Date(), count = REMINDER_QUEUE_DAYS): Date[] {
+  const safeHour = Number.isInteger(hour) && hour >= 0 && hour <= 23 ? hour : 18;
+  const dates: Date[] = [];
+  // At most one day is skipped (today, when its time has passed).
+  for (let dayOffset = 0; dates.length < count && dayOffset <= count; dayOffset++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, safeHour, 0, 0, 0);
+    if (d.getTime() > now.getTime() + 60_000) dates.push(d);
+  }
+  return dates;
+}
+
+/** Stable "word of the day" for a calendar day (same word for everyone that day); undefined for a track with no words. */
+export function wordOfDay(date: Date, words: VocabWord[] = getActiveTrackContent().vocabulary): VocabWord | undefined {
+  if (words.length === 0) return undefined;
+  const startOfYear = new Date(date.getFullYear(), 0, 0);
+  const dayOfYear = Math.round(
+    (new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() - startOfYear.getTime()) / 86_400_000,
+  );
+  return words[((dayOfYear % words.length) + words.length) % words.length];
+}
+
+// Scheduling is cancel-then-add, so two overlapping calls (quick hour taps, a
+// language switch during launch) would interleave and leave duplicates behind.
+// Every operation runs strictly after the previous one finished.
+let queue: Promise<void> = Promise.resolve();
+function serialize(task: () => Promise<void>): Promise<void> {
+  const run = queue.then(task, task);
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function scheduleNow(hour: number, lang: Lang): Promise<void> {
   try {
     await ensureAndroidChannel();
     await Notifications.cancelAllScheduledNotificationsAsync();
 
-    // A track with no words has no word of the day: leave the queue cleared
-    // rather than reading vocabulary[dayOfYear % 0], which is vocabulary[NaN].
-    const { vocabulary } = getActiveTrackContent();
-    if (vocabulary.length === 0) return;
-
     const t = STRINGS[lang];
-    const now = new Date();
-
-    // Schedule up to 7 upcoming daily reminders — including today when the
-    // chosen hour is still ahead — so a user who enables reminders in the
-    // morning gets one the same evening instead of waiting a full day.
-    let scheduled = 0;
-    for (let dayOffset = 0; dayOffset <= 7 && scheduled < 7; dayOffset++) {
-      const scheduledDate = new Date();
-      scheduledDate.setDate(now.getDate() + dayOffset);
-      scheduledDate.setHours(hour, 0, 0, 0);
-
-      // Skip any slot already in the past (e.g. today's hour has elapsed).
-      if (scheduledDate.getTime() <= now.getTime()) continue;
-
-      // Determine day of the year for a stable word selection
-      const startOfYear = new Date(scheduledDate.getFullYear(), 0, 0);
-      const diff = scheduledDate.getTime() - startOfYear.getTime();
-      const oneDay = 1000 * 60 * 60 * 24;
-      const dayOfYear = Math.floor(diff / oneDay);
-
-      const wordIndex = dayOfYear % vocabulary.length;
-      const wordObj = vocabulary[wordIndex];
-
-      const wordKu = wordObj.wordKu;
-      const meaning = lang === 'tr' ? (wordObj.wordTr || wordObj.wordEn) : wordObj.wordEn;
-
-      const title = t.reminders.wordOfDayTitle;
-      const body = t.reminders.wordOfDayBody(wordKu, meaning);
-
+    const { vocabulary } = getActiveTrackContent();
+    for (const date of reminderDates(hour)) {
+      // A track with no words has no word of the day: the queue stays cleared.
+      const word = wordOfDay(date, vocabulary);
+      if (!word) return;
+      const meaning = lang === 'tr' ? (word.wordTr || word.wordEn) : word.wordEn;
       await Notifications.scheduleNotificationAsync({
-        content: { title, body, sound: 'default' },
+        content: {
+          title: t.reminders.wordOfDayTitle,
+          body: t.reminders.wordOfDayBody(word.wordKu, meaning),
+          sound: 'default',
+        },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: scheduledDate,
+          date,
           channelId: CHANNEL_ID,
         },
       });
-      scheduled++;
     }
   } catch (e) {
-    console.error('Failed to schedule daily reminders:', e);
+    console.warn('[Fêrbûn Notifications] Failed to schedule daily reminders:', e);
   }
+}
+
+/**
+ * Re-arm the rolling queue of daily reminders (each with a different "Word of
+ * the Day"), replacing any previously scheduled ones. If the app is not opened
+ * for a week the queue simply runs out, with no endless ghost reminders.
+ */
+export function scheduleDailyReminder(hour: number, lang: Lang): Promise<void> {
+  return serialize(() => scheduleNow(hour, lang));
 }
 
 /** Remove all scheduled reminders (e.g. when the user turns reminders off). */
-export async function cancelDailyReminder(): Promise<void> {
-  try {
-    await Notifications.cancelAllScheduledNotificationsAsync();
-  } catch {
-    /* no-op */
-  }
+export function cancelDailyReminder(): Promise<void> {
+  return serialize(async () => {
+    try {
+      await Notifications.cancelAllScheduledNotificationsAsync();
+    } catch {
+      /* no-op */
+    }
+  });
 }
-

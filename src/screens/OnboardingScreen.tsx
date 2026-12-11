@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Dimensions, BackHandler } from 'react-native';
 import Animated, {
   FadeInDown, FadeInUp, ZoomIn,
   useSharedValue, useAnimatedStyle, withRepeat, withTiming, withSequence, Easing,
@@ -245,6 +245,19 @@ export default function OnboardingScreen({ onComplete }: Props) {
     haptics.selection();
     setCurrentSlide((i) => Math.max(0, i - 1));
   };
+
+  // Android hardware back steps back through the slides (this screen lives
+  // outside the navigator, so nothing else would handle it and the app would
+  // simply close). On the first slide the default behaviour applies.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (currentSlide === 0) return false;
+      haptics.selection();
+      setCurrentSlide((i) => Math.max(0, i - 1));
+      return true;
+    });
+    return () => sub.remove();
+  }, [currentSlide]);
 
   return (
     <View style={s.container}>

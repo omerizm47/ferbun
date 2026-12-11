@@ -1,6 +1,6 @@
-import { create } from 'zustand';
+import { create, StoreApi } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { UserProgress, VocabMastery } from '../data/types';
+import { UserProgress, VocabMastery, VocabWord } from '../data/types';
 import { TrackId, getTrack } from '../data/tracks';
 import {
   InactiveTracks,
@@ -15,27 +15,44 @@ import {
   migrateProgress,
   readTrackProgress,
 } from './progressMigration';
-import { XP_PER_LEVEL, STREAK_LEVELS } from '../theme';
+import { XP_PER_LEVEL, STREAK_LEVELS, XP_PER_LESSON, XP_PER_PERFECT_LESSON } from '../theme';
 import { computeBadges, ProgressSnapshot, TrackSnapshot } from '../utils/badges';
+import { calendarDaysSince, dayKey } from '../utils/dates';
+import { normalizeAnswer } from '../utils/answers';
 
 export type StreakLevel = typeof STREAK_LEVELS[keyof typeof STREAK_LEVELS];
+
+export const STORAGE_KEY = PROGRESS_STORAGE_KEY;
+export const RAPID_FIRE_HIGHSCORE_KEY = '@ferbun_rapid_fire_highscore';
+
+/** XP for finishing a story whose comprehension quiz was passed (first time only). */
+export const STORY_XP = 15;
+
+/** Spaced-repetition intervals in days, indexed by mastery level 0 to 5. */
+export const SRS_INTERVAL_DAYS = [0, 1, 3, 7, 14, 30];
 
 /** What changed as a result of completing a lesson — drives the reward overlay. */
 export interface LessonResult {
   leveledUp: boolean;
   newLevel: number;
   streakMilestone: StreakLevel | null;
-  newBadgeIds?: string[];
+  newBadgeIds: string[];
+  /** XP actually added to the learner's total (0 when a replay did not improve). */
+  xpAwarded: number;
 }
 
+export type ActivityResult = LessonResult;
+
 /** Streak tier for a given consecutive-day count (pure, no store read). */
-function streakLevelFor(streak: number): StreakLevel {
+export function streakLevelFor(streak: number): StreakLevel {
   if (streak >= STREAK_LEVELS.NEWROZ.min) return STREAK_LEVELS.NEWROZ;
   if (streak >= STREAK_LEVELS.BONFIRE.min) return STREAK_LEVELS.BONFIRE;
   if (streak >= STREAK_LEVELS.CAMPFIRE.min) return STREAK_LEVELS.CAMPFIRE;
   if (streak >= STREAK_LEVELS.SPARK.min) return STREAK_LEVELS.SPARK;
   return STREAK_LEVELS.CANDLE;
 }
+
+export const levelForXp = (xp: number) => Math.floor(xp / XP_PER_LEVEL) + 1;
 
 /**
  * Vocab ids whose spaced-repetition review is due now (most overdue first).
@@ -73,9 +90,120 @@ export function selectWeakVocabIds(
  */
 export function selectDailyXp(
   s: { dailyXp: number; dailyXpDate: string | null },
-  today: string = new Date().toDateString(),
+  today: string = dayKey(),
 ): number {
   return s.dailyXpDate === today ? s.dailyXp : 0;
+}
+
+/**
+ * Pure next-state for a spaced-repetition answer.
+ * - A new card enters the deck (level 1 if known, 0 if not).
+ * - A card answered before it is due keeps its level and schedule: cramming the
+ *   same deck five times in a minute must not "master" it for a month.
+ * - A due card that is known moves up one box.
+ * - A forgotten card drops back to level 0 and is due again immediately.
+ * `counted` is true when the answer was a real review (new or due card).
+ */
+export function nextVocabMastery(
+  vocabId: string,
+  existing: VocabMastery | undefined,
+  correct: boolean,
+  now: Date = new Date(),
+): { mastery: VocabMastery; counted: boolean } {
+  const nowIso = now.toISOString();
+  const scheduleAt = (level: number) => {
+    const d = new Date(now.getTime());
+    d.setDate(d.getDate() + SRS_INTERVAL_DAYS[level]);
+    return d.toISOString();
+  };
+
+  if (!correct) {
+    return {
+      mastery: { vocabId, masteryLevel: 0, nextReviewAt: nowIso, lastReviewedAt: nowIso },
+      counted: true,
+    };
+  }
+  if (!existing) {
+    return {
+      mastery: { vocabId, masteryLevel: 1, nextReviewAt: scheduleAt(1), lastReviewedAt: nowIso },
+      counted: true,
+    };
+  }
+  const due = !existing.nextReviewAt || new Date(existing.nextReviewAt).getTime() <= now.getTime();
+  if (!due) {
+    return { mastery: { ...existing, lastReviewedAt: nowIso }, counted: false };
+  }
+  const level = Math.min(5, Math.max(0, existing.masteryLevel) + 1);
+  return {
+    mastery: { vocabId, masteryLevel: level, nextReviewAt: scheduleAt(level), lastReviewedAt: nowIso },
+    counted: true,
+  };
+}
+
+const vocabIndexByCorpus = new WeakMap<VocabWord[], Map<string, string[]>>();
+/** Vocab ids for a headword in a track's corpus (homonyms such as roj "day"/"sun" map to several). Defaults to Kurmanji. */
+export function vocabIdsForKurdish(ku: string, words: VocabWord[] = getTrack('kmr').content.vocabulary): string[] {
+  let index = vocabIndexByCorpus.get(words);
+  if (!index) {
+    index = new Map();
+    for (const v of words) {
+      const key = normalizeAnswer(v.wordKu);
+      const list = index.get(key) ?? [];
+      list.push(v.id);
+      index.set(key, list);
+    }
+    vocabIndexByCorpus.set(words, index);
+  }
+  return index.get(normalizeAnswer(ku)) ?? [];
+}
+
+/**
+ * Daily-goal tally after earning `xp` now. If the stored tally belongs to a day
+ * that is in the *future* (device clock moved backwards), it is left untouched
+ * rather than overwritten.
+ */
+function addDailyXp(
+  s: { dailyXp: number; dailyXpDate: string | null },
+  xp: number,
+  now: Date = new Date(),
+): { dailyXp: number; dailyXpDate: string | null } {
+  const today = dayKey(now);
+  if (s.dailyXpDate === today) return { dailyXp: s.dailyXp + xp, dailyXpDate: today };
+  const days = calendarDaysSince(s.dailyXpDate, now);
+  if (days !== null && days < 0) return { dailyXp: s.dailyXp, dailyXpDate: s.dailyXpDate };
+  return { dailyXp: xp, dailyXpDate: today };
+}
+
+/**
+ * Streak after an activity now. Same calendar day → unchanged; the day after
+ * the last active day → +1; any later day → restarts at 1. A last-active day in
+ * the future (clock moved backwards) leaves everything untouched.
+ */
+export function nextStreak(
+  streakCount: number,
+  lastActiveDate: string | null,
+  now: Date = new Date(),
+): { streakCount: number; lastActiveDate: string | null } {
+  const today = dayKey(now);
+  if (lastActiveDate === today) return { streakCount, lastActiveDate };
+  const days = calendarDaysSince(lastActiveDate, now);
+  if (days === 0) return { streakCount, lastActiveDate: today };
+  if (days !== null && days < 0) return { streakCount, lastActiveDate };
+  return { streakCount: days === 1 ? streakCount + 1 : 1, lastActiveDate: today };
+}
+
+/** Streak as it should be *displayed* now: broken (0) once a full calendar day was missed. */
+export function validStreak(streakCount: number, lastActiveDate: string | null, now: Date = new Date()): number {
+  const days = calendarDaysSince(lastActiveDate, now);
+  if (days === null) return lastActiveDate ? 0 : streakCount;
+  return days > 1 ? 0 : streakCount;
+}
+
+/** XP a legacy lesson record (saved before xpEarned existed) is assumed to have earned. */
+function legacyLessonXp(p: UserProgress | undefined): number {
+  if (!p || !p.completed) return 0;
+  if (typeof p.xpEarned === 'number') return p.xpEarned;
+  return p.score >= 100 ? XP_PER_PERFECT_LESSON : XP_PER_LESSON;
 }
 
 
@@ -93,6 +221,8 @@ interface ProgressState {
   dailyXp: number;
   dailyXpDate: string | null;
   maxComboEver: number;
+  /** Badges once earned stay earned (a later broken streak never takes one away). */
+  earnedBadgeIds: string[];
 
   // Progress. The three flat maps always hold the *active* track, so every
   // reader of them keeps working untouched; the other tracks sit parked in
@@ -109,18 +239,28 @@ interface ProgressState {
   setDisplayName: (name: string) => void;
   setActiveTrack: (next: TrackId) => void;
   setAvatar: (icon: string, color: string) => void;
-  completeLesson: (lessonId: string, score: number, xp: number, maxCombo?: number) => LessonResult;
-  updateVocabMastery: (vocabId: string, correct: boolean) => void;
+  completeLesson: (
+    lessonId: string,
+    score: number,
+    xp: number,
+    maxCombo?: number,
+    vocab?: { taught: string[]; missed: string[] },
+  ) => LessonResult;
+  updateVocabMastery: (vocabId: string, correct: boolean) => { counted: boolean };
   updateStreak: () => void;
   checkStreakValidity: () => void;
   incrementStreak: () => void;
-  completeVocabReview: (xp: number) => { leveledUp: boolean; newLevel: number; newBadgeIds?: string[] };
+  completeVocabReview: (xp: number) => ActivityResult;
+  recordRapidFire: (maxCombo: number) => { newBadgeIds: string[] };
+  /** Practice that earns no XP (e.g. a failed story quiz) still counts for the streak. */
+  recordPractice: () => ActivityResult;
   isLessonCompleted: (lessonId: string) => boolean;
   getLessonScore: (lessonId: string) => number;
-  markStoryComplete: (storyId: string) => { leveledUp: boolean; newLevel: number; newBadgeIds?: string[] };
+  markStoryComplete: (storyId: string) => ActivityResult;
   isStoryComplete: (storyId: string) => boolean;
-  getStreakLevel: () => typeof STREAK_LEVELS[keyof typeof STREAK_LEVELS];
+  getStreakLevel: () => StreakLevel;
   getDueVocabIds: () => string[];
+  resetProgress: () => Promise<void>;
   loadFromStorage: () => Promise<void>;
   saveToStorage: () => Promise<void>;
 }
@@ -169,7 +309,21 @@ export function buildSnapshot(state: SnapshotSource): ProgressSnapshot {
   return { tracks, streakCount: state.streakCount, maxComboEver: state.maxComboEver };
 }
 
-export const useProgressStore = create<ProgressState>((set, get) => ({
+/** Earned badges to display: everything ever earned plus anything earned right now. */
+export function earnedBadgeSet(s: SnapshotSource & { earnedBadgeIds: string[] }): Set<string> {
+  const earned = new Set(s.earnedBadgeIds);
+  for (const id of computeBadges(buildSnapshot(s))) earned.add(id);
+  return earned;
+}
+
+type ProgressData = Pick<
+  ProgressState,
+  | 'displayName' | 'avatarIcon' | 'avatarColor' | 'totalXp' | 'currentLevel' | 'streakCount'
+  | 'lastActiveDate' | 'dailyXp' | 'dailyXpDate' | 'maxComboEver' | 'earnedBadgeIds'
+  | 'lessonProgress' | 'vocabMastery' | 'completedStories' | 'activeTrack' | 'inactiveTracks'
+>;
+
+const initialData = (): ProgressData => ({
   displayName: '',
   avatarIcon: 'sunny',
   avatarColor: '#E85D00',
@@ -180,11 +334,53 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
   lastActiveDate: null,
   dailyXp: 0,
   dailyXpDate: null,
+  earnedBadgeIds: [],
   lessonProgress: {},
   vocabMastery: {},
   completedStories: {},
   activeTrack: 'kmr',
   inactiveTracks: {},
+});
+
+type GetState = () => ProgressState;
+type SetState = StoreApi<ProgressState>['setState'];
+
+/** Record newly earned badges permanently and return their ids (for celebrations). */
+function awardBadges(get: GetState, set: SetState): string[] {
+  const s = get();
+  const have = new Set(s.earnedBadgeIds);
+  const fresh = Array.from(computeBadges(buildSnapshot(s))).filter((id) => !have.has(id));
+  if (fresh.length > 0) set({ earnedBadgeIds: [...s.earnedBadgeIds, ...fresh] });
+  return fresh;
+}
+
+/** Add XP to the total and today's tally; returns the level-up info. */
+function addXp(get: GetState, set: SetState, xp: number): { leveledUp: boolean; newLevel: number } {
+  const s = get();
+  const prevLevel = s.currentLevel;
+  if (xp <= 0) return { leveledUp: false, newLevel: prevLevel };
+  const totalXp = s.totalXp + xp;
+  const newLevel = levelForXp(totalXp);
+  set({ totalXp, currentLevel: newLevel, ...addDailyXp(s, xp) });
+  return { leveledUp: newLevel > prevLevel, newLevel };
+}
+
+/** Count today toward the streak; returns a newly reached tier, if any. */
+function touchStreak(get: GetState, set: SetState): StreakLevel | null {
+  const s = get();
+  const prev = validStreak(s.streakCount, s.lastActiveDate);
+  const next = nextStreak(prev, s.lastActiveDate);
+  set(next);
+  if (next.streakCount > prev) {
+    const before = streakLevelFor(prev);
+    const after = streakLevelFor(next.streakCount);
+    if (after.label !== before.label) return after;
+  }
+  return null;
+}
+
+export const useProgressStore = create<ProgressState>((set, get) => ({
+  ...initialData(),
   hydrated: false,
 
   setDisplayName: (name: string) => {
@@ -222,92 +418,71 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
     get().saveToStorage();
   },
 
-  completeLesson: (lessonId: string, score: number, xp: number, maxCombo?: number) => {
+  completeLesson: (lessonId, score, xp, maxCombo, vocab) => {
     const state = get();
-    const badgesBefore = computeBadges(buildSnapshot(state));
-
     const existing = state.lessonProgress[lessonId];
-    const prevLevel = state.currentLevel;
-    const prevStreak = state.streakCount;
-    let newLevel = prevLevel;
-    const newMaxComboEver = Math.max(state.maxComboEver || 0, maxCombo || 0);
+    const prevBestXp = legacyLessonXp(existing);
+    const xpAwarded = Math.max(0, Math.round(xp) - prevBestXp);
+    const bestScore = Math.max(existing?.completed ? existing.score : 0, score);
+    const improved = !existing?.completed || score > existing.score || xpAwarded > 0;
 
-    // Only award XP / update the stored score when it's a new best.
-    if (!existing || score > existing.score) {
-      const newXp = state.totalXp + xp;
-      newLevel = Math.floor(newXp / XP_PER_LEVEL) + 1;
-      const today = new Date().toDateString();
-      const dailyBase = state.dailyXpDate === today ? state.dailyXp : 0;
+    set({
+      maxComboEver: Math.max(state.maxComboEver || 0, maxCombo || 0),
+      lessonProgress: improved
+        ? {
+            ...state.lessonProgress,
+            [lessonId]: {
+              lessonId,
+              completed: true,
+              score: bestScore,
+              completedAt: new Date().toISOString(),
+              xpEarned: prevBestXp + xpAwarded,
+            },
+          }
+        : state.lessonProgress,
+    });
 
-      set({
-        lessonProgress: {
-          ...state.lessonProgress,
-          [lessonId]: {
-            lessonId,
-            completed: true,
-            score,
-            completedAt: new Date().toISOString(),
-          },
-        },
-        totalXp: newXp,
-        currentLevel: newLevel,
-        dailyXp: dailyBase + xp,
-        dailyXpDate: today,
-        maxComboEver: newMaxComboEver,
-      });
-    } else {
-      set({ maxComboEver: newMaxComboEver });
+    // Words met in the lesson join the spaced-repetition deck, so what is
+    // learned in lessons is reviewed later. Words already in the deck keep
+    // their schedule unless the learner got them wrong here.
+    if (vocab) {
+      const now = new Date();
+      const words = getTrack(state.activeTrack).content.vocabulary;
+      const idsFor = (ku: string) => vocabIdsForKurdish(ku, words);
+      const missed = new Set(vocab.missed.flatMap(idsFor));
+      const mastery = { ...get().vocabMastery };
+      let changed = false;
+      for (const id of new Set([...vocab.taught.flatMap(idsFor), ...missed])) {
+        const current = mastery[id];
+        if (missed.has(id)) {
+          // A new word missed here starts at 0; a word already in the deck
+          // steps down one level and is due again now: one slip in a lesson
+          // should not wipe out weeks of spaced repetition.
+          mastery[id] = current
+            ? { ...current, masteryLevel: Math.max(0, current.masteryLevel - 1), nextReviewAt: now.toISOString() }
+            : nextVocabMastery(id, undefined, false, now).mastery;
+          changed = true;
+        } else if (!current) {
+          mastery[id] = nextVocabMastery(id, undefined, true, now).mastery;
+          changed = true;
+        }
+      }
+      if (changed) set({ vocabMastery: mastery });
     }
 
-    // Always refresh streak + last-active date on completion (including replays).
-    get().incrementStreak();
+    const { leveledUp, newLevel } = addXp(get, set, xpAwarded);
+    const streakMilestone = touchStreak(get, set);
+    const newBadgeIds = awardBadges(get, set);
     get().saveToStorage();
-
-    // Report milestones so the lesson screen can celebrate.
-    const newStreak = get().streakCount;
-    const prevTier = streakLevelFor(prevStreak);
-    const newTier = streakLevelFor(newStreak);
-    const streakMilestone =
-      newStreak > prevStreak && newTier.label !== prevTier.label ? newTier : null;
-
-    const badgesAfter = computeBadges(buildSnapshot(get()));
-    const newBadgeIds = Array.from(badgesAfter).filter((id) => !badgesBefore.has(id));
-
-    return { leveledUp: newLevel > prevLevel, newLevel, streakMilestone, newBadgeIds };
+    return { leveledUp, newLevel, streakMilestone, newBadgeIds, xpAwarded };
   },
 
   updateVocabMastery: (vocabId: string, correct: boolean) => {
     const state = get();
-    const existing = state.vocabMastery[vocabId] || {
-      vocabId,
-      masteryLevel: 0,
-    };
-
-    // SM-2 simplified: correct increases mastery, incorrect decreases
-    let newLevel = existing.masteryLevel;
-    if (correct) {
-      newLevel = Math.min(5, newLevel + 1);
-    } else {
-      newLevel = Math.max(0, newLevel - 1);
-    }
-
-    // Calculate next review based on mastery level
-    const intervals = [0, 1, 3, 7, 14, 30]; // days
-    const nextReview = new Date();
-    nextReview.setDate(nextReview.getDate() + intervals[newLevel]);
-
-    set({
-      vocabMastery: {
-        ...state.vocabMastery,
-        [vocabId]: {
-          vocabId,
-          masteryLevel: newLevel,
-          nextReviewAt: nextReview.toISOString(),
-          lastReviewedAt: new Date().toISOString(),
-        },
-      },
-    });
+    const { mastery, counted } = nextVocabMastery(vocabId, state.vocabMastery[vocabId], correct);
+    set({ vocabMastery: { ...state.vocabMastery, [vocabId]: mastery } });
     get().saveToStorage();
+    return { counted };
   },
 
   updateStreak: () => {
@@ -315,74 +490,40 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
   },
 
   checkStreakValidity: () => {
-    const state = get();
-    const today = new Date().toDateString();
-    const lastActive = state.lastActiveDate;
-
-    if (!lastActive) return; // New user or reset state
-    if (lastActive === today) return; // Already active today or checked today
-
-    const lastActiveTime = new Date(lastActive).getTime();
-    const nowTime = new Date().getTime();
-    const hoursDiff = (nowTime - lastActiveTime) / (1000 * 60 * 60);
-
-    if (hoursDiff > 36) {
-      set({ streakCount: 0 });
+    const s = get();
+    const valid = validStreak(s.streakCount, s.lastActiveDate);
+    if (valid !== s.streakCount) {
+      set({ streakCount: valid });
       get().saveToStorage();
     }
   },
 
   incrementStreak: () => {
-    const state = get();
-    const today = new Date().toDateString();
-    const lastActive = state.lastActiveDate;
-
-    if (lastActive === today) return; // Already updated today
-
-    let newStreak = state.streakCount;
-    if (lastActive) {
-      const lastActiveTime = new Date(lastActive).getTime();
-      const nowTime = new Date().getTime();
-      const hoursDiff = (nowTime - lastActiveTime) / (1000 * 60 * 60);
-
-      if (hoursDiff <= 36) {
-        newStreak += 1;
-      } else {
-        newStreak = 1;
-      }
-    } else {
-      newStreak = 1;
-    }
-
-    set({
-      streakCount: newStreak,
-      lastActiveDate: today,
-    });
+    touchStreak(get, set);
     get().saveToStorage();
   },
 
   completeVocabReview: (xp: number) => {
-    const state = get();
-    const badgesBefore = computeBadges(buildSnapshot(state));
-
-    const newXp = state.totalXp + xp;
-    const newLevel = Math.floor(newXp / XP_PER_LEVEL) + 1;
-    const today = new Date().toDateString();
-    const dailyBase = state.dailyXpDate === today ? state.dailyXp : 0;
-
-    set({
-      totalXp: newXp,
-      currentLevel: newLevel,
-      dailyXp: dailyBase + xp,
-      dailyXpDate: today,
-    });
-    get().incrementStreak();
+    const xpAwarded = Math.max(0, Math.round(xp));
+    const { leveledUp, newLevel } = addXp(get, set, xpAwarded);
+    const streakMilestone = touchStreak(get, set);
+    const newBadgeIds = awardBadges(get, set);
     get().saveToStorage();
+    return { leveledUp, newLevel, streakMilestone, newBadgeIds, xpAwarded };
+  },
 
-    const badgesAfter = computeBadges(buildSnapshot(get()));
-    const newBadgeIds = Array.from(badgesAfter).filter((id) => !badgesBefore.has(id));
+  recordPractice: () => {
+    const streakMilestone = touchStreak(get, set);
+    const newBadgeIds = awardBadges(get, set);
+    get().saveToStorage();
+    return { leveledUp: false, newLevel: get().currentLevel, streakMilestone, newBadgeIds, xpAwarded: 0 };
+  },
 
-    return { leveledUp: newLevel > state.currentLevel, newLevel, newBadgeIds };
+  recordRapidFire: (maxCombo: number) => {
+    if (maxCombo > (get().maxComboEver || 0)) set({ maxComboEver: maxCombo });
+    const newBadgeIds = awardBadges(get, set);
+    get().saveToStorage();
+    return { newBadgeIds };
   },
 
   isLessonCompleted: (lessonId: string) => {
@@ -394,43 +535,16 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
   },
 
   markStoryComplete: (storyId: string) => {
-    const state = get();
-    const badgesBefore = computeBadges(buildSnapshot(state));
-
-    const alreadyDone = state.completedStories[storyId];
-    if (alreadyDone) {
-      get().incrementStreak();
-      get().saveToStorage();
-
-      const badgesAfter = computeBadges(buildSnapshot(get()));
-      const newBadgeIds = Array.from(badgesAfter).filter((id) => !badgesBefore.has(id));
-
-      return { leveledUp: false, newLevel: state.currentLevel, newBadgeIds };
+    const alreadyDone = !!get().completedStories[storyId];
+    if (!alreadyDone) {
+      set({ completedStories: { ...get().completedStories, [storyId]: true } });
     }
-
-    const xp = 15; // 15 XP reward for story completion
-    const newXp = state.totalXp + xp;
-    const newLevel = Math.floor(newXp / XP_PER_LEVEL) + 1;
-    const today = new Date().toDateString();
-    const dailyBase = state.dailyXpDate === today ? state.dailyXp : 0;
-
-    set({
-      completedStories: {
-        ...state.completedStories,
-        [storyId]: true,
-      },
-      totalXp: newXp,
-      currentLevel: newLevel,
-      dailyXp: dailyBase + xp,
-      dailyXpDate: today,
-    });
-    get().incrementStreak();
+    const xpAwarded = alreadyDone ? 0 : STORY_XP;
+    const { leveledUp, newLevel } = addXp(get, set, xpAwarded);
+    const streakMilestone = touchStreak(get, set);
+    const newBadgeIds = awardBadges(get, set);
     get().saveToStorage();
-
-    const badgesAfter = computeBadges(buildSnapshot(get()));
-    const newBadgeIds = Array.from(badgesAfter).filter((id) => !badgesBefore.has(id));
-
-    return { leveledUp: newLevel > state.currentLevel, newLevel, newBadgeIds };
+    return { leveledUp, newLevel, streakMilestone, newBadgeIds, xpAwarded };
   },
 
   isStoryComplete: (storyId: string) => {
@@ -442,6 +556,17 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
   },
 
   getDueVocabIds: () => selectDueVocabIds(get().vocabMastery),
+
+  resetProgress: async () => {
+    set(initialData());
+    try {
+      // The v1 backup goes too: the user asked to erase their progress,
+      // and a shadow copy on disk would come back at the next migration.
+      await AsyncStorage.multiRemove([PROGRESS_STORAGE_KEY, PROGRESS_BACKUP_KEY, RAPID_FIRE_HIGHSCORE_KEY]);
+    } catch (e) {
+      console.error('Failed to reset progress:', e);
+    }
+  },
 
   loadFromStorage: async () => {
     let loaded: PersistedProgress | null = null;
@@ -487,8 +612,12 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
           lessonProgress: active.lessonProgress,
           vocabMastery: active.vocabMastery,
           completedStories: active.completedStories,
+          earnedBadgeIds: loaded.earnedBadgeIds ?? [],
           hydrated: true,
         });
+        // Older saves did not store badges: adopt what is earned right now,
+        // silently (no celebration for badges the learner already had).
+        if (!loaded.earnedBadgeIds) set({ earnedBadgeIds: Array.from(computeBadges(buildSnapshot(get()))) });
         if (__DEV__) {
           const kmr = loaded.tracks.kmr;
           console.log(
@@ -522,6 +651,7 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
         dailyXp: state.dailyXp,
         dailyXpDate: state.dailyXpDate,
         maxComboEver: state.maxComboEver,
+        earnedBadgeIds: state.earnedBadgeIds,
         activeTrack: state.activeTrack,
         tracks: composeTracks(
           state.activeTrack,

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, ScrollView, StyleSheet, StatusBar } from 'react-native';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -13,6 +13,7 @@ import { useChrome } from '../hooks/useChrome';
 import { useTrackContent } from '../hooks/useTrackContent';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import FocusAwareStatusBar from '../components/ui/FocusAwareStatusBar';
 import { haptics } from '../utils/haptics';
 import { useProgressStore } from '../stores/progressStore';
 import ScreenHeader from '../components/ui/ScreenHeader';
@@ -50,14 +51,15 @@ export default function StoriesListScreen() {
   const chrome = useChrome();
   const s = useMemo(() => makeStyles(c), [c]);
   const { stories } = useTrackContent();
-  const isStoryComplete = useProgressStore((st) => st.isStoryComplete);
+  // Subscribe to the data itself (not a getter) so a newly read story shows ✓ at once.
+  const completedStories = useProgressStore((st) => st.completedStories);
 
   // A track with no stories has nothing to list, and the reading hint below the
   // header would be pointing at an empty page.
   if (stories.length === 0) {
     return (
       <View style={s.container}>
-        <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={c.cream[50]} />
+        <FocusAwareStatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={c.cream[50]} />
         <ScreenHeader titleEn={t.stories.title} titleKu={chrome.storiesHeader} topInset={insets.top} emblem />
         <EmptyState
           icon="book-outline"
@@ -70,7 +72,7 @@ export default function StoriesListScreen() {
 
   return (
     <View style={s.container}>
-      <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={c.cream[50]} />
+      <FocusAwareStatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={c.cream[50]} />
       <ScreenHeader titleEn={t.stories.title} titleKu={chrome.storiesHeader} topInset={insets.top} emblem />
       <View style={s.hintRow}>
         <Ionicons name="hand-left-outline" size={13} color={c.fire[500]} />
@@ -82,7 +84,7 @@ export default function StoriesListScreen() {
           const colors = levelColors[story.level];
           const level = chrome[levelSlot[story.level]];
           const mins = readMinutes(story);
-          const read = isStoryComplete(story.id);
+          const read = !!completedStories[story.id];
           return (
             <PressableScale
               key={story.id}

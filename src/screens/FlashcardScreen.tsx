@@ -1,15 +1,16 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, StatusBar, Pressable,
 } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, withSpring, interpolate, runOnJS, FadeInUp } from 'react-native-reanimated';
-import { PanGestureHandler } from 'react-native-gesture-handler';
+import { PanGestureHandler, State } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { SPACING, RADIUS, FONT_SIZE, SHADOWS, TYPOGRAPHY, ThemeColors } from '../theme';
 import { useTheme } from '../theme/ThemeProvider';
 import { useLang } from '../i18n/LanguageProvider';
 import { vocabGloss, vocabExample } from '../i18n/content';
+import { partOfSpeechLabel } from '../i18n/partOfSpeech';
 import { VocabWord } from '../data/types';
 import { bilingualKicker } from '../data/chrome';
 import { useChrome } from '../hooks/useChrome';
@@ -64,6 +65,16 @@ export default function FlashcardScreen() {
   const [celebrations, setCelebrations] = useState<Celebration[]>([]);
   // Suppresses the answer sheet during a swipe so it doesn't flash after the card flies out.
   const [isSwiping, setIsSwiping] = useState(false);
+  const [xpAwarded, setXpAwarded] = useState(0);
+  // One answer per card: a button tap during the swipe-away animation (or a
+  // double tap) must not process the same card twice or skip the next one.
+  const busyRef = useRef(false);
+  // Cards in this session that were real reviews (new to the deck or due).
+  const countedRef = useRef(0);
+  const finishedRef = useRef(false);
+  useEffect(() => {
+    busyRef.current = false;
+  }, [currentIndex]);
 
   const spin = useSharedValue(0);
   const frontStyle = useAnimatedStyle(() => ({
@@ -96,44 +107,62 @@ export default function FlashcardScreen() {
       ? bilingualKicker(chrome.genderM, t.flashcard.masculine)
       : bilingualKicker(chrome.genderF, t.flashcard.feminine);
 
-  const handleKnow = () => {
+  /** Record the learner's verdict for the current card and move on. */
+  const answer = (known: boolean) => {
+    const current = queue[currentIndex];
+    if (!current) return;
     playSound('click');
-    updateVocabMastery(word.id, true);
-    if (!failedIds.has(word.id)) {
-      setKnownCount((c) => c + 1);
+    const missedThisSession = failedIds.has(current.id);
+    if (known) {
+      // A card missed earlier in this session was just shown with its answer, so
+      // "I know it" now is not evidence of memory: it stays at its reset level.
+      if (!missedThisSession) {
+        if (updateVocabMastery(current.id, true).counted) countedRef.current += 1;
+        setKnownCount((n) => n + 1);
+      }
+      haptics.success();
+      advance(false);
+    } else {
+      const { counted } = updateVocabMastery(current.id, false);
+      if (counted && !missedThisSession) countedRef.current += 1;
+      setFailedIds((prev) => {
+        const next = new Set(prev);
+        next.add(current.id);
+        return next;
+      });
+      setQueue((prev) => [...prev, current]);
+      haptics.light();
+      advance(true);
     }
-    haptics.success();
-    advance(false);
+  };
+
+  const handleKnow = () => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    answer(true);
   };
 
   const handleDontKnow = () => {
-    playSound('click');
-    updateVocabMastery(word.id, false);
-    setFailedIds((prev) => {
-      const next = new Set(prev);
-      next.add(word.id);
-      return next;
-    });
-    setQueue((prev) => [...prev, word]);
-    haptics.light();
-    advance(true);
+    if (busyRef.current) return;
+    busyRef.current = true;
+    answer(false);
   };
 
   const advance = (isAppending: boolean = false) => {
     setIsFlipped(false);
     spin.value = 0;
     if (!isAppending && currentIndex >= queue.length - 1) {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
       playSound('success');
-      const res = completeVocabReview(10);
+      // XP only when the session contained real reviews (new or due words), so
+      // re-running a deck that is not due cannot farm XP.
+      const res = completeVocabReview(countedRef.current > 0 ? 10 : 0);
+      setXpAwarded(res.xpAwarded);
       const queued: Celebration[] = [];
-      if (res.leveledUp) {
-        queued.push({ kind: 'level', level: res.newLevel });
-      }
-      if (res.newBadgeIds) {
-        res.newBadgeIds.forEach((badgeId) => {
-          queued.push({ kind: 'badge', badgeId });
-        });
-      }
+      if (res.streakMilestone) queued.push({ kind: 'streak', tier: res.streakMilestone });
+      if (res.leveledUp) queued.push({ kind: 'level', level: res.newLevel });
+      res.newBadgeIds.forEach((badgeId) => queued.push({ kind: 'badge', badgeId }));
       setCelebrations(queued);
       setCurrentIndex(queue.length); // trigger finish
     } else {
@@ -165,23 +194,13 @@ export default function FlashcardScreen() {
     return { opacity };
   });
 
-  // Blocks a second fling from double-triggering know/don't-know during the exit animation.
-  const isSwipingRef = useRef(false);
-
-  const triggerKnow = () => {
-    handleKnow();
+  /** End of the fling animation: apply the verdict (the card is already locked). */
+  const finishSwipe = (known: boolean, finished: boolean) => {
     translateX.value = 0;
     translateY.value = 0;
-    isSwipingRef.current = false;
     setIsSwiping(false);
-  };
-
-  const triggerDontKnow = () => {
-    handleDontKnow();
-    translateX.value = 0;
-    translateY.value = 0;
-    isSwipingRef.current = false;
-    setIsSwiping(false);
+    if (finished) answer(known);
+    else busyRef.current = false;
   };
 
   const onGestureEvent = (event: any) => {
@@ -189,27 +208,29 @@ export default function FlashcardScreen() {
     translateY.value = event.nativeEvent.translationY;
   };
 
+  const springBack = () => {
+    translateX.value = withSpring(0, { damping: 20, stiffness: 200 });
+    translateY.value = withSpring(0, { damping: 20, stiffness: 200 });
+  };
+
   const onHandlerStateChange = (event: any) => {
-    if (event.nativeEvent.state === 5) { // ENDED
-      if (isSwipingRef.current) return;
-      const { translationX } = event.nativeEvent;
-      if (translationX > 120) {
-        isSwipingRef.current = true;
-        setIsSwiping(true);
-        translateX.value = withTiming(500, { duration: 250 }, () => {
-          runOnJS(triggerKnow)();
-        });
-      } else if (translationX < -120) {
-        isSwipingRef.current = true;
-        setIsSwiping(true);
-        translateX.value = withTiming(-500, { duration: 250 }, () => {
-          runOnJS(triggerDontKnow)();
-        });
-      } else {
-        translateX.value = withSpring(0, { damping: 20, stiffness: 200 });
-        translateY.value = withSpring(0, { damping: 20, stiffness: 200 });
-      }
+    const { state, translationX } = event.nativeEvent;
+    if (state === State.CANCELLED || state === State.FAILED) {
+      springBack();
+      return;
     }
+    if (state !== State.END) return;
+    const known = translationX > 120;
+    const unknown = translationX < -120;
+    if ((!known && !unknown) || busyRef.current) {
+      springBack();
+      return;
+    }
+    busyRef.current = true;
+    setIsSwiping(true);
+    translateX.value = withTiming(known ? 500 : -500, { duration: 250 }, (finished) => {
+      runOnJS(finishSwipe)(known, !!finished);
+    });
   };
 
   // Empty state check
@@ -223,10 +244,10 @@ export default function FlashcardScreen() {
           <View style={{ flex: 1 }} />
         </View>
         <EmptyState
-          icon={isReview ? 'checkmark-done-circle-outline' : 'albums-outline'}
-          titleKu={isReview ? chrome.reviewDoneTitle : chrome.noWordsTitle}
-          title={isReview ? t.review.emptyTitle : t.flashcard.noWordsTitle}
-          message={isReview ? t.review.emptyMessage : t.flashcard.noWordsMessage}
+          icon={isReview || isWeak ? 'checkmark-done-circle-outline' : 'albums-outline'}
+          titleKu={isReview || isWeak ? chrome.reviewDoneTitle : chrome.noWordsTitle}
+          title={isReview ? t.review.emptyTitle : isWeak ? t.review.weakEmptyTitle : t.flashcard.noWordsTitle}
+          message={isReview ? t.review.emptyMessage : isWeak ? t.review.weakEmptyMessage : t.flashcard.noWordsMessage}
           actionLabel={t.common.goBack}
           onAction={() => navigation.goBack()}
         />
@@ -267,7 +288,7 @@ export default function FlashcardScreen() {
             </View>
             <View style={styles.fStatBox}>
               <Ionicons name="star" size={18} color={c.warning} />
-              <Text style={styles.fStatVal}>+10</Text>
+              <Text style={styles.fStatVal}>+{xpAwarded}</Text>
               <Text style={styles.fStatLabel}>{t.lesson.xpLabel}</Text>
             </View>
           </View>
@@ -376,7 +397,7 @@ export default function FlashcardScreen() {
 
                 {cardDirection === 'tr_en_to_ku' ? (
                   <>
-                    <Text style={styles.cardPos}>{word.partOfSpeech}</Text>
+                    <Text style={styles.cardPos}>{partOfSpeechLabel(word.partOfSpeech, lang)}</Text>
                     {word.exampleKu && (
                       <View style={[styles.exampleBox, { backgroundColor: c.gray[50], borderLeftWidth: 3, borderLeftColor: c.kurdish[400] }]}>
                         <Text style={[styles.exampleEn, { color: c.midnight[800], fontStyle: 'italic' }]}>{vocabExample(word, lang)}</Text>
@@ -423,7 +444,7 @@ export default function FlashcardScreen() {
                     </Text>
                   )
                 ) : (
-                  <Text style={styles.cardPos}>{word.partOfSpeech}</Text>
+                  <Text style={styles.cardPos}>{partOfSpeechLabel(word.partOfSpeech, lang)}</Text>
                 )}
 
                 {word.exampleKu && (

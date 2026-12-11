@@ -63,9 +63,9 @@ export const stories: Story[] = [
         { ku: 'pir', en: 'very', tr: 'çok' }, { ku: 'xweş', en: 'nice', tr: 'güzel' }, { ku: 'e.', en: 'is.', tr: '…dir.' },
       ],
       [
-        { ku: 'Ez', en: 'I', tr: 'Ben' }, { ku: 'du', en: 'two', tr: 'iki' }, { ku: 'bira', en: 'brothers', tr: 'erkek kardeş' },
-        { ku: 'û', en: 'and', tr: 've' }, { ku: 'yek', en: 'one', tr: 'bir' }, { ku: 'xwişk', en: 'sister', tr: 'kız kardeş' },
-        { ku: 'hekim.', en: 'have.', tr: '…m var.' },
+        { ku: 'Du', en: 'Two', tr: 'İki' }, { ku: 'bira', en: 'brothers', tr: 'erkek kardeş' },
+        { ku: 'û', en: 'and', tr: 've' }, { ku: 'xwişkek', en: 'a sister', tr: 'bir kız kardeş' },
+        { ku: 'min', en: 'of mine', tr: 'benim' }, { ku: 'hene.', en: 'there are. (= I have)', tr: 'var.' },
       ],
       [
         { ku: 'Birayê', en: 'brother (of)', tr: 'kardeş (…in)' }, { ku: 'min', en: 'my', tr: 'benim' }, { ku: 'ê', en: '(the)', tr: '(…ki)' },
@@ -108,7 +108,7 @@ export const stories: Story[] = [
       ],
       [
         { ku: 'Ew', en: 'It', tr: 'O' }, { ku: 'di', en: 'in', tr: '…de' }, { ku: 'bîst', en: 'twenty', tr: 'yirmi' },
-        { ku: 'û', en: 'and', tr: 've' }, { ku: 'yeka', en: 'first (of)', tr: 'birincisi (…in)' }, { ku: 'adarê', en: 'March', tr: 'Mart' },
+        { ku: 'û', en: 'and', tr: 've' }, { ku: 'yekê', en: 'first (of)', tr: 'birincisi (…in)' }, { ku: 'adarê', en: 'March', tr: 'Mart' },
         { ku: 'de', en: '(in)', tr: '(…de)' }, { ku: 'tê', en: 'comes', tr: 'gelir' }, { ku: 'pîrozkirin.', en: 'celebrating.', tr: 'kutlanır.' },
       ],
       [
@@ -160,7 +160,7 @@ export const stories: Story[] = [
         { ku: 'digeriya.', en: 'was wandering.', tr: 'dolaşıyordu.' },
       ],
       [
-        { ku: 'Wî', en: 'He', tr: 'O' }, { ku: 'rêvîyek', en: 'a fox', tr: 'bir tilki' }, { ku: 'dît', en: 'saw', tr: 'gördü' },
+        { ku: 'Wî', en: 'He', tr: 'O' }, { ku: 'rêviyek', en: 'a fox', tr: 'bir tilki' }, { ku: 'dît', en: 'saw', tr: 'gördü' },
         { ku: 'û', en: 'and', tr: 've' }, { ku: 'jê', en: 'to it', tr: 'ona' }, { ku: 're', en: '(to)', tr: '(…e)' },
         { ku: 'got:', en: 'said:', tr: 'dedi:' },
       ],
@@ -221,9 +221,9 @@ export const stories: Story[] = [
         { ku: 'diherike.', en: 'flows.', tr: 'akar.' },
       ],
       [
-        { ku: 'Şivan', en: 'Shepherds', tr: 'Çobanlar' }, { ku: 'bi', en: 'with', tr: 'ile' },
-        { ku: 'pezê', en: 'sheep', tr: 'koyun' }, { ku: 'xwe', en: 'their', tr: 'kendi' },
-        { ku: 've', en: '(with)', tr: '(ile)' }, { ku: 'li', en: 'on', tr: '…de' }, { ku: 'zozanan', en: 'meadows', tr: 'yaylalarda' },
+        { ku: 'Şivan', en: 'Shepherds', tr: 'Çobanlar' },
+        { ku: 'pezê', en: 'the sheep (of)', tr: 'koyunlarını' }, { ku: 'xwe', en: 'their (own)', tr: 'kendi' },
+        { ku: 'li', en: 'on', tr: '…de' }, { ku: 'zozanan', en: 'meadows', tr: 'yaylalarda' },
         { ku: 'diçêrînin.', en: 'graze.', tr: 'otlatır.' },
       ],
       [
@@ -362,7 +362,7 @@ export const stories: Story[] = [
       ],
       [
         { ku: 'Kûçikê', en: 'The dog (of)', tr: 'Köpeği' }, { ku: 'şivan', en: 'the shepherd', tr: 'çobanın' },
-        { ku: 'li', en: 'over', tr: '…e' }, { ku: 'pez', en: 'the flock', tr: 'sürü' }, { ku: 'diniêre.', en: 'watches.', tr: 'bakar.' },
+        { ku: 'li', en: 'over', tr: '…e' }, { ku: 'pez', en: 'the flock', tr: 'sürü' }, { ku: 'dinêre.', en: 'watches.', tr: 'bakar.' },
       ],
       [
         { ku: 'Dema', en: 'When', tr: '…dığında' }, { ku: 'ku', en: 'that', tr: 'ki' }, { ku: 'gur', en: 'a wolf', tr: 'bir kurt' },
@@ -396,8 +396,9 @@ export const stories: Story[] = [
     accent: '#3E7C8C',
     paragraphs: [
       [
-        { ku: 'Sal', en: 'The year', tr: 'Yıl' }, { ku: 'çar', en: 'four', tr: 'dört' }, { ku: 'demsal', en: 'seasons', tr: 'mevsim' },
-        { ku: 'hene.', en: 'has.', tr: 'vardır.' },
+        { ku: 'Di', en: 'In', tr: '…de' }, { ku: 'salê', en: 'the year', tr: 'yıl' }, { ku: 'de', en: '(in)', tr: '(…de)' },
+        { ku: 'çar', en: 'four', tr: 'dört' }, { ku: 'demsal', en: 'seasons', tr: 'mevsim' },
+        { ku: 'hene.', en: 'there are.', tr: 'vardır.' },
       ],
       [
         { ku: 'Di', en: 'In', tr: '…de' }, { ku: 'biharê', en: 'spring', tr: 'ilkbahar' }, { ku: 'de,', en: '(in),', tr: '(…de),' },
@@ -406,7 +407,7 @@ export const stories: Story[] = [
       ],
       [
         { ku: 'Havîn', en: 'Summer', tr: 'Yaz' }, { ku: 'germ', en: 'hot', tr: 'sıcak' }, { ku: 'e;', en: 'is;', tr: '…dır;' },
-        { ku: 'roj', en: 'the sun', tr: 'güneş' }, { ku: 'dirêj', en: 'long', tr: 'uzun' }, { ku: 'e.', en: 'is.', tr: '…dır.' },
+        { ku: 'roj', en: 'the days', tr: 'günler' }, { ku: 'dirêj', en: 'long', tr: 'uzun' }, { ku: 'dibin.', en: 'become.', tr: 'olur.' },
       ],
       [
         { ku: 'Di', en: 'In', tr: '…de' }, { ku: 'payîzê', en: 'autumn', tr: 'sonbahar' }, { ku: 'de,', en: '(in),', tr: '(…de),' },
@@ -424,7 +425,7 @@ export const stories: Story[] = [
     ],
     comprehensionQuestions: [
       { question: 'How many seasons does the year have?', options: ['Four', 'Two', 'Three', 'Five'], correctAnswer: 'Four', questionTr: 'Yılın kaç mevsimi vardır?', optionsTr: ['Dört', 'İki', 'Üç', 'Beş'], correctAnswerTr: 'Dört' },
-      { question: 'What happens in autumn?', options: ['The leaves turn yellow', 'Flowers bloom', 'Snow falls', 'The sun gets long'], correctAnswer: 'The leaves turn yellow', questionTr: 'Sonbaharda ne olur?', optionsTr: ['Yapraklar sararır', 'Çiçekler açar', 'Kar yağar', 'Güneş uzar'], correctAnswerTr: 'Yapraklar sararır' },
+      { question: 'What happens in autumn?', options: ['The leaves turn yellow', 'Flowers bloom', 'Snow falls', 'The days get longer'], correctAnswer: 'The leaves turn yellow', questionTr: 'Sonbaharda ne olur?', optionsTr: ['Yapraklar sararır', 'Çiçekler açar', 'Kar yağar', 'Günler uzar'], correctAnswerTr: 'Yapraklar sararır' },
       { question: 'What falls in winter?', options: ['Snow', 'Rain', 'Leaves', 'Flowers'], correctAnswer: 'Snow', questionTr: 'Kışın ne yağar?', optionsTr: ['Kar', 'Yağmur', 'Yapraklar', 'Çiçekler'], correctAnswerTr: 'Kar' },
     ],
   },
@@ -440,7 +441,7 @@ export const stories: Story[] = [
     accent: '#3E7D5A',
     paragraphs: [
       [
-        { ku: 'Azad', en: 'Azad', tr: 'Azad' }, { ku: 'zarokek', en: 'a child', tr: 'bir çocuk' },
+        { ku: 'Azad', en: 'Azad', tr: 'Azad' }, { ku: 'zarokekî', en: 'a child', tr: 'bir çocuk' },
         { ku: 'biçûk', en: 'small', tr: 'küçük' }, { ku: 'e.', en: 'is.', tr: '…dir.' },
       ],
       [

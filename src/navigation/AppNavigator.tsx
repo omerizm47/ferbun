@@ -1,11 +1,12 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { AppState, Platform } from 'react-native';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useOnboardingStore } from '../stores/onboardingStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useProgressStore } from '../stores/progressStore';
-import { scheduleDailyReminder } from '../utils/notifications';
+import { scheduleDailyReminder, cancelDailyReminder, hasNotificationPermission } from '../utils/notifications';
 import { useTheme } from '../theme/ThemeProvider';
 import { useLang } from '../i18n/LanguageProvider';
 import CraftedTabBar from '../components/ui/CraftedTabBar';
@@ -77,24 +78,55 @@ export default function AppNavigator() {
     };
   }, [scheme, c]);
 
-  useEffect(() => { hydrate(); }, [hydrate]);
+  const langRef = useRef(lang);
+  langRef.current = lang;
 
-  useEffect(() => { useSettingsStore.getState().loadFromStorage(); }, []);
-
-  // (Re)arm the daily reminder so it survives reinstalls / OS housekeeping.
-  // Waits for both stores to hydrate and re-runs on a track change, because the
-  // word of the day is drawn from the active track's corpus and scheduling
-  // before hydration would take it from the default track instead.
-  // Cross-platform: scheduleDailyReminder ensures the Android channel and is a
-  // safe no-op where notifications aren't available (Expo Go / web).
+  // Read everything saved on the device exactly once, before any screen can
+  // change (and save) progress.
   useEffect(() => {
-    if (!settingsHydrated || !progressHydrated) return;
-    const { notificationsEnabled, reminderHour } = useSettingsStore.getState();
-    if (!notificationsEnabled) return;
-    scheduleDailyReminder(reminderHour, lang);
-  }, [lang, settingsHydrated, progressHydrated, activeTrack]);
+    hydrate();
+    useSettingsStore.getState().loadFromStorage();
+    useProgressStore.getState().loadFromStorage().then(() => {
+      useProgressStore.getState().checkStreakValidity();
+    });
+  }, [hydrate]);
 
-  if (showOnboarding === null) return <BrandSplash colors={c} />; // loading
+  // (Re)arm the rolling daily-reminder queue. If notification permission was
+  // revoked in the OS settings meanwhile, the in-app switch is turned off to
+  // match instead of pretending reminders are on.
+  const syncReminders = useCallback(async () => {
+    if (Platform.OS === 'web') return;
+    const { notificationsEnabled, reminderHour, setNotificationsEnabled } = useSettingsStore.getState();
+    if (!notificationsEnabled) return;
+    const permission = await hasNotificationPermission();
+    if (permission === null) return; // unknown right now, so keep the user's setting
+    if (!permission) {
+      setNotificationsEnabled(false);
+      await cancelDailyReminder();
+      return;
+    }
+    await scheduleDailyReminder(reminderHour, langRef.current);
+  }, []);
+
+  // On launch, when the bridge language changes (the reminder text is localized)
+  // and on a track change (the word of the day comes from the active track's
+  // corpus, so scheduling before progress has loaded would use the default track).
+  useEffect(() => {
+    if (settingsHydrated && progressHydrated) syncReminders();
+  }, [settingsHydrated, progressHydrated, lang, activeTrack, syncReminders]);
+
+  // Coming back to the foreground: re-check the streak and top up the reminder queue.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      if (!useProgressStore.getState().hydrated) return;
+      useProgressStore.getState().checkStreakValidity();
+      if (useSettingsStore.getState().hydrated) syncReminders();
+    });
+    return () => sub.remove();
+  }, [syncReminders]);
+
+  if (showOnboarding === null || !progressHydrated) return <BrandSplash colors={c} />; // loading
 
   // Brand-new users pick their base language before the intro carousel, so the
   // onboarding copy is already in their language. Existing testers are past

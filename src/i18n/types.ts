@@ -261,6 +261,14 @@ export interface UiStrings {
     startPractice: string;
     closeIntroA11y: string;
     closeLessonA11y: string;
+    /** Rendered small, so stored already-uppercased. */
+    comboBroke: (n: number) => string;
+    maxCombo: (n: number) => string;
+    /** Rendered uppercase, so stored already-uppercased. */
+    mistakesTitle: string;
+    moreMistakes: (n: number) => string;
+    spellingHint: string;
+    replayXpHint: string;
   };
   // Story reader + comprehension quiz. *Gloss labels render under uppercase
   // styles, so they are stored already-uppercased (Turkish with correct İ).
@@ -278,6 +286,10 @@ export interface UiStrings {
     tapWordA11y: (word: string) => string;
     testComprehension: string;
     questionsCount: (n: number) => string;
+    /** Rendered uppercase, so stored already-uppercased. */
+    failGloss: string;
+    passNeeded: (need: number, total: number) => string;
+    retryQuiz: string;
   };
   // Spaced-repetition review (reuses the flashcard flow for words that are due).
   // kicker renders under an uppercase style, so it is stored already-uppercased.
@@ -288,6 +300,11 @@ export interface UiStrings {
     emptyTitle: string;
     emptyMessage: string;
     a11y: string;
+    weakTitle: string;
+    weakDue: (n: number) => string;
+    weakA11y: string;
+    weakEmptyTitle: string;
+    weakEmptyMessage: string;
   };
   // Daily goal + reminders. *Section/label headers render uppercase, so they are
   // stored already-uppercased (Turkish with correct İ). notif* is the scheduled

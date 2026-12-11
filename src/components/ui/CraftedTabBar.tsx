@@ -29,7 +29,10 @@ export default function CraftedTabBar({ state, navigation }: BottomTabBarProps) 
   const t = useT();
   const styles = useMemo(() => makeStyles(c), [c]);
   return (
-    <View style={[styles.bar, { paddingBottom: insets.bottom + 8, height: 68 + insets.bottom }]}>
+    // Height comes from the content (marker + tile + label), never a fixed number:
+    // a fixed 68pt clipped the labels on devices without a home-indicator inset
+    // (iPhone SE, many Androids) and with larger accessibility text.
+    <View style={[styles.bar, { paddingBottom: insets.bottom + 8 }]}>
       <View style={styles.row}>
         {state.routes.map((route, index) => {
           const focused = state.index === index;
