@@ -39,7 +39,8 @@ export const PENDING: ChromeSlot = Object.freeze({ text: null, src: null });
  * that takes Record<string, ChromeSlot>.
  */
 export type TaughtChrome = {
-  // Home: time-of-day greeting.
+  // Home: time-of-day greeting, read through homeGreeting(). The night slot is
+  // a parting wish, so no hour opens the app with it.
   homeGreetMorning: ChromeSlot;
   homeGreetAfternoon: ChromeSlot;
   homeGreetEvening: ChromeSlot;
@@ -135,7 +136,8 @@ export type TaughtChrome = {
   onbStartCta: ChromeSlot;
   // Greeting on the first-run base-language picker.
   welcome: ChromeSlot;
-  // Profile: the eight avatar emblem names.
+  // Profile: the eight avatar emblem names. The taught word only: its meaning is
+  // bridge copy (profile.symbolNames), joined to it by spokenPair().
   avatarSun: ChromeSlot;
   avatarFlame: ChromeSlot;
   avatarMountain: ChromeSlot;
@@ -153,7 +155,8 @@ export type TaughtChrome = {
   // The taught language's name for itself, used on the card-direction control.
   taughtName: ChromeSlot;
   // One slot per badge, keyed `badge_<id>` after data/badges.ts. Read through
-  // badgeName(), which is what keeps the key and the id in step.
+  // badgeName(), which is what keeps the key and the id in step. This table is
+  // the only place a screen takes a taught badge name from.
   badge_first_lesson: ChromeSlot;
   badge_ten_lessons: ChromeSlot;
   badge_all_lessons: ChromeSlot;
@@ -172,8 +175,8 @@ export type TaughtChrome = {
 export type ChromeText = Record<keyof TaughtChrome, string>;
 
 export const KMR_CHROME: TaughtChrome = {
-  homeGreetMorning: { text: 'Beyanî baş', src: null },
-  homeGreetAfternoon: { text: 'Roj baş', src: null },
+  homeGreetMorning: { text: 'Sibeh baş', src: null },
+  homeGreetAfternoon: { text: 'Rojbaş', src: null },
   homeGreetEvening: { text: 'Êvar baş', src: null },
   homeGreetNight: { text: 'Şev baş', src: null },
   homeContinueKicker: { text: 'BIDOMÎNE', src: null },
@@ -205,7 +208,7 @@ export const KMR_CHROME: TaughtChrome = {
   encourage7: { text: 'Pir baş e!', src: null },
   lessonNotFoundTitle: { text: 'Ders nehat dîtin', src: null },
   lessonComingSoonTitle: { text: 'Di amadekirinê de', src: null },
-  comboKicker: { text: 'PIRSAN DI RÊZÊ DE', src: null },
+  comboKicker: { text: 'PIRS LI PEY HEV', src: null },
   spellingLabel: { text: 'RASTNIVÎS', src: null },
   correctAnswerLabel: { text: 'BERSIVA RAST', src: null },
   continueCta: { text: 'Berdewam be', src: null },
@@ -223,7 +226,7 @@ export const KMR_CHROME: TaughtChrome = {
   levelIntermediate: { text: 'Navîn', src: null },
   levelAdvanced: { text: 'Pêşketî', src: null },
   questionsNoun: { text: 'pirs', src: null },
-  storyRead: { text: 'Xwendin', src: null },
+  storyRead: { text: 'Te xwend', src: null },
   storyReadCta: { text: 'Bixwîne', src: null },
   storyNotFoundTitle: { text: 'Çîrok nehat dîtin', src: null },
   comprehensionKicker: { text: 'PIRSA TÊGIHIŞTINÊ', src: null },
@@ -235,21 +238,21 @@ export const KMR_CHROME: TaughtChrome = {
   onbTitle4: { text: 'Çîrokên rastîn', src: null },
   onbTitle5: { text: 'Agirê xwe vêxe', src: null },
   onbFlashLabel: { text: 'KURDÎ', src: null },
-  onbSampleWord: { text: 'roj baş', src: null },
+  onbSampleWord: { text: 'rojbaş', src: null },
   onbStoryBefore: { text: 'Ez li ', src: null },
   onbStoryWord: { text: 'mal', src: null },
   onbStoryAfter: { text: ' im.', src: null },
   onbStreakLabel: { text: 'rojan li pey hev', src: null },
   onbStartCta: { text: 'Dest pê bike', src: null },
   welcome: { text: 'Bi xêr hatî', src: null },
-  avatarSun: { text: 'Roj (Sun)', src: null },
+  avatarSun: { text: 'Roj', src: null },
   avatarFlame: { text: 'Agirê Newrozê', src: null },
-  avatarMountain: { text: 'Çiya (Mountains)', src: null },
-  avatarWheat: { text: 'Genim (Wheat)', src: null },
-  avatarTulip: { text: 'Gul (Tulip)', src: null },
-  avatarStar: { text: 'Stêrk (Star)', src: null },
-  avatarHeart: { text: 'Dil (Heart)', src: null },
-  avatarBook: { text: 'Pirtûk (Learning)', src: null },
+  avatarMountain: { text: 'Çiya', src: null },
+  avatarWheat: { text: 'Genim', src: null },
+  avatarTulip: { text: 'Gul', src: null },
+  avatarStar: { text: 'Stêrk', src: null },
+  avatarHeart: { text: 'Dil', src: null },
+  avatarBook: { text: 'Pirtûk', src: null },
   appSystem: { text: 'Bixweber', src: null },
   appLight: { text: 'Ron', src: null },
   appDark: { text: 'Tarî', src: null },
@@ -257,28 +260,35 @@ export const KMR_CHROME: TaughtChrome = {
   taughtName: { text: 'Kurdî', src: null },
   badge_first_lesson: { text: 'Peyvên Pêşîn', src: null },
   badge_ten_lessons: { text: 'Xwendekar', src: null },
-  badge_all_lessons: { text: 'Mamosta', src: null },
+  badge_all_lessons: { text: 'Mamoste', src: null },
   badge_streak_3: { text: 'Sê Roj', src: null },
   badge_streak_7: { text: 'Heft Roj', src: null },
   badge_streak_30: { text: 'Sî Roj', src: null },
   badge_vocab_10_mastered: { text: 'Peyvnas', src: null },
-  badge_vocab_50_mastered: { text: 'Çêrvanê Peyvê', src: null },
-  badge_perfect_lesson: { text: 'Roja Bêkêmasî', src: null },
-  badge_combo_master: { text: 'Şer-Komboyê', src: null },
+  badge_vocab_50_mastered: { text: 'Parêzvanê Peyvan', src: null },
+  badge_perfect_lesson: { text: 'Dersa Bêkêmasî', src: null },
+  badge_combo_master: { text: 'Şêrê Komboyan', src: null },
   badge_first_story: { text: 'Çîrokxwîn', src: null },
   badge_all_stories: { text: 'Qehremanê Çîrokan', src: null },
 };
+
+/** The text with a capital first letter, for a title or a label standing on its own. */
+export const withCapital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
  * A pending slot resolves to the empty string, so the taught half of a
  * bilingual line simply disappears and the bridge half stands on its own. The
  * app never shows a key, a placeholder token, or another track's language.
+ * Sorani slots are filed in lower case, as its dictionaries print them; on
+ * screen a slot starts with a capital wherever the Kurmanji one does.
  */
 export function resolveChrome(chrome: TaughtChrome): ChromeText {
   const out = {} as ChromeText;
   // Own enumerable keys only: a bare for..in would walk Object.prototype.
   for (const key of Object.keys(chrome) as (keyof TaughtChrome)[]) {
-    out[key] = chrome[key].text ?? '';
+    const text = chrome[key].text ?? '';
+    const sample = KMR_CHROME[key].text ?? '';
+    out[key] = sample !== withCapital(sample) ? text : withCapital(text);
   }
   return out;
 }
@@ -289,6 +299,45 @@ export function resolveChrome(chrome: TaughtChrome): ChromeText {
  */
 export function bilingualKicker(taught: string, bridge: string): string {
   return taught ? `${taught} · ${bridge}` : bridge;
+}
+
+/**
+ * Taught word and its meaning as one spoken label ("Roj, Sun"), for elements a
+ * screen reader meets as an icon with no text of its own.
+ */
+export function spokenPair(taught: string, bridge: string): string {
+  return taught ? `${taught}, ${bridge}` : bridge;
+}
+
+/** Keys of the bridge-language gloss under the Home greeting (home.greeting). */
+export type GreetingKey = 'morning' | 'afternoon' | 'evening' | 'hello';
+
+/**
+ * The part of the day an hour (0 to 23, local) belongs to. The evening runs on
+ * until five: a learner still up at half past midnight has not started a new
+ * morning, and "good night" is what one says on leaving, not on opening an app.
+ */
+export function partOfDay(hour: number): 'morning' | 'afternoon' | 'evening' {
+  if (hour >= 5 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 17) return 'afternoon';
+  return 'evening';
+}
+
+/**
+ * The Home greeting for an hour: the taught line and the key of its gloss, chosen
+ * together so the gloss always translates the line above it. A track with no
+ * greeting for that part of the day greets with its all-day welcome word, and
+ * the gloss becomes a plain hello.
+ */
+export function homeGreeting(chrome: ChromeText, hour: number): { taught: string; key: GreetingKey } {
+  const part = partOfDay(hour);
+  const timed = {
+    morning: chrome.homeGreetMorning,
+    afternoon: chrome.homeGreetAfternoon,
+    evening: chrome.homeGreetEvening,
+  }[part];
+  if (timed) return { taught: timed, key: part };
+  return chrome.welcome ? { taught: chrome.welcome, key: 'hello' } : { taught: '', key: part };
 }
 
 /**

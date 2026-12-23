@@ -43,7 +43,9 @@
 //  - person: kes over mirov and âdamî, because it is the clean single sense.
 //    mirov also carries "man" and "one".
 //  - family: binemalle over xizm, xanewade and xêzan. xizm reads closer to
-//    "relative", and xanewade carries a "wealthy" register marker.
+//    "relative", and xanewade carries a "wealthy" register marker. xêzan is the
+//    household, wife and children, in Wahby and Edmonds; Merdox gives بنەماڵە and
+//    خێزان as one sense. It is accepted when typed.
 //  - nation: netewe, because millat and mîllat are two rival spellings of one
 //    word and this pass will not pick between them.
 //  - youth: law, the exact gloss match, over xort.
@@ -90,6 +92,7 @@ export const CKB_FAMILY: SoraniVocabWord[] = [
     id: 'ckb-v010', wordKu: 'binemalle', wordEn: 'family', wordTr: 'aile', partOfSpeech: 'noun', theme: 'family', src: 'THK06:171',
     from: 'binamâła',
     fromNote: 'p. 171 prints this as the tilde sub-entry ~amâł(a) under the headword bin, with the final a optional.',
+    alsoKu: ['xêzan'],
   },
   { id: 'ckb-v011', wordKu: 'mam', wordEn: 'paternal uncle', wordTr: 'amca', partOfSpeech: 'noun', theme: 'family', src: 'THK06:206', from: 'mâm' },
   { id: 'ckb-v012', wordKu: 'law', wordEn: 'youth, young man', wordTr: 'genç, delikanlı', partOfSpeech: 'noun', theme: 'family', src: 'THK06:204', from: 'lâw' },

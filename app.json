@@ -2,21 +2,19 @@
   "expo": {
     "name": "Fêrbûn — Learn Kurdish",
     "slug": "ferbun",
-    "version": "1.5.4",
+    "version": "1.6.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#E85D00"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.ferbun.app",
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "RCTAsyncStorageExcludeFromBackup": false
       }
     },
     "android": {
@@ -26,7 +24,12 @@
       },
       "edgeToEdgeEnabled": true,
       "package": "com.ferbun.app",
-      "versionCode": 5
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -38,10 +41,34 @@
     },
     "plugins": [
       "expo-font",
+      "expo-asset",
       [
-        "expo-av",
+        "expo-splash-screen",
         {
-          "microphonePermission": false
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 260,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFFDF7",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#16130F"
+          }
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": [
+            "en",
+            "tr"
+          ]
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ],
       [

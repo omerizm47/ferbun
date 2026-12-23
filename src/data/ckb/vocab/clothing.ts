@@ -9,16 +9,15 @@
 // here. The two that are not are listed below with the entries that were
 // rejected for each, so a gap reads as a decision.
 //
-// THREE CHOICES BETWEEN RIVAL HEADWORDS. Thackston glosses more than one word
+// BOTH KINDS OF TROUSERS ARE TAUGHT. The Kurmanji slot is glossed "traditional
+// baggy trousers", which is the sense of the word on p. 177 and not of sharwâł
+// (p. 225, "pants, trousers"), the plain garment and the everyday word. So sharwâł
+// has an entry of its own. p. 177 prints the first as damałqopân; Xall, Henbane
+// Borîne, Merdox and Wahby and Edmonds all have it with r.
+//
+// TWO CHOICES BETWEEN RIVAL HEADWORDS. Thackston glosses more than one word
 // with the sense the slot wants and says nothing about which a beginner should
 // meet first. Each pick is editorial and each needs a speaker's confirmation:
-//  - baggy trousers: damałqopân (p. 177, "baggy Kurdish trousers") over
-//    sharwâł (p. 225, "pants, trousers"), which is the cognate of the Kurmanji
-//    şal this slot uses. damałqopân was taken because the Kurmanji slot is
-//    glossed "traditional baggy trousers" and Thackston's gloss for this word
-//    is that sense word for word, where sharwâł's is the plain garment. The
-//    trade is a long word for an exact sense, and it is the pick in this file a
-//    speaker is most likely to want reversed.
 //  - shoe: kawsh (p. 194, "shoe") over pełâw (p. 215, "shoes"). Both are bare
 //    entries; kawsh is glossed in the singular the card teaches.
 //  - clothes: jil (p. 193) and barg (p. 169) both mean clothes and both are
@@ -74,7 +73,17 @@ export const CKB_CLOTHING: SoraniVocabWord[] = [
   { id: 'ckb-v138', wordKu: 'cil', wordEn: 'clothes, togs', wordTr: 'giysi, üstbaş', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:193', from: 'jil' },
   { id: 'ckb-v139', wordKu: 'berg', wordEn: 'clothes; cover', wordTr: 'giysi; örtü', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:169', from: 'barg' },
   { id: 'ckb-v140', wordKu: 'kiras', wordEn: 'shirt', wordTr: 'gömlek', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:201', from: 'kirâs' },
-  { id: 'ckb-v141', wordKu: 'demellqopan', wordEn: 'baggy Kurdish trousers', wordTr: 'bol Kürt şalvarı', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:177', from: 'damałqopân' },
-  { id: 'ckb-v142', wordKu: 'kewş', wordEn: 'shoe', wordTr: 'ayakkabı', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:194', from: 'kawsh' },
+  {
+    id: 'ckb-v141', wordKu: 'demerqopan', wordEn: 'baggy Kurdish trousers', wordTr: 'bol Kürt şalvarı', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:177',
+    from: 'damarqopân', printed: 'damałqopân',
+    fromNote: 'p. 177 prints damałqopân, with ł. Every dictionary that has the word writes r.',
+    dict: ['WE66:demerqopan', 'XALL:دەمەرقۆپان', 'HENB:دەمەرقۆپان'],
+  },
+  {
+    id: 'ckb-v274', wordKu: 'şerwall', wordEn: 'pants, trousers', wordTr: 'pantolon', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:225',
+    from: 'sharwâł',
+    dict: ['XALL:شەرواڵ', 'HENB:شەرواڵ', 'MERD:شەرواڵ'],
+  },
+  { id: 'ckb-v142', wordKu: 'kewş', wordEn: 'shoe', wordTr: 'ayakkabı', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:194', from: 'kawsh', alsoKu: ['pêllaw'] },
   { id: 'ckb-v143', wordKu: 'xurî', wordEn: 'wool', wordTr: 'yün', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:200', from: 'khurî' },
 ];

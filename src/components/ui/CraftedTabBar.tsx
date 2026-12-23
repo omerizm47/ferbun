@@ -61,7 +61,7 @@ export default function CraftedTabBar({ state, navigation }: BottomTabBarProps) 
               </View>
               {focused ? (
                 <LinearGradient
-                  colors={[c.fire[400], c.fire[600]]}
+                  colors={[c.fire[500], c.fire[700]]}
                   start={{ x: 0.1, y: 0 }}
                   end={{ x: 0.9, y: 1 }}
                   style={[styles.tile, styles.tileActive]}
@@ -110,5 +110,5 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
     }),
   },
   label: { fontSize: 11, fontWeight: '600', color: c.gray[400], letterSpacing: 0.2 },
-  labelActive: { color: c.fire[700], fontWeight: '800' },
+  labelActive: { color: c.fireText, fontWeight: '800' },
 });

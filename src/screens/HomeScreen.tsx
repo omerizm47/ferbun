@@ -1,88 +1,67 @@
-import React, { useEffect, useMemo } from 'react';
-import { View, Text, ScrollView, StyleSheet, Dimensions } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { View, Text, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FocusAwareStatusBar from '../components/ui/FocusAwareStatusBar';
-import { COLORS, SPACING, RADIUS, FONT_SIZE, XP_PER_LEVEL, SHADOWS, ThemeColors } from '../theme';
-import { useTheme } from '../theme/ThemeProvider';
+import { COLORS, DEFAULT_DAILY_GOAL_XP, SPACING, RADIUS, FONT_SIZE, ThemeColors } from '../theme';
+import { useColors } from '../theme/ThemeProvider';
+import { legibleOn } from '../theme/contrast';
 import { useLang } from '../i18n/LanguageProvider';
-import { courseTitle, unitTitle } from '../i18n/content';
-import { useProgressStore, selectDueVocabIds, selectDailyXp } from '../stores/progressStore';
+import { courseTitle, lessonTitle, storyTitleGloss, unitTitle, vocabGloss } from '../i18n/content';
+import { useProgressStore, selectDailyXp, selectDueVocabIds, selectStreakStatus } from '../stores/progressStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import type { Course } from '../data/types';
-import { TaughtChrome, bilingualKicker } from '../data/chrome';
+import { CM_HOME_KEY } from '../stores/onboardingStore';
+import type { Unit } from '../data/types';
+import { bilingualKicker } from '../data/chrome';
 import { useTrackContent } from '../hooks/useTrackContent';
 import { useChrome } from '../hooks/useChrome';
-import { RootStackParamList } from '../navigation/AppNavigator';
-import { KurdishSun, MountainSilhouette, NewrozFlame, KilimBorder, KilimDiamond } from '../components/ui/KurdishDecorations';
-import MotifTile from '../components/ui/MotifTile';
-import AnimatedProgressBar from '../components/ui/AnimatedProgressBar';
-import { toIconName } from '../utils/icons';
-import PressableScale from '../components/ui/PressableScale';
-import { haptics } from '../utils/haptics';
-import CoachMark, { CoachStep } from '../components/ui/CoachMark';
 import { useCoachMarks } from '../hooks/useCoachMarks';
-import { CM_HOME_KEY } from '../stores/onboardingStore';
-import { isUnitUnlocked } from '../utils/unlock';
 import { useNow } from '../hooks/useNow';
+import { RootStackParamList } from '../navigation/AppNavigator';
+import { KilimDiamond } from '../components/ui/KurdishDecorations';
+import CoachMark, { CoachStep } from '../components/ui/CoachMark';
+import ActionCard from '../components/home/ActionCard';
+import GoalCard from '../components/home/GoalCard';
+import HomeHeader from '../components/home/HomeHeader';
+import LockedUnitDialog from '../components/home/LockedUnitDialog';
+import NothingNextCard, { NextStep } from '../components/home/NothingNextCard';
+import NoticeCard from '../components/home/NoticeCard';
+import PlanCard from '../components/home/PlanCard';
+import UnitCard from '../components/home/UnitCard';
+import { lockReason } from '../components/home/lockReason';
+import { restoreRun } from '../components/lesson/draft';
+import { dayKey } from '../utils/dates';
+import { toIconName } from '../utils/icons';
+import { wordOfDay } from '../utils/notifications';
+import { isUnitUnlocked, isUnitUnlockedById, nextLesson, unitsAddedSince } from '../utils/unlock';
 
-const { width: SCREEN_W } = Dimensions.get('window');
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
 
-const HOME_COACH_CONFIG: { icon: CoachStep['icon']; align: CoachStep['align'] }[] = [
-  { icon: 'flame', align: 'top' },
-  { icon: 'school', align: 'center' },
-  { icon: 'apps', align: 'bottom' },
-];
+/** Finished lessons, about two units of them, after which nobody is asked for a daily goal any more. */
+const PLAN_OFFER_UNTIL = 8;
 
-// Course accent palette — Newroz ember, Kurdish green, Kurdistan-flag red.
-const COURSE_PALETTE = [
-  { accent: COLORS.fire[600], light: COLORS.fire[50] },
-  { accent: COLORS.kurdish[600], light: COLORS.kurdish[50] },
-  { accent: '#C92A39', light: '#FCE9EB' },
-];
+// Course accents: Newroz ember, Kurdish green, Kurdistan-flag red.
+const COURSE_ACCENTS = [COLORS.fire[600], COLORS.kurdish[600], '#C92A39'];
+const accentOf = (courseIndex: number) => COURSE_ACCENTS[courseIndex % COURSE_ACCENTS.length];
 
-type GreetKey = 'morning' | 'afternoon' | 'evening' | 'night';
-// Time-of-day greeting: which chrome slot the taught line reads, and the key
-// for the localized gloss line under it.
-function getGreeting(now: number): { slot: keyof TaughtChrome; key: GreetKey } {
-  const h = new Date(now).getHours();
-  if (h < 12) return { slot: 'homeGreetMorning', key: 'morning' };
-  if (h < 17) return { slot: 'homeGreetAfternoon', key: 'afternoon' };
-  if (h < 21) return { slot: 'homeGreetEvening', key: 'evening' };
-  return { slot: 'homeGreetNight', key: 'night' };
-}
-
-// First unlocked, not-yet-complete unit — surfaced as the "Continue" card.
-function findNextUnit(courses: Course[], isLessonCompleted: (id: string) => boolean) {
-  for (let ci = 0; ci < courses.length; ci++) {
-    const course = courses[ci];
-    for (let ui = 0; ui < course.units.length; ui++) {
-      const unit = course.units[ui];
-      const isUnlocked = isUnitUnlocked(ci, ui, isLessonCompleted, courses);
-      const done = unit.lessons.filter((l) => isLessonCompleted(l.id)).length;
-      const total = unit.lessons.length;
-      if (isUnlocked && done < total) {
-        return { unit, course, accent: COURSE_PALETTE[ci % COURSE_PALETTE.length].accent, done, total };
-      }
-    }
-  }
-  return null;
-}
+const COACH_LOOK: Pick<CoachStep, 'icon' | 'align'> = { icon: 'school', align: 'center' };
 
 export default function HomeScreen() {
   const navigation = useNavigation<NavProp>();
+  const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
-  const { colors: c } = useTheme();
+  const { height, fontScale } = useWindowDimensions();
+  const c = useColors();
   const { t, lang } = useLang();
   const s = useMemo(() => makeStyles(c), [c]);
-  const { totalXp, currentLevel, streakCount, displayName, checkStreakValidity, isLessonCompleted, vocabMastery, dailyXp, dailyXpDate } = useProgressStore();
-  const dailyGoalXp = useSettingsStore((st) => st.dailyGoalXp);
-  const { courses, getTotalLessons } = useTrackContent();
+  const progress = useProgressStore();
+  const { checkStreakValidity, isLessonCompleted, isLessonPassed, vocabMastery, recovery } = progress;
+  const settings = useSettingsStore();
+  const content = useTrackContent();
+  const { courses, stories, vocabulary } = content;
   const chrome = useChrome();
+  const [locked, setLocked] = useState<{ unit: Unit; lock: Unit } | null>(null);
   // Re-evaluated whenever the tab gains focus, the app returns to the
   // foreground, or the day rolls over, so a screen left open overnight never
   // shows yesterday's goal, greeting, streak or review count.
@@ -91,209 +70,230 @@ export default function HomeScreen() {
   useEffect(() => { checkStreakValidity(); }, [now, checkStreakValidity]);
 
   const dueCount = useMemo(() => selectDueVocabIds(vocabMastery, now).length, [vocabMastery, now]);
-  const todayXp = selectDailyXp({ dailyXp, dailyXpDate }, new Date(now).toDateString());
-  const goalMet = todayXp >= dailyGoalXp;
-  const goalProgress = dailyGoalXp > 0 ? todayXp / dailyGoalXp : 0;
+  const streak = selectStreakStatus(progress, now);
+  const lessons = useMemo(
+    () => courses.flatMap((course) => course.units.flatMap((unit) => unit.lessons.map((lesson) => ({ course, unit, lesson })))),
+    [courses],
+  );
+  const upNext = nextLesson(isLessonPassed, courses);
+  const next = upNext && lessons.find((l) => l.lesson.id === upNext.lessonId);
+  const halfwayIn = (lessonId: string) => {
+    const run = restoreRun(progress.lessonDrafts[lessonId], content.getOrderedExercisesForLesson(lessonId));
+    return run ? t.lesson.halfway(run.index + 1, run.queue.length) : '';
+  };
+  const halfwayText = next ? halfwayIn(next.lesson.id) : '';
+  const untouched = !lessons.some((l) => isLessonPassed(l.lesson.id));
+  // Asked at the start of the way only. Settings saved before there was a question do
+  // not say that it was answered, but whoever chose a goal, has reminders or has come
+  // further than the first lessons (of either variety) has a plan of their own.
+  const finished = [progress, ...Object.values(progress.inactiveTracks)]
+    .flatMap((track) => Object.values(track.lessonProgress)).filter((l) => l.completed).length;
+  const offerPlan = finished > 0 && finished <= PLAN_OFFER_UNTIL
+    && settings.hydrated && !settings.planOffered && settings.dailyGoalXp === DEFAULT_DAILY_GOAL_XP
+    && !settings.notificationsEnabled && !settings.remindersWanted;
+  const word = wordOfDay(new Date(now), vocabulary);
+  const wordArabic = word && content.getArabicForm(word.id);
 
-  const xpInLevel = totalXp % XP_PER_LEVEL;
-  const xpProgress = xpInLevel / XP_PER_LEVEL;
-  const greeting = getGreeting(now);
-  const greetGloss = t.home.greeting[greeting.key];
-  const firstName = displayName.trim().split(' ')[0];
-  const next = findNextUnit(courses, isLessonCompleted);
-  // No next unit means "everything done" only when there is something to do:
-  // an unauthored track has no next unit either, and must not read as finished.
-  const hasLessons = getTotalLessons() > 0;
+  // Home lies under the first lesson of a new learner, so the tip waits until it is seen.
+  const coach = useCoachMarks(CM_HOME_KEY, t.home.coach.length, isFocused && lessons.length > 0);
 
-  const coachSteps = HOME_COACH_CONFIG.map((cfg, i) => ({ ...cfg, ...t.home.coach[i] }));
-  const coach = useCoachMarks(CM_HOME_KEY, HOME_COACH_CONFIG.length);
+  // From a locked unit the way leads to the one that opens it. Only while that one
+  // is locked too does it lead to where the learner is.
+  const opener = locked && isUnitUnlockedById(locked.lock.id, isLessonPassed, courses)
+    ? lessons.find((l) => l.unit.id === locked.lock.id)
+    : next;
+
+  const openUnit = (unitId: string, courseId: string) => navigation.navigate('Unit', { unitId, courseId });
+  const openReview = () => navigation.navigate('Flashcard', { mode: 'review' });
+  const doneIn = (unit: Unit) => unit.lessons.filter((l) => isLessonCompleted(l.id)).length;
+  const added = unitsAddedSince(isLessonCompleted, isLessonPassed, courses);
+  const progressIn = (unit: Unit) => {
+    const count = t.home.unitProgress(doneIn(unit), unit.lessons.length);
+    return added.includes(unit) ? t.home.unitAdded(count) : count;
+  };
+
+  // With no lesson left to offer, everything else there is to do.
+  const stepsWithoutLesson = (): NextStep[] => {
+    const story = stories.find((st) => !progress.completedStories[st.id]);
+    const skipped = lessons.find((l) => !isLessonCompleted(l.lesson.id));
+    return [
+      dueCount > 0 && { icon: 'albums' as const, title: t.review.title, sub: t.review.due(dueCount), onPress: openReview },
+      skipped && {
+        icon: 'school' as const,
+        title: t.home.skippedLesson,
+        sub: [`${unitTitle(skipped.unit, lang)}: ${lessonTitle(skipped.lesson, lang)}`, halfwayIn(skipped.lesson.id)].filter(Boolean).join('. '),
+        onPress: () => navigation.navigate('Lesson', { lessonId: skipped.lesson.id, unitId: skipped.unit.id }),
+      },
+      story && {
+        icon: 'book' as const,
+        title: t.home.nextStory,
+        sub: `${story.title}, ${storyTitleGloss(story, lang)}`,
+        onPress: () => navigation.navigate('Story', { storyId: story.id }),
+      },
+      vocabulary.length > 0 && {
+        icon: 'flash' as const, title: t.marathon.title, sub: t.marathon.bannerSub, onPress: () => navigation.navigate('RapidFire'),
+      },
+    ].filter((step) => !!step);
+  };
+
+  const header = (topInset: number) => (
+    <HomeHeader
+      hour={new Date(now).getHours()}
+      name={progress.displayName.trim().split(' ')[0]}
+      totalXp={progress.totalXp}
+      level={progress.currentLevel}
+      streak={streak.count}
+      topInset={topInset}
+    />
+  );
+  // Large text or a small phone leaves too little of the course under a header
+  // that stays, so there it scrolls away and only the status bar keeps its strip.
+  const headerScrolls = fontScale > 1.3 || height < 700;
 
   return (
     <View style={s.container}>
       <FocusAwareStatusBar barStyle="light-content" />
+      {headerScrolls ? <View style={{ height: insets.top, backgroundColor: c.headerGradient[0] }} /> : header(insets.top)}
 
-      {/* Greeting header */}
-      <LinearGradient colors={[c.fire[600], c.fire[800], '#5C2800']} style={[s.header, { paddingTop: insets.top + SPACING.md }]} start={{ x: 0, y: 0 }} end={{ x: 0.4, y: 1 }}>
-        <View style={[s.sunWatermark, { top: insets.top - 22 }]} pointerEvents="none">
-          <KurdishSun size={132} color="rgba(255,255,255,0.13)" animate={true} />
-        </View>
-        <View style={s.mountainDecor} pointerEvents="none">
-          <MountainSilhouette width={SCREEN_W} height={48} color="rgba(0,0,0,0.10)" />
-        </View>
+      {/* Another variety or a fresh start is another list, so it opens at its top
+          and not where the last one was left, among units that are locked now. */}
+      <ScrollView key={`${progress.activeTrack}-${untouched}`} style={s.scroll} showsVerticalScrollIndicator={false}>
+        {headerScrolls && header(0)}
+        <View style={s.content}>
+          {recovery && (
+            <NoticeCard
+              icon="information-circle"
+              text={t.storage.recovered[recovery]}
+              onClose={() => {
+                useProgressStore.setState({ recovery: null });
+                // Written over the damaged save, whose copy was put aside, so the
+                // next start finds nothing to report.
+                progress.saveToStorage();
+              }}
+            />
+          )}
+          {streak.kind === 'rescue' && <NoticeCard icon="flame" text={t.home.streakRescue(streak.count)} />}
+          {streak.forgaveYesterday && <NoticeCard icon="flame" text={t.home.streakForgiven} />}
 
-        <View style={s.headerRow}>
-          <View style={s.greetBlock}>
-            <Text style={s.brandOverline}>FÊRBÛN</Text>
-            <Text style={s.greetKu}>{chrome[greeting.slot]}</Text>
-            <Text style={s.greetEn}>{firstName ? `${greetGloss}, ${firstName}` : greetGloss}</Text>
-          </View>
-        </View>
+          <GoalCard xp={selectDailyXp(progress, dayKey(new Date(now)))} goal={settings.dailyGoalXp} />
 
-        <View style={s.statsRow}>
-          <View style={s.xpCard}>
-            <View style={s.xpTop}>
-              <Text style={s.xpLevel}>{t.home.level} {currentLevel}</Text>
-              <Text style={s.xpCount}>{xpInLevel} / {XP_PER_LEVEL} XP</Text>
-            </View>
-            <View style={s.xpBarBg}>
-              <LinearGradient colors={[c.fire[200], '#FFFFFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.xpBarFill, { width: `${Math.max(3, xpProgress * 100)}%` }]} />
-            </View>
-          </View>
-          <View style={s.streakChip}>
-            <NewrozFlame size={20} intensity={streakCount >= 7 ? 3 : streakCount >= 3 ? 2 : 1} />
-            <Text style={s.streakNum}>{streakCount}</Text>
-            {chrome.streakDayNoun ? <Text style={s.streakWord}>{chrome.streakDayNoun}</Text> : null}
-          </View>
-        </View>
-      </LinearGradient>
-
-      <View style={s.kilimContainer}>
-        <KilimBorder width={SCREEN_W} color={c.fire[200]} />
-      </View>
-
-      <ScrollView style={s.scroll} contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Daily goal */}
-        <View style={s.goalCard}>
-          <View style={s.goalTopRow}>
-            <View style={s.goalLeft}>
-              <View style={[s.goalIconChip, { backgroundColor: goalMet ? c.kurdishSoft : c.fireSoft }]}>
-                <Ionicons name={goalMet ? 'checkmark-circle' : 'flag'} size={16} color={goalMet ? c.kurdish[600] : c.fire[600]} />
+          {next ? (
+            <ActionCard
+              icon={toIconName(next.unit.icon)}
+              color={accentOf(courses.indexOf(next.course))}
+              kicker={bilingualKicker(chrome.homeContinueKicker, t.home.continueKicker)}
+              title={next.unit.titleKu}
+              sub={`${unitTitle(next.unit, lang)}: ${lessonTitle(next.lesson, lang)}`}
+              onPress={() => navigation.navigate('Lesson', { lessonId: next.lesson.id, unitId: next.unit.id })}
+              accessibilityLabel={`${t.common.continue}. ${next.unit.titleKu}, ${unitTitle(next.unit, lang)}: ${lessonTitle(next.lesson, lang)}. ${halfwayText ? `${halfwayText}. ` : ''}${progressIn(next.unit)}`}
+            >
+              {halfwayText ? <Text style={s.halfway}>{halfwayText}</Text> : null}
+              <View style={s.barBg}>
+                <View style={[s.barFill, { width: `${Math.max(3, (doneIn(next.unit) / next.unit.lessons.length) * 100)}%`, backgroundColor: accentOf(courses.indexOf(next.course)) }]} />
               </View>
-              <Text style={s.goalTitle}>{t.reminders.dailyGoal}</Text>
-            </View>
-            <Text style={s.goalCount}>{todayXp} / {dailyGoalXp} XP</Text>
-          </View>
-          <AnimatedProgressBar progress={goalProgress} height={8} minFill={0.02} trackColor={c.gray[100]} fillColor={goalMet ? c.kurdish[500] : c.fire[500]} />
-          <Text style={s.goalHint}>{goalMet ? t.reminders.goalMet(chrome.goalMetPraise) : t.reminders.goalRemaining(Math.max(0, dailyGoalXp - todayXp))}</Text>
+              <Text style={s.barText}>{progressIn(next.unit)}</Text>
+            </ActionCard>
+          ) : lessons.length > 0 ? (
+            <NothingNextCard
+              icon="trophy"
+              color={c.fire[500]}
+              kicker={bilingualKicker(chrome.homeAllDoneKicker, t.home.allDoneKicker)}
+              title={chrome.homeAllDoneTitle}
+              sub={lessons.every((l) => isLessonCompleted(l.lesson.id)) ? t.home.allDoneSub : t.home.allBehindSub}
+              steps={stepsWithoutLesson()}
+            />
+          ) : (
+            // An unauthored track has no next lesson either, and must not read as finished.
+            <NothingNextCard
+              icon="construct"
+              color={c.gray[500]}
+              kicker={bilingualKicker(chrome.homeEmptyKicker, t.home.emptyTrackKicker)}
+              title={chrome.homeEmptyTitle}
+              sub={t.home.emptyTrackSub}
+            />
+          )}
+
+          {offerPlan && <PlanCard content={content} />}
+
+          {untouched && lessons.length > 0 && (
+            <ActionCard
+              icon="compass"
+              color={COLORS.kurdish[600]}
+              title={t.placement.offerTitle}
+              sub={t.placement.offerSub}
+              onPress={() => navigation.navigate('Placement')}
+            />
+          )}
+
+          {/* Spaced repetition: the words that are due. With no lesson left, the card above has it. */}
+          {dueCount > 0 && next && (
+            <ActionCard
+              icon="albums"
+              color={COLORS.kurdish[600]}
+              kicker={bilingualKicker(chrome.homeReviewKicker, t.review.kicker)}
+              title={t.review.title}
+              sub={t.review.due(dueCount)}
+              onPress={openReview}
+            />
+          )}
+
+          {word && (
+            <ActionCard
+              icon="sunny"
+              color={COLORS.fire[600]}
+              kicker={t.home.wordOfDayKicker}
+              title={word.wordKu}
+              sub={[wordArabic, vocabGloss(word, lang)].filter(Boolean).join(' · ')}
+              onPress={() => navigation.navigate('Flashcard', { theme: word.theme, vocabId: word.id })}
+              accessibilityLabel={`${t.home.wordOfDayKicker}: ${word.wordKu}, ${vocabGloss(word, lang)}`}
+              accessibilityHint={t.home.wordOfDayHint}
+            />
+          )}
+
+          {courses.map((course, ci) => {
+            const accent = accentOf(ci);
+            return (
+              <View key={course.id} style={s.courseBlock}>
+                <View style={s.courseHeader} accessible accessibilityRole="header" accessibilityLabel={`${courseTitle(course, lang)}, ${course.titleKu}`}>
+                  <KilimDiamond size={20} color={accent} />
+                  <View style={s.courseTitleArea}>
+                    <Text style={[s.courseTitle, { color: legibleOn(accent, c.cream[50]) }]}>{courseTitle(course, lang)}</Text>
+                    <Text style={s.courseKu}>{course.titleKu}</Text>
+                  </View>
+                </View>
+                {course.units.map((unit, ui) => {
+                  const lock = isUnitUnlocked(ci, ui, isLessonPassed, courses) ? undefined : lockReason(ci, ui, courses);
+                  return (
+                    <UnitCard
+                      key={unit.id}
+                      unit={unit}
+                      accent={accent}
+                      done={doneIn(unit)}
+                      passed={unit.lessons.every((l) => isLessonPassed(l.id))}
+                      added={added.includes(unit)}
+                      lock={lock}
+                      onPress={() => (lock ? setLocked({ unit, lock }) : openUnit(unit.id, course.id))}
+                    />
+                  );
+                })}
+              </View>
+            );
+          })}
         </View>
-
-        {/* Continue / all-done card */}
-        {next ? (
-          <PressableScale style={s.heroCard} onPress={() => { haptics.selection(); navigation.navigate('Unit', { unitId: next.unit.id, courseId: next.course.id }); }}>
-            <View style={[s.heroStripe, { backgroundColor: next.accent }]} />
-            <View style={s.heroBody}>
-              <View style={s.heroTopRow}>
-                <MotifTile icon={toIconName(next.unit.icon)} color={next.accent} size={52} />
-                <View style={s.heroInfo}>
-                  <Text style={[s.heroKicker, { color: next.accent }]}>{bilingualKicker(chrome.homeContinueKicker, t.home.continueKicker)}</Text>
-                  <Text style={s.heroTitle} numberOfLines={1}>{next.unit.titleKu}</Text>
-                  <Text style={s.heroSub} numberOfLines={1}>{unitTitle(next.unit, lang)}</Text>
-                </View>
-                <View style={[s.heroPlay, { backgroundColor: next.accent }]}>
-                  <Ionicons name="arrow-forward" size={20} color="#FFFFFF" />
-                </View>
-              </View>
-              <View style={s.heroProgressRow}>
-                <View style={s.heroBarBg}>
-                  <View style={[s.heroBarFill, { width: `${Math.max(4, (next.done / next.total) * 100)}%`, backgroundColor: next.accent }]} />
-                </View>
-                <Text style={s.heroFraction}>{next.done}/{next.total}</Text>
-              </View>
-            </View>
-          </PressableScale>
-        ) : hasLessons ? (
-          <View style={s.doneCard}>
-            <MotifTile icon="trophy" color={c.fire[500]} size={52} />
-            <View style={s.heroInfo}>
-              <Text style={[s.heroKicker, { color: c.fire[600] }]}>{bilingualKicker(chrome.homeAllDoneKicker, t.home.allDoneKicker)}</Text>
-              {chrome.homeAllDoneTitle ? <Text style={s.heroTitle}>{chrome.homeAllDoneTitle}</Text> : null}
-              <Text style={s.heroSub}>{t.home.allDoneSub}</Text>
-            </View>
-          </View>
-        ) : (
-          <View style={s.doneCard}>
-            <MotifTile icon="construct" color={c.gray[500]} size={52} />
-            <View style={s.heroInfo}>
-              <Text style={[s.heroKicker, { color: c.gray[600] }]}>{bilingualKicker(chrome.homeEmptyKicker, t.home.emptyTrackKicker)}</Text>
-              {chrome.homeEmptyTitle ? <Text style={s.heroTitle}>{chrome.homeEmptyTitle}</Text> : null}
-              <Text style={s.heroSub}>{t.home.emptyTrackSub}</Text>
-            </View>
-          </View>
-        )}
-
-        {/* Review — spaced-repetition deck of words that are due */}
-        {dueCount > 0 && (
-          <PressableScale
-            style={s.reviewCard}
-            onPress={() => { haptics.selection(); navigation.navigate('Flashcard', { mode: 'review' }); }}
-            accessibilityRole="button"
-            accessibilityLabel={t.review.a11y}
-          >
-            <MotifTile icon="albums" color={c.kurdish[600]} size={48} />
-            <View style={s.heroInfo}>
-              <Text style={[s.heroKicker, { color: c.kurdish[600] }]}>{bilingualKicker(chrome.homeReviewKicker, t.review.kicker)}</Text>
-              <Text style={s.heroTitle} numberOfLines={1}>{t.review.title}</Text>
-              <Text style={s.heroSub} numberOfLines={1}>{t.review.due(dueCount)}</Text>
-            </View>
-            <View style={[s.heroPlay, { backgroundColor: c.kurdish[600] }]}>
-              <Ionicons name="arrow-forward" size={20} color="#FFFFFF" />
-            </View>
-          </PressableScale>
-        )}
-
-        {/* Course path */}
-        {courses.map((course, ci) => {
-          const palette = COURSE_PALETTE[ci % COURSE_PALETTE.length];
-
-          return (
-            <View key={course.id} style={s.courseBlock}>
-              <View style={s.courseHeader}>
-                <KilimDiamond size={20} color={palette.accent} />
-                <View style={s.courseTitleArea}>
-                  <Text style={[s.courseTitle, { color: palette.accent }]}>{courseTitle(course, lang)}</Text>
-                  <Text style={s.courseKu}>{course.titleKu}</Text>
-                </View>
-              </View>
-
-              {course.units.map((unit, ui) => {
-                const isUnlocked = isUnitUnlocked(ci, ui, isLessonCompleted, courses);
-                const done = unit.lessons.filter((l) => isLessonCompleted(l.id)).length;
-                const total = unit.lessons.length;
-                const complete = done === total;
-                const inProgress = done > 0 && !complete;
-
-                return (
-                  <PressableScale
-                    key={unit.id}
-                    style={[s.unitCard, !isUnlocked && s.unitLocked]}
-                    disabled={!isUnlocked}
-                    onPress={() => { haptics.selection(); navigation.navigate('Unit', { unitId: unit.id, courseId: course.id }); }}
-                  >
-                    {isUnlocked ? (
-                      <MotifTile icon={toIconName(unit.icon)} color={complete ? c.kurdish[500] : palette.accent} size={44} />
-                    ) : (
-                      <View style={s.lockTile}>
-                        <Ionicons name="lock-closed" size={16} color={c.gray[400]} />
-                      </View>
-                    )}
-                    <View style={s.unitInfo}>
-                      <Text style={[s.unitKu, !isUnlocked && s.muted]} numberOfLines={1}>{unit.titleKu}</Text>
-                      <Text style={[s.unitEn, !isUnlocked && s.muted]} numberOfLines={1}>{unitTitle(unit, lang)}</Text>
-                      {isUnlocked && inProgress && (
-                        <View style={s.unitBarBg}>
-                          <View style={[s.unitBarFill, { width: `${(done / total) * 100}%`, backgroundColor: palette.accent }]} />
-                        </View>
-                      )}
-                    </View>
-                    {complete ? (
-                      <View style={s.completeBadge}>
-                        <Ionicons name="checkmark" size={14} color="#FFFFFF" />
-                      </View>
-                    ) : isUnlocked ? (
-                      <Text style={[s.unitFraction, { color: palette.accent }]}>{done}/{total}</Text>
-                    ) : null}
-                  </PressableScale>
-                );
-              })}
-            </View>
-          );
-        })}
-        <View style={{ height: 32 }} />
       </ScrollView>
 
+      <LockedUnitDialog
+        locked={locked}
+        goTo={opener?.unit}
+        onGo={() => {
+          setLocked(null);
+          if (opener) openUnit(opener.unit.id, opener.course.id);
+        }}
+        onClose={() => setLocked(null)}
+      />
       <CoachMark
-        visible={coach.visible}
-        steps={coachSteps}
+        visible={coach.visible && isFocused}
+        steps={t.home.coach.map((step) => ({ ...COACH_LOOK, ...step }))}
         step={coach.step}
         onNext={coach.next}
         onSkip={coach.skip}
@@ -304,82 +304,17 @@ export default function HomeScreen() {
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: c.cream[50] },
-
-  // Header
-  header: { paddingBottom: 22, paddingHorizontal: SPACING.lg, overflow: 'hidden' },
-  sunWatermark: { position: 'absolute', top: -22, right: -18 },
-  mountainDecor: { position: 'absolute', bottom: 0, left: 0, right: 0 },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: SPACING.lg },
-  greetBlock: { flex: 1, paddingRight: 72 },
-  brandOverline: { fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.55)', letterSpacing: 3, marginBottom: 6 },
-  greetKu: { fontSize: 28, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.5 },
-  greetEn: { fontSize: 13, color: 'rgba(255,255,255,0.72)', marginTop: 2, fontWeight: '500' },
-
-  statsRow: { flexDirection: 'row', gap: SPACING.sm, alignItems: 'stretch' },
-  streakChip: { width: 78, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderRadius: RADIUS.lg, paddingVertical: SPACING.sm, gap: 1 },
-  streakNum: { fontSize: 20, fontWeight: '800', color: '#FFFFFF' },
-  streakWord: { fontSize: 9, fontWeight: '700', color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase', letterSpacing: 1 },
-
-  xpCard: { flex: 1, justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: RADIUS.lg, padding: SPACING.md, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  xpTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  xpLevel: { fontSize: FONT_SIZE.sm, fontWeight: '800', color: '#FFFFFF', letterSpacing: 0.3 },
-  xpCount: { fontSize: 11, fontWeight: '600', color: 'rgba(255,255,255,0.6)' },
-  xpBarBg: { height: 7, backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: RADIUS.full, overflow: 'hidden' },
-  xpBarFill: { height: '100%', borderRadius: RADIUS.full },
-
-  // Kilim divider
-  kilimContainer: { paddingVertical: 5, backgroundColor: c.cream[50] },
-
-  // Scroll
   scroll: { flex: 1 },
-  scrollContent: { paddingHorizontal: SPACING.md, paddingTop: SPACING.md },
+  content: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: SPACING.md, paddingTop: SPACING.md, paddingBottom: SPACING.xl },
 
-  // Continue hero
-  heroCard: { flexDirection: 'row', backgroundColor: c.white, borderRadius: RADIUS.lg, overflow: 'hidden', marginBottom: SPACING.lg, borderWidth: 1, borderColor: c.gray[100], ...SHADOWS.md },
-  heroStripe: { width: 5 },
-  heroBody: { flex: 1, padding: SPACING.md },
-  heroTopRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
-  heroInfo: { flex: 1 },
-  heroKicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2, marginBottom: 3 },
-  heroTitle: { fontSize: FONT_SIZE.lg, fontWeight: '800', color: c.midnight[800], letterSpacing: -0.3 },
-  heroSub: { fontSize: FONT_SIZE.xs, color: c.gray[500], marginTop: 1 },
-  heroPlay: { width: 38, height: 38, borderRadius: 19, justifyContent: 'center', alignItems: 'center', ...SHADOWS.sm },
-  heroProgressRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, marginTop: SPACING.md },
-  heroBarBg: { flex: 1, height: 6, backgroundColor: c.gray[100], borderRadius: RADIUS.full, overflow: 'hidden' },
-  heroBarFill: { height: '100%', borderRadius: RADIUS.full },
-  heroFraction: { fontSize: 11, fontWeight: '700', color: c.gray[500] },
+  barBg: { height: 6, backgroundColor: c.gray[200], borderRadius: RADIUS.full, overflow: 'hidden', marginTop: SPACING.md },
+  barFill: { height: '100%', borderRadius: RADIUS.full },
+  halfway: { fontSize: FONT_SIZE.xs, fontWeight: '700', color: c.fireText, marginTop: SPACING.sm },
+  barText: { fontSize: FONT_SIZE.xs, fontWeight: '700', color: c.gray[500], marginTop: 6 },
 
-  doneCard: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, backgroundColor: c.white, borderRadius: RADIUS.lg, padding: SPACING.md, marginBottom: SPACING.lg, borderWidth: 1, borderColor: c.gray[100], ...SHADOWS.md },
-
-  // Review CTA (spaced-repetition deck)
-  reviewCard: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, backgroundColor: c.white, borderRadius: RADIUS.lg, padding: SPACING.md, marginBottom: SPACING.lg, borderWidth: 1, borderColor: c.gray[100], ...SHADOWS.md },
-
-  // Daily goal card
-  goalCard: { backgroundColor: c.white, borderRadius: RADIUS.lg, padding: SPACING.md, marginBottom: SPACING.lg, borderWidth: 1, borderColor: c.gray[100], ...SHADOWS.sm },
-  goalTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  goalLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  goalIconChip: { width: 30, height: 30, borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
-  goalTitle: { fontSize: FONT_SIZE.sm, fontWeight: '800', color: c.midnight[800], letterSpacing: -0.2 },
-  goalCount: { fontSize: FONT_SIZE.xs, fontWeight: '700', color: c.gray[500] },
-  goalHint: { fontSize: 11, color: c.gray[400], marginTop: 7 },
-
-  // Course
-  courseBlock: { marginBottom: SPACING.lg },
+  courseBlock: { marginTop: SPACING.sm, marginBottom: SPACING.md },
   courseHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: SPACING.sm, paddingLeft: 4, gap: SPACING.sm },
   courseTitleArea: { flex: 1 },
   courseTitle: { fontSize: FONT_SIZE.md, fontWeight: '800', letterSpacing: -0.3 },
-  courseKu: { fontSize: 12, color: c.gray[400], marginTop: 1 },
-
-  // Unit
-  unitCard: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, backgroundColor: c.white, borderRadius: RADIUS.lg, paddingVertical: 10, paddingHorizontal: 10, marginBottom: 8, borderWidth: 1, borderColor: c.gray[100], ...SHADOWS.sm },
-  unitLocked: { backgroundColor: c.lockedBg, opacity: 0.55, elevation: 0, shadowOpacity: 0 },
-  lockTile: { width: 44, height: 44, borderRadius: 14, backgroundColor: c.gray[200], justifyContent: 'center', alignItems: 'center' },
-  unitInfo: { flex: 1 },
-  unitKu: { fontSize: FONT_SIZE.md, fontWeight: '800', color: c.midnight[800], letterSpacing: -0.2 },
-  unitEn: { fontSize: 12, color: c.gray[400], marginTop: 1 },
-  unitBarBg: { height: 4, backgroundColor: c.gray[100], borderRadius: RADIUS.full, overflow: 'hidden', marginTop: 7 },
-  unitBarFill: { height: '100%', borderRadius: RADIUS.full },
-  unitFraction: { fontSize: FONT_SIZE.sm, fontWeight: '800' },
-  completeBadge: { width: 24, height: 24, borderRadius: 12, backgroundColor: c.kurdish[500], justifyContent: 'center', alignItems: 'center' },
-  muted: { color: c.gray[300] },
+  courseKu: { fontSize: FONT_SIZE.sm, color: c.gray[500], marginTop: 1 },
 });

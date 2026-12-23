@@ -117,6 +117,12 @@
 // words are mostly too short to hide one; bałâm, tanhâ and hamû were the ones
 // worth checking.
 //
+// THE PRONOUNS COME FROM THE GRAMMAR. The Kurmanji track teaches ez, tu, em and
+// the rest in a grammar lesson, and this one has no such lesson, so they are
+// cards here. § 10 (p. 14) prints the six together with their English, aw among
+// them, which is already above. ême "we" and eme "this" are one circumflex
+// apart, so no exercise asks a learner to type either where the other would do.
+//
 // No `gender` and no `exampleKu`, for the reasons ./family.ts gives.
 
 import type { SoraniVocabWord } from '../vocabulary';
@@ -164,4 +170,9 @@ export const CKB_FUNCTION: SoraniVocabWord[] = [
   },
   { id: 'ckb-v254', wordKu: 'tenha', wordEn: 'only; alone', wordTr: 'yalnız, sadece', partOfSpeech: 'adv', theme: 'function', src: 'THK06:229', from: 'tanhâ' },
   { id: 'ckb-v255', wordKu: 'hemû', wordEn: 'all, every', wordTr: 'hep, bütün', partOfSpeech: 'adj', theme: 'function', src: 'THK06:189', from: 'hamû' },
+  { id: 'ckb-v260', wordKu: 'min', wordEn: 'I', wordTr: 'ben', partOfSpeech: 'pron', theme: 'function', src: 'THK06:14', from: 'min' },
+  { id: 'ckb-v261', wordKu: 'to', wordEn: 'you (one person)', wordTr: 'sen', partOfSpeech: 'pron', theme: 'function', src: 'THK06:14', from: 'to' },
+  { id: 'ckb-v262', wordKu: 'ême', wordEn: 'we', wordTr: 'biz', partOfSpeech: 'pron', theme: 'function', src: 'THK06:14', from: 'ema' },
+  { id: 'ckb-v263', wordKu: 'êwe', wordEn: 'you (more than one person)', wordTr: 'siz', partOfSpeech: 'pron', theme: 'function', src: 'THK06:14', from: 'ewa' },
+  { id: 'ckb-v264', wordKu: 'ewan', wordEn: 'they', wordTr: 'onlar', partOfSpeech: 'pron', theme: 'function', src: 'THK06:14', from: 'awân' },
 ];

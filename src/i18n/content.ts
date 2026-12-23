@@ -7,9 +7,11 @@
 // Kurdish story text) is never routed through here — it is identical for every
 // learner.
 
-import { Lang, UiStrings } from './types';
-import type { Course, Unit, Lesson, Exercise, VocabWord } from '../data/types';
+import { Lang, TrackSize, UiStrings } from './types';
+import type { Course, Unit, Lesson, Exercise, VocabMastery, VocabWord } from '../data/types';
 import type { Story, StoryWord, ComprehensionQuestion } from '../data/stories';
+import type { TrackContent, TrackDef } from '../data/tracks';
+import { calendarDaysSince } from '../utils/dates';
 
 /** Bridge-language pick: Turkish when active and provided, else English. */
 function bridge(lang: Lang, tr: string | undefined, en: string): string {
@@ -68,11 +70,53 @@ export const vocabGloss = (w: VocabWord, lang: Lang): string => bridge(lang, w.w
 export const vocabExample = (w: VocabWord, lang: Lang): string | undefined =>
   w.exampleEn === undefined ? undefined : bridge(lang, w.exampleTr, w.exampleEn);
 
+/**
+ * Where a word stands, for its detail sheet: the same three stages as the filter
+ * chips, then when it comes back ("Familiar · next review in 3 days").
+ */
+export function wordStatus(mastery: VocabMastery | undefined, t: UiStrings, now: Date = new Date()): string {
+  if (!mastery) return t.vocab.statusNotStudied;
+  const stage =
+    mastery.masteryLevel >= 4 ? t.vocab.filterMastered
+    : mastery.masteryLevel >= 2 ? t.vocab.filterFamiliar
+    : t.vocab.filterLearning;
+  const due = mastery.nextReviewAt ? new Date(mastery.nextReviewAt) : null;
+  const daysAgo = calendarDaysSince(mastery.nextReviewAt, now);
+  if (!due || daysAgo === null) return stage;
+  return `${stage} · ${due <= now ? t.vocab.reviewNow : t.vocab.nextReview(-daysAgo)}`;
+}
+
 /** Theme label resolver (structural: works for VOCAB_THEMES entries). */
 export const themeLabel = (
   t: { label: string; labelTr?: string },
   lang: Lang,
 ): string => bridge(lang, t.labelTr, t.label);
+
+// --- Tracks ------------------------------------------------------------------
+/** What a learner can study in a track today. A lesson counts once it has exercises to answer. */
+export function trackSize(content: TrackContent): TrackSize {
+  const lessons = content.courses.flatMap((c) => c.units.flatMap((u) => u.lessons));
+  return {
+    lessons: lessons.filter((l) => content.getExercisesForLesson(l.id).length > 0).length,
+    words: content.vocabulary.length,
+    stories: content.stories.length,
+  };
+}
+
+/** Body of the "switch variety?" dialog for the track being switched to. */
+export const trackSwitchMessage = (track: TrackDef, t: UiStrings): string =>
+  t.track.switchMessage({ id: track.id, ...trackSize(track.content) });
+
+/**
+ * The word on the intro's mock-up cards with its meaning, read from the track's
+ * own vocabulary so the intro never shows a word the track does not teach.
+ * Undefined when the track has no sample word; the cards are then left out.
+ */
+export function introSample(track: TrackDef, lang: Lang): { word: string; gloss: string } | undefined {
+  const word = track.chrome.onbSampleWord.text;
+  const entry = track.content.vocabulary.find((w) => w.wordKu === word);
+  return entry && { word: entry.wordKu, gloss: vocabGloss(entry, lang) };
+}
 
 // --- Stories ---------------------------------------------------------------
 /** Bridge-language title gloss (story.title stays Kurmanji). */
@@ -103,6 +147,10 @@ export function resolveStoryQuestion(
 export function upper(s: string, lang: Lang): string {
   return lang === 'tr' ? s.replace(/i/g, 'İ').toUpperCase() : s.toUpperCase();
 }
+
+// --- Numbers -----------------------------------------------------------------
+/** A percentage as the bridge language writes it: 80% in English, %80 in Turkish. */
+export const formatPercent = (value: number, lang: Lang): string => (lang === 'tr' ? `%${value}` : `${value}%`);
 
 // --- Streak tiers ------------------------------------------------------------
 /** Localized name of a streak tier (STREAK_LEVELS[*].label is the stable English key). */

@@ -9,7 +9,12 @@
 // Fifteen are filled here. The five that are not are listed below with the
 // entry that was rejected for each, so a gap reads as a decision.
 //
-// FOUR CHOICES BETWEEN RIVAL HEADWORDS, each editorial and each needing a
+// CAT, CALF AND ANT FOLLOW THE DICTIONARIES. پشیلە and گوێرەکە are headwords in
+// all four of the Sorani ones checked. pişî and gûr, the words of p. 216 and
+// p. 188, are in only some of them and are accepted when typed. The ant is mîrûla
+// on p. 208 and مێروولە, with ê, in the dictionaries.
+//
+// THREE CHOICES BETWEEN RIVAL HEADWORDS, each editorial and each needing a
 // speaker's confirmation:
 //  - wolf: gurg (p. 187) over gur on the same page, glossed "wolf; meeting".
 //    gurg is the single-sense entry.
@@ -18,7 +23,6 @@
 //    palawar, also p. 212, printed with the variant palawir. Five bare
 //    one-word entries and no note anywhere saying which a beginner should meet.
 //    This is the weakest pick in the file.
-//  - calf: gûr (p. 188) over gol (p. 187, "calf; pool, pond; stupid").
 //  - chicken: mirîshk (p. 207) over mâmir (p. 206, "chicken"). The same page
 //    also prints mirîshk a second time as the sub-entry ~îshk under the
 //    headword mir "hen", so p. 207 carries the form both ways; the entry below
@@ -43,7 +47,7 @@
 //
 // SENSES THACKSTON GIVES THAT THIS FILE DOES NOT TEACH: kar "donkey, ass".
 // Sub-entries and worked examples are dropped without comment: sag is glossed
-// "dog; ~ i pe-sûtâw wandering aimlessly" and pishî "cat; ~la kitten".
+// "dog; ~ i pe-sûtâw wandering aimlessly".
 //
 // The furtive i is not in play. Every headword below was read span by span off
 // the page rather than out of the extracted text, which drops italics, and each
@@ -63,12 +67,29 @@ export const CKB_ANIMALS: SoraniVocabWord[] = [
   { id: 'ckb-v077', wordKu: 'esp', wordEn: 'horse', wordTr: 'at', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:164', from: 'asp' },
   { id: 'ckb-v078', wordKu: 'ballinde', wordEn: 'bird', wordTr: 'kuş', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:170', from: 'bâłinda' },
   { id: 'ckb-v079', wordKu: 'mar', wordEn: 'snake', wordTr: 'yılan', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:206', from: 'mâr' },
-  { id: 'ckb-v080', wordKu: 'pişî', wordEn: 'cat', wordTr: 'kedi', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:216', from: 'pishî' },
-  { id: 'ckb-v081', wordKu: 'mîrûle', wordEn: 'ant', wordTr: 'karınca', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:208', from: 'mîrûla' },
+  {
+    id: 'ckb-v080', wordKu: 'pişîle', wordEn: 'cat', wordTr: 'kedi', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:216',
+    from: 'pishîla', printed: 'pishî',
+    fromNote: 'p. 216 glosses pishî "cat" and its sub-entry ~la "kitten". Xall, Henbane Borîne, Şêxanî and Merdox all have پشیلە for the cat.',
+    dict: ['XALL:پشیلە', 'HENB:پشیلە', 'WIKT:پشیلە'],
+    alsoKu: ['pişî'],
+  },
+  {
+    id: 'ckb-v081', wordKu: 'mêrûle', wordEn: 'ant', wordTr: 'karınca', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:208',
+    from: 'merûla', printed: 'mîrûla',
+    fromNote: 'p. 208 prints mîrûla, with î. The dictionaries all write ê.',
+    dict: ['XALL:مێروولە', 'HENB:مێروولە', 'SHEX:مێروولە'],
+  },
   { id: 'ckb-v082', wordKu: 'rêwî', wordEn: 'fox', wordTr: 'tilki', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:220', from: 'rewî' },
   { id: 'ckb-v083', wordKu: 'ker', wordEn: 'donkey', wordTr: 'eşek', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:194', from: 'kar' },
   { id: 'ckb-v084', wordKu: 'manga', wordEn: 'cow', wordTr: 'inek', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:206', from: 'mângâ' },
-  { id: 'ckb-v085', wordKu: 'gûr', wordEn: 'calf', wordTr: 'buzağı', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:188', from: 'gûr' },
+  {
+    id: 'ckb-v085', wordKu: 'gwêreke', wordEn: 'calf', wordTr: 'buzağı', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:188',
+    from: 'gweraka', printed: 'gûr',
+    fromNote: 'p. 188 has gûr. Xall, Henbane Borîne, Şêxanî and Merdox all have گوێرەکە; the first two also head گۆلک.',
+    dict: ['XALL:گوێرەکە', 'HENB:گوێرەکە', 'MERD:گوێرەکە'],
+    alsoKu: ['golik', 'gûr'],
+  },
   // wordTr kept from the Kurmanji 'tavuk': Thackston glosses mirîshk "chicken"
   // alone, and the hen half of the Kurmanji "chicken, hen" is his mir (p. 207).
   { id: 'ckb-v086', wordKu: 'mirîşk', wordEn: 'chicken', wordTr: 'tavuk', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:207', from: 'mirîshk' },

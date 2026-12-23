@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { readStored } from './storage';
 
 // Persisted flags (local-only; no account).
 export const ONBOARDING_KEY = '@ferbun_onboarded';
@@ -9,6 +10,8 @@ export const CM_LESSON_KEY = '@ferbun_cm_lesson_v1';
 interface OnboardingState {
   /** null = not yet hydrated from storage; true = show intro slides; false = main app. */
   showOnboarding: boolean | null;
+  /** The flag could not be read, so nobody knows yet whether this is a new learner. hydrate tries again. */
+  loadError: boolean;
   hydrate: () => Promise<void>;
   /** Mark the intro slides as seen and enter the app. */
   complete: () => Promise<void>;
@@ -18,13 +21,16 @@ interface OnboardingState {
 
 export const useOnboardingStore = create<OnboardingState>((set) => ({
   showOnboarding: null,
+  loadError: false,
 
   hydrate: async () => {
+    set({ loadError: false });
     try {
-      const val = await AsyncStorage.getItem(ONBOARDING_KEY);
+      const val = await readStored(ONBOARDING_KEY);
       set({ showOnboarding: val !== 'true' });
     } catch {
-      set({ showOnboarding: true });
+      // Showing the intro would tell a returning learner that they are new here.
+      set({ loadError: true });
     }
   },
 

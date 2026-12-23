@@ -34,8 +34,8 @@ export default function EmptyState({ icon = 'leaf-outline', titleKu, title, mess
           <Ionicons name={icon} size={36} color={c.fire[500]} />
         </View>
       </View>
-      {titleKu ? <Text style={styles.titleKu}>{titleKu}</Text> : null}
-      <Text style={styles.title}>{title}</Text>
+      {titleKu ? <Text style={styles.titleKu} maxFontSizeMultiplier={1.5} accessibilityRole="header">{titleKu}</Text> : null}
+      <Text style={styles.title} accessibilityRole={titleKu ? undefined : 'header'}>{title}</Text>
       <View style={styles.kilim} pointerEvents="none">
         <KilimBorder width={100} color={c.fire[300]} />
       </View>

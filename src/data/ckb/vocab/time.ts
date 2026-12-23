@@ -58,10 +58,14 @@
 // ONE ONE-TO-MANY SPLIT. Kurmanji sibeh is glossed "morning; tomorrow".
 // Thackston keeps the two apart, so the slot is filled at the morning sense
 // with bayânî (p. 169) and the tomorrow half is dropped, taking the Turkish
-// yarın with it. It is dropped rather than cited because his word for it cannot
-// be cited: p. 225 prints sbayn|î, broken by the same bar as the khwen|din that
-// kept "to read" out of ./verbs.ts, so no page prints the string sbaynî, and
-// sbene on the next line is a cross-reference to it with no gloss of its own.
+// yarın with it. It is dropped rather than cited because the sources disagree on
+// the word: p. 225 heads it sbayn|î and sends sbene on the next line to it,
+// while Wiktionary writes سبەینێ, with the ending of the second.
+//
+// ONE WIDENED GLOSS. rozh (p. 221) is "day". Wahby and Edmonds have "day, sun",
+// and Xall, Henbane Borîne and Wiktionary give the sun as well, so the card says
+// both. With "day" alone, Word Marathon would offer the "sun" of xor as a wrong
+// meaning of roj.
 //
 // SENSES THACKSTON GIVES THAT THIS FILE DOES NOT TEACH, listed rather than
 // lost: nothing beyond the split above. Sub-entries and worked examples are
@@ -80,12 +84,21 @@
 // with an interior consonant cluster or unstressed vowel where a furtive i
 // would go.
 //
+// THE DAYS OF THE WEEK come from § 12.2 (p. 18), which prints all seven with
+// their English. Five of them are a number in front of shamma, so they follow
+// the numerals of ./numbers.ts, and Sunday carries the same yek for yak that
+// ./numbers.ts explains.
+//
 // No `gender` and no `exampleKu`, for the reasons ./family.ts gives.
 
 import type { SoraniVocabWord } from '../vocabulary';
 
 export const CKB_TIME: SoraniVocabWord[] = [
-  { id: 'ckb-v186', wordKu: 'roj', wordEn: 'day', wordTr: 'gün', partOfSpeech: 'noun', theme: 'time', src: 'THK06:221', from: 'rozh' },
+  {
+    id: 'ckb-v186', wordKu: 'roj', wordEn: 'day, sun', wordTr: 'gün, güneş', partOfSpeech: 'noun', theme: 'time', src: 'THK06:221',
+    from: 'rozh',
+    dict: ['WE66:ṟoj', 'XALL:ڕۆژ', 'HENB:ڕۆژ', 'WIKT:ڕۆژ'],
+  },
   { id: 'ckb-v187', wordKu: 'şew', wordEn: 'night', wordTr: 'gece', partOfSpeech: 'noun', theme: 'time', src: 'THK06:226', from: 'shaw' },
   { id: 'ckb-v188', wordKu: 'hefte', wordEn: 'week', wordTr: 'hafta', partOfSpeech: 'noun', theme: 'time', src: 'THK06:188', from: 'hafta' },
   { id: 'ckb-v189', wordKu: 'sall', wordEn: 'year', wordTr: 'yıl', partOfSpeech: 'noun', theme: 'time', src: 'THK06:225', from: 'sâł' },
@@ -104,4 +117,15 @@ export const CKB_TIME: SoraniVocabWord[] = [
   { id: 'ckb-v196', wordKu: 'zû', wordEn: 'early, soon', wordTr: 'erken, yakında', partOfSpeech: 'adv', theme: 'time', src: 'THK06:240', from: 'zû' },
   { id: 'ckb-v197', wordKu: 'direng', wordEn: 'late', wordTr: 'geç', partOfSpeech: 'adj', theme: 'time', src: 'THK06:181', from: 'dirang' },
   { id: 'ckb-v198', wordKu: 'hemîşe', wordEn: 'always', wordTr: 'her zaman', partOfSpeech: 'adv', theme: 'time', src: 'THK06:189', from: 'hamîsha' },
+  { id: 'ckb-v265', wordKu: 'şemme', wordEn: 'Saturday', wordTr: 'cumartesi', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18', from: 'shamma' },
+  {
+    id: 'ckb-v266', wordKu: 'yekşemme', wordEn: 'Sunday', wordTr: 'pazar', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18',
+    from: 'yakshamma', printed: 'yekshamma',
+    fromNote: 'p. 18 transcribes this yekshamma but sets it یەکشەممە in the Arabic column, with the vowel the p. 88 table writes e. The Arabic spelling is the one taught, as for yek.',
+  },
+  { id: 'ckb-v267', wordKu: 'dûşemme', wordEn: 'Monday', wordTr: 'pazartesi', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18', from: 'dûshamma' },
+  { id: 'ckb-v268', wordKu: 'sêşemme', wordEn: 'Tuesday', wordTr: 'salı', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18', from: 'seshamma' },
+  { id: 'ckb-v269', wordKu: 'çwarşemme', wordEn: 'Wednesday', wordTr: 'çarşamba', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18', from: 'chwârshamma' },
+  { id: 'ckb-v270', wordKu: 'pêncşemme', wordEn: 'Thursday', wordTr: 'perşembe', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18', from: 'penjshamma' },
+  { id: 'ckb-v271', wordKu: 'cume', wordEn: 'Friday', wordTr: 'cuma', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18', from: 'jum‘a' },
 ];

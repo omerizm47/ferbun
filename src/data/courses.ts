@@ -1,6 +1,7 @@
 import { Course } from './types';
+import { insertKmrUnits } from './kmr/units';
 
-export const courses: Course[] = [
+const firstCourses: Course[] = [
   {
     id: 'c1',
     title: 'First Words',
@@ -19,15 +20,15 @@ export const courses: Course[] = [
         lessons: [
           { id: 'l1_1', unitId: 'u1', title: 'Greetings', titleKu: 'Silav', titleTr: 'Selamlaşma', type: 'vocab', order: 1, xpReward: 10, exercises: [] },
           { id: 'l1_2', unitId: 'u1', title: 'Yes, No & Common Words', titleKu: 'Erê, Na', titleTr: 'Evet, Hayır & Sık Kelimeler', type: 'vocab', order: 2, xpReward: 10, exercises: [] },
-          { id: 'l1_3', unitId: 'u1', title: 'I am, You are', titleKu: 'Ez im, Tu yî', titleTr: 'Ben…im, Sen…sin', type: 'grammar', order: 3, xpReward: 10, exercises: [] },
+          { id: 'l1_3', unitId: 'u1', title: 'I am, You are', titleKu: 'Ez kurd im', titleTr: 'Ben…im, Sen…sin', type: 'grammar', order: 3, xpReward: 10, exercises: [] },
           { id: 'l1_4', unitId: 'u1', title: 'Review: Basics', titleKu: 'Dubare', titleTr: 'Tekrar: Temeller', type: 'vocab', order: 4, xpReward: 10, exercises: [] },
         ],
       },
       {
         id: 'u2', courseId: 'c1', title: 'People & Family', titleKu: 'Mirov û Malbat',
-        description: 'Family members and introducing yourself',
+        description: 'Family members, people, and my, your, his',
         titleTr: 'İnsanlar & Aile',
-        descriptionTr: 'Aile üyeleri ve kendini tanıtma',
+        descriptionTr: 'Aile üyeleri, insanlar ve benim, senin, onun',
         icon: 'people-outline', order: 2,
         lessons: [
           { id: 'l2_1', unitId: 'u2', title: 'Family', titleKu: 'Malbat', titleTr: 'Aile', type: 'vocab', order: 1, xpReward: 10, exercises: [] },
@@ -88,14 +89,14 @@ export const courses: Course[] = [
       },
       {
         id: 'u6', courseId: 'c2', title: 'Numbers & Time', titleKu: 'Hejmar û Dem',
-        description: 'Counting, days, and time words',
+        description: 'Numbers 1 to 10, tens, and time words',
         titleTr: 'Sayılar & Zaman',
-        descriptionTr: 'Sayma, günler ve zaman kelimeleri',
+        descriptionTr: '1–10 arası sayılar, onluklar ve zaman kelimeleri',
         icon: 'time-outline', order: 6,
         lessons: [
           { id: 'l6_1', unitId: 'u6', title: 'Numbers 1-10', titleKu: 'Hejmar', titleTr: 'Sayılar 1-10', type: 'vocab', order: 1, xpReward: 10, exercises: [] },
           { id: 'l6_2', unitId: 'u6', title: 'Tens, Hundred & Thousand', titleKu: 'Hejmar', titleTr: 'Onluklar, Yüz & Bin', type: 'vocab', order: 2, xpReward: 10, exercises: [] },
-          { id: 'l6_3', unitId: 'u6', title: 'Days & Time', titleKu: 'Roj û Dem', titleTr: 'Günler & Zaman', type: 'vocab', order: 3, xpReward: 10, exercises: [] },
+          { id: 'l6_3', unitId: 'u6', title: 'Day & Time', titleKu: 'Roj û Dem', titleTr: 'Gün & Zaman', type: 'vocab', order: 3, xpReward: 10, exercises: [] },
           { id: 'l6_4', unitId: 'u6', title: 'Review: Numbers', titleKu: 'Dubare', titleTr: 'Tekrar: Sayılar', type: 'vocab', order: 4, xpReward: 10, exercises: [] },
         ],
       },
@@ -111,7 +112,7 @@ export const courses: Course[] = [
     icon: 'flash-outline',
     units: [
       {
-        id: 'u7', courseId: 'c3', title: 'Common Verbs', titleKu: 'Lêkerên Hevpar',
+        id: 'u7', courseId: 'c3', title: 'Common Verbs', titleKu: 'Lêkerên Rojane',
         description: 'Go, come, eat, drink, see, know',
         titleTr: 'Sık Kullanılan Fiiller',
         descriptionTr: 'Gitmek, gelmek, yemek, içmek, görmek, bilmek',
@@ -138,9 +139,9 @@ export const courses: Course[] = [
       },
       {
         id: 'u9', courseId: 'c3', title: 'Clothes & Market', titleKu: 'Cil û Bazar',
-        description: 'Clothing, shopping, and everyday animals',
+        description: 'Clothes, the market, and domestic animals',
         titleTr: 'Giysiler & Pazar',
-        descriptionTr: 'Giyim, alışveriş ve günlük hayvanlar',
+        descriptionTr: 'Giysiler, pazar ve evcil hayvanlar',
         icon: 'shirt-outline', order: 9,
         lessons: [
           { id: 'l9_1', unitId: 'u9', title: 'Clothes', titleKu: 'Cil û Berg', titleTr: 'Giysiler', type: 'vocab', order: 1, xpReward: 10, exercises: [] },
@@ -165,6 +166,8 @@ export const courses: Course[] = [
     ],
   },
 ];
+
+export const courses: Course[] = insertKmrUnits(firstCourses);
 
 export const getCourseById = (id: string) => courses.find((c) => c.id === id);
 export const getUnitById = (unitId: string) => {

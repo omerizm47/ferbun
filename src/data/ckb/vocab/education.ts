@@ -30,10 +30,9 @@
 //    the Arabic plural talaba used for seminary students. qutâbî is picked
 //    because ./places.ts already teaches this page's ~khâna, qutâbkhâna
 //    "school", so the school and the pupil in it come off one entry.
-//  - book: partuk (p. 213, a bare "book") over qutâb (p. 218, "book"), ktâw
-//    (p. 202, "book") and kteb (p. 210, which is glossed only inside dâ-nân,
-//    "ktebèkî dânâwa he has written a book"). partuk is the Kurmanji slot's own
-//    pirtûk and the only one of the four with no second job on its page.
+//  - book: partuk (p. 213, a bare "book") over qutâb (p. 218, "book"). partuk is
+//    the Kurmanji slot's own pirtûk, and the everyday word, kitêb, is taught in
+//    ./home.ts. The dictionaries write the long û, پەرتووک.
 //  - work: kâr (p. 195) over îsh (p. 192, "work, labor, deed"). kâr is the
 //    Kurmanji slot's own kar. îsh would have been the fuller gloss of the two.
 //
@@ -69,17 +68,23 @@ export const CKB_EDUCATION: SoraniVocabWord[] = [
     from: 'qutâbî',
     fromNote: 'p. 218 prints this as the tilde sub-entry ~î under the headword qutâb, "book". The only other ~î on that page is ~î-kirdin under bân, "sir, sire".',
   },
-  { id: 'ckb-v225', wordKu: 'ders', wordEn: 'lesson', wordTr: 'ders', partOfSpeech: 'noun', theme: 'education', src: 'THK06:178', from: 'dars' },
+  { id: 'ckb-v225', wordKu: 'ders', wordEn: 'lesson', wordTr: 'ders', partOfSpeech: 'noun', theme: 'education', src: 'THK06:178', from: 'dars', alsoKu: ['wane'] },
   { id: 'ckb-v226', wordKu: 'ziman', wordEn: 'tongue, language', wordTr: 'dil', partOfSpeech: 'noun', theme: 'education', src: 'THK06:239', from: 'zimân' },
   { id: 'ckb-v227', wordKu: 'kar', wordEn: 'work', wordTr: 'iş', partOfSpeech: 'noun', theme: 'education', src: 'THK06:195', from: 'kâr' },
   // wordTr narrowed from the Kurmanji 'çalışma, mücadele': Thackston glosses
   // this one "struggle" and nothing else.
   { id: 'ckb-v228', wordKu: 'xebat', wordEn: 'struggle', wordTr: 'mücadele', partOfSpeech: 'noun', theme: 'education', src: 'THK06:195', from: 'khabât' },
-  { id: 'ckb-v229', wordKu: 'pertuk', wordEn: 'book', wordTr: 'kitap', partOfSpeech: 'noun', theme: 'education', src: 'THK06:213', from: 'partuk' },
+  {
+    id: 'ckb-v229', wordKu: 'pertûk', wordEn: 'book', wordTr: 'kitap', partOfSpeech: 'noun', theme: 'education', src: 'THK06:213',
+    from: 'partûk', printed: 'partuk',
+    fromNote: 'p. 213 prints partuk, with the short u. Wiktionary heads پەرتووک, with the long one, and gives پەرتوک as another form.',
+    dict: ['WIKT:پەرتووک'],
+  },
   { id: 'ckb-v230', wordKu: 'govar', wordEn: 'magazine, journal', wordTr: 'dergi', partOfSpeech: 'noun', theme: 'education', src: 'THK06:187', from: 'govâr' },
   {
     id: 'ckb-v231', wordKu: 'zanistge', wordEn: 'university', wordTr: 'üniversite', partOfSpeech: 'noun', theme: 'education', src: 'THK06:238',
     from: 'zânistga',
     fromNote: 'p. 238 prints this as the tilde sub-entry ~istga under the headword zân|â "learned", whose bar marks zân as the base, and sets two spellings on one line separated by a comma, "~istga, ~istgâ", with the one gloss "university" on them both. This entry cites the first, which is the one printed unbroken. The rest of that entry runs ~ist "knowledge, learning", ~istî "teaching, instruction", ~în "to know", ~rân, ~râw, ~yâr "learned, erudite" and ~yârî "knowledge, education", which is this theme\'s label in ../vocabulary.ts.',
+    alsoKu: ['zanko'],
   },
 ];

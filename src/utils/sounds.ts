@@ -1,4 +1,4 @@
-import { Audio } from 'expo-av';
+import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { useSettingsStore } from '../stores/settingsStore';
 
 const SOUNDS = {
@@ -8,75 +8,60 @@ const SOUNDS = {
   success: require('../../assets/sounds/success.mp3'),
 };
 
-const loadedSounds: Record<string, Audio.Sound> = {};
+type SoundKey = keyof typeof SOUNDS;
+const SOUND_KEYS = Object.keys(SOUNDS) as SoundKey[];
+
+const players: Partial<Record<SoundKey, AudioPlayer>> = {};
+
+function playerFor(key: SoundKey): AudioPlayer {
+  // The session stays open between sounds: closing and reopening it around every
+  // tap would delay the next one, and in this mode it does not affect other apps.
+  return (players[key] ??= createAudioPlayer(SOUNDS[key], { keepAudioSessionActive: true }));
+}
 
 /**
- * Preload all UI feedback sounds into memory at app startup.
- * This guarantees zero playback latency on user interactions.
+ * Preload all UI feedback sounds into memory at app startup, so they answer a
+ * tap without a loading delay.
  */
 export async function preloadSounds(): Promise<void> {
   try {
-    // UI feedback sounds should honour the ringer/silent switch.
-    await Audio.setAudioModeAsync({
-      playsInSilentModeIOS: false,
-      staysActiveInBackground: false,
-      allowsRecordingIOS: false,
+    // UI feedback honours the ringer/silent switch and plays over the learner's
+    // own music instead of stopping it. Nothing is ever recorded.
+    await setAudioModeAsync({
+      playsInSilentMode: false,
+      interruptionMode: 'mixWithOthers',
+      shouldPlayInBackground: false,
+      allowsRecording: false,
     });
-
-    for (const [key, value] of Object.entries(SOUNDS)) {
-      if (!loadedSounds[key]) {
-        const { sound } = await Audio.Sound.createAsync(value);
-        loadedSounds[key] = sound;
-      }
-    }
+    SOUND_KEYS.forEach(playerFor);
   } catch (e) {
     console.warn('[Fêrbûn Sounds] Failed to preload sounds:', e);
   }
 }
 
-/**
- * Play a preloaded UI feedback sound effect instantly.
- */
-export async function playSound(soundKey: keyof typeof SOUNDS): Promise<void> {
-  const enabled = useSettingsStore.getState().soundEffectsEnabled;
-  if (!enabled) return;
+/** Play a UI feedback sound from its beginning, loading it first if the preload did not. */
+export async function playSound(key: SoundKey): Promise<void> {
+  if (!useSettingsStore.getState().soundEffectsEnabled) return;
 
   try {
-    const sound = loadedSounds[soundKey];
-    if (sound) {
-      // Rewind to beginning and play immediately
-      await sound.setPositionAsync(0);
-      await sound.playAsync();
-    } else {
-      // Fallback load & play if not preloaded yet
-      const { sound: newSound } = await Audio.Sound.createAsync(
-        SOUNDS[soundKey],
-        { shouldPlay: true }
-      );
-      loadedSounds[soundKey] = newSound;
-      
-      newSound.setOnPlaybackStatusUpdate((status) => {
-        if (status.isLoaded && status.didJustFinish) {
-          newSound.unloadAsync();
-          delete loadedSounds[soundKey];
-        }
-      });
-    }
+    const player = playerFor(key);
+    // A player that has not started yet may still be loading, and seeking then
+    // is an error on iOS. It is at the beginning anyway.
+    if (player.currentTime > 0) await player.seekTo(0);
+    player.play();
   } catch (e) {
     console.warn('[Fêrbûn Sounds] Failed to play sound:', e);
   }
 }
 
-/**
- * Unload all UI sounds from memory to free up resources.
- */
+/** Unload all UI sounds from memory to free up resources. */
 export async function unloadSounds(): Promise<void> {
-  for (const key of Object.keys(loadedSounds)) {
+  for (const key of SOUND_KEYS) {
     try {
-      await loadedSounds[key].unloadAsync();
-      delete loadedSounds[key];
+      players[key]?.remove();
     } catch (e) {
       console.warn('[Fêrbûn Sounds] Failed to unload sound:', key, e);
     }
+    delete players[key];
   }
 }

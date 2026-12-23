@@ -11,16 +11,16 @@ import { REVIEW_TITLE, REVIEW_TITLE_KU } from './review';
 import type { SoraniUnit } from '../courses';
 
 export const CKB_C1_UNITS: SoraniUnit[] = [
-  // greetings (9) + function (14). 23 words.
-  //  ckb-l1_1  greetings  sllaw, spas, baş, awell, dost, mîwan, xatir
-  //  ckb-l1_2  greetings + function  erê, ne | zor, tenha, hemû, u, bellam
+  // greetings (13) + function (19). 32 words.
+  //  ckb-l1_1  greetings  sllaw, spas, baş, awell, dost, mîwan, xatir, roj baş, êwaret baş, çonî, naw
+  //  ckb-l1_2  greetings + function  erê, ne | zor, tenha, hemû, u, bellam, min, to, ême, êwe, ewan
   //  ckb-l1_3  function  eme, ew, çi, kê, bo çi, çon, ke, be, le
-  //  ckb-l1_4  review, all 23
+  //  ckb-l1_4  review, all 32
   {
     id: 'ckb-u1', courseId: 'ckb-c1', title: 'Greetings & Basics', titleKu: 'sllaw',
-    description: 'Greeting people, yes and no, and the words that hold a sentence together',
+    description: 'Greeting people, yes and no, I and you, and the small words used most',
     titleTr: 'Selamlaşma & Temeller',
-    descriptionTr: 'İnsanları selamlama, evet ve hayır, ve cümleyi bir arada tutan kelimeler',
+    descriptionTr: 'Selamlaşma, evet ve hayır, ben ve sen, en sık kullanılan küçük kelimeler',
     icon: 'chatbubble-outline', order: 1,
     titleOrigin: 'cited', src: 'THK06:228', from: 'słâw',
     lessons: [
@@ -30,8 +30,8 @@ export const CKB_C1_UNITS: SoraniUnit[] = [
         titleOrigin: 'cited', src: 'THK06:182', from: 'dost',
       },
       {
-        id: 'ckb-l1_2', unitId: 'ckb-u1', title: 'Yes, No & Common Words', titleKu: 'erê u ne',
-        titleTr: 'Evet, Hayır & Sık Kelimeler', type: 'vocab', order: 2, xpReward: 10, exercises: CKB_L1_2,
+        id: 'ckb-l1_2', unitId: 'ckb-u1', title: 'Yes, No, I & You', titleKu: 'erê u ne',
+        titleTr: 'Evet, Hayır, Ben & Sen', type: 'vocab', order: 2, xpReward: 10, exercises: CKB_L1_2,
         titleOrigin: 'authored',
         titleNote:
           'Composed for this app from erê "yes" (THK06:164, are) and ne "no" (THK06:208, na), joined by ' +
@@ -45,7 +45,7 @@ export const CKB_C1_UNITS: SoraniUnit[] = [
           'Composed for this app from the two demonstratives the lesson opens on, eme "this" (THK06:163, ama) ' +
           'and ew "he, she, it; that" (THK06:164, aw), joined by u "and" (THK06:234). The question words and ' +
           'the two prepositions beside them have no cover term in the glossary, which is the same gap the ' +
-          'authored function-theme label amrraz records.',
+          'authored function-theme label amraz records.',
       },
       {
         id: 'ckb-l1_4', unitId: 'ckb-u1', title: 'Review: Basics', titleKu: REVIEW_TITLE_KU,
@@ -95,9 +95,9 @@ export const CKB_C1_UNITS: SoraniUnit[] = [
     ],
   },
   // food (15) + home (20). 35 words, the heaviest unit in the tree.
-  //  ckb-l3_1  food  nan, aw, çay, şîr, mast, penêr, xorak, çêşt
-  //  ckb-l3_2  food + home  goşt, hêlke, xwê, ron, hengwên, mêwe, gull | mêz, çimçe, çeqo, çingall, fincan, lîwan
-  //  ckb-l3_3  home  mall, hode, derga, pencere, dîwar, ban, hewşe, sennelî, çira, agir, ktaw, perraw, qellem, kaxez
+  //  ckb-l3_1  food  nan, aw, çay, şîr, mast, penîr, xorak, çêşt
+  //  ckb-l3_2  food + home  goşt, hêlke, xwê, ron, hengwîn, mêwe, gull | mêz, kewçik, çeqo, çingall, fincan, lîwan
+  //  ckb-l3_3  home  mall, hode, derga, pencere, dîwar, ban, hewşe, kursî, çira, agir, kitêb, defter, qellem, kaxez
   //  ckb-l3_4  review, all 35
   {
     id: 'ckb-u3', courseId: 'ckb-c1', title: 'Everyday Words', titleKu: 'xorak u mall',

@@ -200,68 +200,43 @@ function generateFeatureGraphic() {
   console.log('Feature graphic saved to:', outPath);
 }
 
-// === SPLASH ICON (transparent; composites on the #E85D00 splash background) ===
-// The previous splash-icon.png was the default Expo placeholder (grid + circles).
-// This draws the Fêrbûn sun + wordmark on a transparent canvas so resizeMode
-// "contain" centers it cleanly on the orange splash backgroundColor.
+// === SPLASH ICON (transparent; composites on the splash background) ===
+// Same emblem, colours and wordmark as BrandSplash, which takes over from the
+// native splash, so the hand-over does not jump. The orange reads on both splash
+// backgrounds set in app.json: cream in light mode, charcoal in dark mode.
 function generateSplashIcon(size = 1024) {
   const k = size / 1024;
   const canvas = createCanvas(size, size);
   const ctx = canvas.getContext('2d');
-  // intentionally no background fill — keep it transparent
+  // intentionally no background fill: keep it transparent
 
   const cx = size / 2;
-  const cy = size * 0.40;
-  const innerR = 64 * k;
-  const outerR = 128 * k;
+  const cy = size * 0.4;
+  const innerR = 78 * k;
+  const outerR = 156 * k;
   const rays = 21;
 
-  // Sun glow
-  const glowGrad = ctx.createRadialGradient(cx, cy, innerR, cx, cy, outerR + 30 * k);
-  glowGrad.addColorStop(0, 'rgba(255,255,255,0.22)');
-  glowGrad.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = glowGrad;
-  ctx.beginPath();
-  ctx.arc(cx, cy, outerR + 30 * k, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Sun rays
+  ctx.lineCap = 'round';
   for (let i = 0; i < rays; i++) {
     const angle = (i * 360 / rays - 90) * Math.PI / 180;
-    const x1 = cx + Math.cos(angle) * (innerR + 6 * k);
-    const y1 = cy + Math.sin(angle) * (innerR + 6 * k);
-    const x2 = cx + Math.cos(angle) * outerR;
-    const y2 = cy + Math.sin(angle) * outerR;
-    ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.45)';
-    ctx.lineWidth = (i % 2 === 0 ? 4 : 2.4) * k;
-    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#FF7A15';
+    ctx.lineWidth = (i % 2 === 0 ? 11 : 7) * k;
     ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
+    ctx.moveTo(cx + Math.cos(angle) * (innerR + 14 * k), cy + Math.sin(angle) * (innerR + 14 * k));
+    ctx.lineTo(cx + Math.cos(angle) * outerR, cy + Math.sin(angle) * outerR);
     ctx.stroke();
   }
 
-  // Sun center
-  const sunGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, innerR);
-  sunGrad.addColorStop(0, '#FFE9D2');
-  sunGrad.addColorStop(1, '#FFFFFF');
-  ctx.fillStyle = sunGrad;
+  ctx.fillStyle = '#FF7A15';
   ctx.beginPath();
   ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
   ctx.fill();
 
-  // Wordmark
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = `bold ${130 * k}px sans-serif`;
+  ctx.fillStyle = '#E85D00';
+  ctx.font = `bold ${150 * k}px sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Fêrbûn', cx, size * 0.66);
-
-  // Subtitle
-  ctx.fillStyle = 'rgba(255,255,255,0.6)';
-  ctx.font = `600 ${34 * k}px sans-serif`;
-  ctx.letterSpacing = `${6 * k}px`;
-  ctx.fillText('LEARN KURDISH', cx, size * 0.745);
+  ctx.fillText('Fêrbûn', cx, size * 0.7);
 
   const buffer = canvas.toBuffer('image/png');
   const outPath = path.join(__dirname, 'assets', 'splash-icon.png');

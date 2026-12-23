@@ -15,6 +15,7 @@
 //  - body: lash (p. 203) over tan (p. 229, "body") and tarm (p. 230, "body,
 //    corpse"). lash is the cognate of the Kurmanji slot word laş and Thackston
 //    uses it in running text, "lashî dâwashâwa his body has ..." (p. 235).
+//    Wiktionary lists it under Central Kurdish with the same sense.
 //  - head: sar (p. 222) over kalla (p. 194, "head"). sar carries a long article
 //    of verbal expressions; kalla is a bare one-line entry.
 //  - mouth: dam (p. 177) over zâr (p. 238, "mouth"), because dam is the one
@@ -27,6 +28,11 @@
 //    p. 199 prints the same word again as the sub-entry na~ under khosh,
 //    glossed "ill, sick". A speaker should say whether p. 209 or p. 199 is the
 //    entry a learner ought to be sent to.
+//  - ear: gwe over goh (p. 187, "ear, hearing"). The glossary heads the entry
+//    with goh, and Thackston's own readings do not use it: p. 56 has gwe in
+//    "reached his ear" and p. 23 has it in "listen". Wiktionary and the
+//    dictionaries at lex.vejin.net (Xal, Henbane Borîne, Merdox) all give
+//    گوێ and none of them lists goh for Sorani, so gwe is what is taught.
 //
 // ONE SLOT IS HALF FILLED. The Kurmanji ling (v035) is glossed "foot, leg" and
 // Sorani splits the two: pe is "foot" (p. 214) and qâch is "leg" (p. 217). The
@@ -37,7 +43,7 @@
 // single sense that fills the Kurmanji slot, so a card cannot ask for a word by
 // a meaning the theme never taught. Everything dropped is listed here rather
 // than lost: dił "heart, interior"; châw "eye; expectation"; dast "hand, arm";
-// goh "ear, hearing"; rû "face, aspect, mien"; sik "belly, womb"; pisht "back;
+// rû "face, aspect, mien"; sik "belly, womb"; pisht "back;
 // reliance; generation"; nakhosh "ill, patient"; sâgh "whole, hail, healthy";
 // darmân "medicine, remedy; gunpowder"; esh "pain, ache". Parenthesised
 // cross-reference apparatus is dropped without comment: sar is glossed "head
@@ -48,9 +54,9 @@
 //  - mil teaches "neck" here (p. 207) and "shoulder" in the Kurmanji file
 //    (v042). Same string, different body part, one track each.
 //  - lash converts by Thackston's own table to leş, and leş in Kurmanji is a
-//    carcass, not a living body, which the Kurmanji file spells laş (v039). A
-//    speaker should confirm that leş is what a Sorani learner should be taught
-//    for "body" in this alphabet before this theme reaches anyone.
+//    carcass, not a living body, which the Kurmanji file spells laş (v039). In
+//    Sorani it is the ordinary word for the body (Wiktionary, لەش), so the two
+//    tracks differ here because the two languages do.
 //
 // The furtive i is not in play: dił, mil, pisht, sik and birîn were each read
 // span by span off the page rather than out of the extracted text, which drops
@@ -77,10 +83,14 @@ export const CKB_BODY: SoraniVocabWord[] = [
     from: 'dam',
     fromNote: 'p. 177 prints this as dam2. dam1, directly above it, is "moment".',
   },
-  { id: 'ckb-v038', wordKu: 'goh', wordEn: 'ear', wordTr: 'kulak', partOfSpeech: 'noun', theme: 'body', src: 'THK06:187', from: 'goh' },
+  {
+    id: 'ckb-v038', wordKu: 'gwê', wordEn: 'ear', wordTr: 'kulak', partOfSpeech: 'noun', theme: 'body', src: 'THK06:56',
+    from: 'gwe',
+    fromNote: 'p. 56 prints gwe inside a reading, glossed there as "reached his ear". The glossary entry at p. 187 is headed goh; the file header says why this form is taught instead.',
+  },
   { id: 'ckb-v039', wordKu: 'lût', wordEn: 'nose', wordTr: 'burun', partOfSpeech: 'noun', theme: 'body', src: 'THK06:205', from: 'lût' },
   { id: 'ckb-v040', wordKu: 'leş', wordEn: 'body', wordTr: 'vücut, beden', partOfSpeech: 'noun', theme: 'body', src: 'THK06:203', from: 'lash' },
-  { id: 'ckb-v041', wordKu: 'rû', wordEn: 'face', wordTr: 'yüz', partOfSpeech: 'noun', theme: 'body', src: 'THK06:221', from: 'rû' },
+  { id: 'ckb-v041', wordKu: 'rû', wordEn: 'face', wordTr: 'yüz (surat)', partOfSpeech: 'noun', theme: 'body', src: 'THK06:221', from: 'rû' },
   { id: 'ckb-v042', wordKu: 'mil', wordEn: 'neck', wordTr: 'boyun', partOfSpeech: 'noun', theme: 'body', src: 'THK06:207', from: 'mil' },
   { id: 'ckb-v043', wordKu: 'şan', wordEn: 'shoulder', wordTr: 'omuz', partOfSpeech: 'noun', theme: 'body', src: 'THK06:226', from: 'shân' },
   { id: 'ckb-v044', wordKu: 'sik', wordEn: 'belly', wordTr: 'karın', partOfSpeech: 'noun', theme: 'body', src: 'THK06:227', from: 'sik' },

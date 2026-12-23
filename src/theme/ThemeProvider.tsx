@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import { useColorScheme } from 'react-native';
+import { Appearance, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { lightColors, darkColors } from './index';
 import { ThemeContext, ThemeContextValue, ThemeMode, Scheme } from './themeContext';
@@ -32,6 +32,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setHydrated(true);
     })();
   }, []);
+
+  // What the system draws for the app (alerts, the share sheet, the keyboard) follows
+  // the phone unless it is told about a pinned mode. null hands the choice back to the
+  // phone. Missing on the web, where there is nothing of the kind to draw.
+  useEffect(() => {
+    if (hydrated) Appearance.setColorScheme?.(mode === 'system' ? null : mode);
+  }, [hydrated, mode]);
 
   const setMode = useCallback((m: ThemeMode) => {
     setModeState(m);

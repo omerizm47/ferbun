@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { Ionicons } from '@expo/vector-icons';
 import { SPACING, RADIUS, FONT_SIZE, SHADOWS } from '../../theme';
 import { useColors } from '../../theme/ThemeProvider';
+import { legibleOn, solidPair } from '../../theme/contrast';
 import { haptics } from '../../utils/haptics';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -18,10 +19,17 @@ interface ButtonProps {
   iconPosition?: 'left' | 'right';
   disabled?: boolean;
   fullWidth?: boolean;
+  /** Fill of a primary button, text of a ghost one. The label colour follows from it. */
   color?: string;
   style?: StyleProp<ViewStyle>;
-  /** Haptic feedback on press. Defaults to true. */
+  /**
+   * Haptic feedback on press. Defaults to true. Turn it off when `onPress`
+   * gives its own, so one tap never vibrates twice.
+   */
   haptic?: boolean;
+  /** Spoken instead of `label`, when the label alone does not say enough. */
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
 }
 
 export default function Button({
@@ -35,22 +43,25 @@ export default function Button({
   color,
   style,
   haptic = true,
+  accessibilityLabel,
+  accessibilityHint,
 }: ButtonProps) {
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const c = useColors();
 
-  const accent = color ?? c.fire[500];
+  const solid = color ? solidPair(color) : { fill: c.fireSolid, on: c.onAccent };
   const isPrimary = variant === 'primary';
   const isSecondary = variant === 'secondary';
 
   const containerStyle: ViewStyle = {
-    backgroundColor: isPrimary ? accent : isSecondary ? c.white : 'transparent',
+    backgroundColor: isPrimary ? solid.fill : isSecondary ? c.white : 'transparent',
     borderWidth: isSecondary ? 2 : 0,
     borderColor: isSecondary ? c.gray[200] : 'transparent',
   };
 
-  const textColor = isPrimary ? c.white : isSecondary ? c.midnight[800] : accent;
+  const ghostText = color ? legibleOn(color, c.cream[50]) : c.fireText;
+  const textColor = isPrimary ? solid.on : isSecondary ? c.midnight[800] : ghostText;
 
   const handlePress = () => {
     if (disabled) return;
@@ -64,6 +75,10 @@ export default function Button({
       onPressOut={() => { scale.value = withTiming(1, { duration: 140 }); }}
       onPress={handlePress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled }}
       style={[
         styles.base,
         containerStyle,
@@ -77,7 +92,7 @@ export default function Button({
       {icon && iconPosition === 'left' && (
         <Ionicons name={icon} size={20} color={textColor} style={styles.iconLeft} />
       )}
-      <Text style={[styles.label, { color: textColor } as TextStyle]}>{label}</Text>
+      <Text style={[styles.label, { color: textColor } as TextStyle]} maxFontSizeMultiplier={2}>{label}</Text>
       {icon && iconPosition === 'right' && (
         <Ionicons name={icon} size={20} color={textColor} style={styles.iconRight} />
       )}
@@ -96,7 +111,7 @@ const styles = StyleSheet.create({
   },
   fullWidth: { alignSelf: 'stretch' },
   disabled: { opacity: 0.5 },
-  label: { fontSize: FONT_SIZE.md, fontWeight: '700', letterSpacing: 0.2 },
+  label: { fontSize: FONT_SIZE.md, fontWeight: '700', letterSpacing: 0.2, flexShrink: 1, textAlign: 'center' },
   iconLeft: { marginRight: SPACING.sm },
   iconRight: { marginLeft: SPACING.sm },
 });

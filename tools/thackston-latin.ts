@@ -6,9 +6,12 @@
 // below, which the table has no line of its own for and which is read off the
 // Arabic column of the line it does print; the row says so where it sits.
 //
-// This lives under tools/ because nothing in the running app converts anything.
-// The app ships the output; a converter reachable from the bundle would invite
-// conversion at runtime, where no one is checking the result against the book.
+// This lives under tools/ because nothing in the running app makes a taught
+// spelling. The app ships the output; a converter reachable from the bundle would
+// invite conversion at runtime, where no one is checking the result against the
+// book. The Arabic-script forms the app shows beside those spellings are another
+// matter: src/data/ckb/arabic-script.ts derives them, and a test holds its output
+// to a list of dictionary spellings.
 //
 // Two properties of the table make a sequence of String.replace passes silently
 // wrong. The five digraphs (ch gh kh sh zh) would be split by any pass over

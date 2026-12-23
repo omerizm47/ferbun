@@ -1,8 +1,59 @@
 import React, { useEffect } from 'react';
 import Svg, { Circle, Path, G, Defs, RadialGradient, Stop, Line, LinearGradient } from 'react-native-svg';
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing } from 'react-native-reanimated';
 import { COLORS } from '../../theme';
 import { useTheme } from '../../theme/themeContext';
+import { useAmbientMotion } from '../../hooks/useAmbientMotion';
+
+/** Turns its content once every 36 seconds: slow enough to read as calm. */
+function Turning({ children }: { children: React.ReactNode }) {
+  const moving = useAmbientMotion();
+  const rotation = useSharedValue(0);
+
+  useEffect(() => {
+    if (!moving) return;
+    // Pick up from the angle it stopped at, so coming back to a tab never jumps.
+    const from = rotation.value % 360;
+    rotation.value = from;
+    rotation.value = withRepeat(withTiming(from + 360, { duration: 36000, easing: Easing.linear }), -1, false);
+    return () => cancelAnimation(rotation);
+  }, [moving, rotation]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${rotation.value}deg` }],
+  }));
+  return <Animated.View style={animatedStyle}>{children}</Animated.View>;
+}
+
+/** Breathes and sways its content like a small flame. */
+function Flickering({ children }: { children: React.ReactNode }) {
+  const moving = useAmbientMotion();
+  // Halfway is the rest position: natural size, upright.
+  const pulse = useSharedValue(0.5);
+  const sway = useSharedValue(0.5);
+
+  useEffect(() => {
+    if (!moving) return;
+    pulse.value = 0;
+    sway.value = 0;
+    pulse.value = withRepeat(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.quad) }), -1, true);
+    sway.value = withRepeat(withTiming(1, { duration: 2000, easing: Easing.inOut(Easing.sin) }), -1, true);
+    return () => {
+      cancelAnimation(pulse);
+      cancelAnimation(sway);
+      pulse.value = 0.5;
+      sway.value = 0.5;
+    };
+  }, [moving, pulse, sway]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      { scale: 0.94 + pulse.value * 0.12 }, // 0.94 to 1.06
+      { rotate: `${-4 + sway.value * 8}deg` }, // -4 to 4 degrees
+    ],
+  }));
+  return <Animated.View style={animatedStyle}>{children}</Animated.View>;
+}
 
 // Kurdish Sun — inspired by the Newroz/Rojava sun motif
 export function KurdishSun({
@@ -17,27 +68,6 @@ export function KurdishSun({
   const r = size / 2;
   const innerR = r * 0.35;
   const rays = 21;
-
-  const rotation = useSharedValue(0);
-
-  useEffect(() => {
-    if (animate) {
-      rotation.value = withRepeat(
-        withTiming(360, {
-          duration: 36000, // 36 seconds for a very slow, premium loop rotation
-          easing: Easing.linear,
-        }),
-        -1, // infinite loop
-        false // do not reverse direction
-      );
-    } else {
-      rotation.value = 0;
-    }
-  }, [animate, rotation]);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${rotation.value}deg` }],
-  }));
 
   const svgContent = (
     <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
@@ -69,11 +99,7 @@ export function KurdishSun({
     </Svg>
   );
 
-  return animate ? (
-    <Animated.View style={animatedStyle}>{svgContent}</Animated.View>
-  ) : (
-    svgContent
-  );
+  return animate ? <Turning>{svgContent}</Turning> : svgContent;
 }
 
 // Mountain silhouette — stylized Kurdish mountain range
@@ -185,39 +211,6 @@ export function NewrozFlame({
   const colors = [COLORS.fire[300], COLORS.fire[500], COLORS.fire[700]];
   const c = intensity >= 3 ? colors[2] : intensity >= 2 ? colors[1] : colors[0];
 
-  const pulse = useSharedValue(0);
-  const sway = useSharedValue(0);
-
-  useEffect(() => {
-    if (animate) {
-      pulse.value = withRepeat(
-        withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.quad) }),
-        -1,
-        true
-      );
-      sway.value = withRepeat(
-        withTiming(1, { duration: 2000, easing: Easing.inOut(Easing.sin) }),
-        -1,
-        true
-      );
-    } else {
-      pulse.value = 0;
-      sway.value = 0;
-    }
-  }, [animate, pulse, sway]);
-
-  const animatedStyle = useAnimatedStyle(() => {
-    if (!animate) return {};
-    const s = 0.94 + pulse.value * 0.12; // scale between 0.94 and 1.06
-    const r = -4 + sway.value * 8; // sway between -4 and 4 degrees
-    return {
-      transform: [
-        { scale: s },
-        { rotate: `${r}deg` },
-      ],
-    };
-  });
-
   const svgContent = (
     <Svg width={size} height={size} viewBox="0 0 40 40">
       <Path
@@ -238,11 +231,7 @@ export function NewrozFlame({
     </Svg>
   );
 
-  return animate ? (
-    <Animated.View style={animatedStyle}>{svgContent}</Animated.View>
-  ) : (
-    svgContent
-  );
+  return animate ? <Flickering>{svgContent}</Flickering> : svgContent;
 }
 
 export function KurdishHorn({ size = 40, color = COLORS.fire[500] }: { size?: number; color?: string }) {

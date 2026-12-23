@@ -8,10 +8,13 @@
 // Provenance, stated here and exported as CKB_GLOSS_PROVENANCE so the claim
 // travels with the data instead of living only in a comment: each Sorani form
 // and its English gloss come from Thackston at the page named in that entry's
-// `src`. The Turkish gloss is not his. It is a translation of that English
-// gloss, authored for this app, and it carries no locator, because Thackston
-// glosses in English only. No native speaker has reviewed any of it, neither the
-// forms nor the glosses.
+// `src`, except where the dictionaries disagree with him. Then the dictionaries
+// decide: the entry teaches their word, names them in `dict`, and keeps what his
+// page has in `printed`. A word one source gives and another does not is kept in
+// `alsoKu`, so a learner who knows it is not marked wrong. The Turkish gloss is a
+// translation of the English one, authored for this app, and it carries no
+// locator. No native speaker has reviewed any of it, neither the forms nor the
+// glosses.
 //
 // The two interfaces below are declared here rather than in src/data/types.ts,
 // so the shared type file stays exactly as the Kurmanji track left it and a
@@ -44,14 +47,40 @@ export interface SoraniVocabWord extends VocabWord {
   /** Page carrying the form and its English gloss, e.g. 'THK06:171'. Never a Turkish one. */
   src: string;
   /**
-   * Thackston's own transcription of this headword, copied verbatim with his
-   * â ł ř ch sh zh kh gh intact. wordKu is this string put through the p. 88
+   * The headword in Thackston's transcription, with his â ł ř ch sh zh kh gh
+   * intact: copied verbatim from the page, or the dictionaries' word written in
+   * his letters where `dict` decides. wordKu is this string put through the p. 88
    * conversion table, and the self-check asserts that, so every shipped
-   * spelling is reproducible from the page rather than trusted.
+   * spelling is reproducible from the sources rather than trusted.
    */
   from: string;
+  /**
+   * The characters on the cited page, where they are not `from`: a tilde for the
+   * headword, a bar inside it, a transcription the page's own Arabic column
+   * contradicts, or the word the page has where the dictionaries have another.
+   * `fromNote` then says how one leads to the other.
+   */
+  printed?: string;
   /** Why the cited page prints something other than `from`, or how the taught form was derived where the table alone does not show it. */
   fromNote?: string;
+  /**
+   * The dictionary headwords that carry the taught form, or the meaning the page
+   * leaves out, as `<dictionary>:<headword>` with the headword spelled as that
+   * dictionary spells it. `resolveHeadword` in ../sources.ts gives the address.
+   */
+  dict?: string[];
+  /**
+   * Other words and spellings that a dictionary or the grammar gives for the
+   * same meaning. They are accepted when typed and never taught, so none of them
+   * may be the headword of another entry.
+   */
+  alsoKu?: string[];
+  /**
+   * Set where the dictionaries checked do not bear the entry out, and says what
+   * they have instead. Such a word is still shown, marked as awaiting review,
+   * and no exercise asks for it to be typed.
+   */
+  awaitingReview?: string;
 }
 
 /** A VocabTheme whose `labelKu` is a headword Thackston prints, carrying the locator for it. */
@@ -87,9 +116,13 @@ export const isCitedTheme = (theme: SoraniVocabTheme): theme is CitedVocabTheme 
 
 export const CKB_GLOSS_PROVENANCE =
   'Each Sorani form and its English gloss come from Thackston, "Sorani Kurdish: A Reference ' +
-  'Grammar with Selected Readings", at the page named in that entry\'s src. The taught spelling ' +
-  'is not transcribed by hand: the entry stores Thackston\'s transcription verbatim in its from ' +
-  'field, and wordKu is that string put through his conversion table at THK06:88. The Turkish ' +
+  'Grammar with Selected Readings", at the page named in that entry\'s src, except where the ' +
+  'dictionaries disagree with him. There the entry teaches the dictionaries\' word or meaning, ' +
+  'names their headwords in its dict field, and keeps what his page prints beside it. The taught ' +
+  'spelling is not transcribed by hand: the entry stores the word in Thackston\'s transcription in ' +
+  'its from field, and wordKu is that string put through his conversion table at THK06:88. Where ' +
+  'the page shortens the word, breaks it, contradicts itself or has another word, the entry holds ' +
+  'what is printed as well and a note on the difference. The Turkish ' +
   'gloss is not his: it is a translation of that English gloss, authored for this app, and it ' +
   'carries no locator, because Thackston glosses in English only. One kind of taught string is ' +
   'exempt from the citation, and the exemption is declared in the data rather than left to a ' +
@@ -156,10 +189,9 @@ export const CKB_VOCAB_THEMES: SoraniVocabTheme[] = [
     from: 'binamâła',
     fromNote: 'p. 171 prints this as the tilde sub-entry ~amâł(a) under the headword bin, with the final a optional.',
   },
-  // leş is the same headword ./vocab/body.ts teaches for "body", and the same
-  // caveat applies to it as a label: Thackston's lash converts to leş, which in
-  // Kurmanji means a carcass. A speaker has to confirm it before this label is
-  // shown to anyone.
+  // leş is the same headword ./vocab/body.ts teaches for "body". In Kurmanji the
+  // same letters mean a carcass; in Sorani it is the ordinary word for the body,
+  // as Wiktionary has it too (لەش).
   {
     id: 'body',
     label: 'Body & Health',
@@ -379,7 +411,7 @@ export const CKB_VOCAB_THEMES: SoraniVocabTheme[] = [
   {
     id: 'function',
     label: 'Function Words',
-    labelKu: 'amrraz',
+    labelKu: 'amraz',
     labelTr: 'İşlev Kelimeleri',
     icon: 'text-outline',
     color: '#5B6470',
@@ -391,10 +423,10 @@ export const CKB_VOCAB_THEMES: SoraniVocabTheme[] = [
       'zarra (p. 238), "particle, atom", which is the physics sense. "Conjunction" appears only inside his ' +
       'glosses, and "preposition" only where he files the postpositions -awa (p. 165) and \'dâ (p. 179). ' +
       'wisha and wâzha (p. 236) are "word", any word, and rezmân (p. 220) is "grammar", the subject rather ' +
-      'than the class. The class term is âmřâz, which the glossary carries at p. 166 as a common noun, ' +
-      '"instrument, implement, tool", so the grammatical sense is authored for this app exactly as labelTr ' +
-      'is. The taught string is the p. 88 table run over his âmřâz, ř and all, and no speaker has confirmed ' +
-      'either the term or the ř.',
+      'than the class. The class term is amraz: Henbane Borîne and Şêxanî head it ئامراز, and Şêxanî gives ' +
+      'it as the particle of grammar. p. 166 has the same noun as âmřâz, "instrument, implement, tool", ' +
+      'with a trilled r the dictionaries do not write; their ئامڕاز is another word, a close companion. No ' +
+      'speaker has confirmed the label.',
   },
 ];
 

@@ -10,7 +10,7 @@
 // rejected for each, so a gap reads as a decision.
 //
 // This is the widest theme in the corpus and the one with the best hit rate:
-// eleven of the fifteen are bare single-word entries, and eight of them convert
+// most of the fifteen are bare single-word entries, and eight of them convert
 // to the Kurmanji form letter for letter (nan, aw, çay, goşt, mast, şîr, mêwe,
 // xwê), which is the closest the two dialects come anywhere in this data.
 //
@@ -21,9 +21,9 @@
 //    "fruit, produce") and the second sense of bar (p. 168, "(2) fruit,
 //    produce"). mewa converts to mêwe, exactly the Kurmanji slot's form.
 //  - egg: helka (p. 191, a bare "egg") over khâya (p. 197, "egg; testicle").
-//  - cheese: paner (p. 212, a bare "cheese"). hîz (p. 192) mentions cheese but
-//    is "skein, leather bag for oil, cheese, &c.", the container and not the
-//    food.
+//  - cheese: the paner of p. 212, a bare "cheese", in the spelling the
+//    dictionaries lead with, penîr. hîz (p. 192) mentions cheese but is "skein,
+//    leather bag for oil, cheese, &c.", the container and not the food.
 //  - food: khorâk (p. 199, a bare "food"). nân (p. 209) is also glossed
 //    "bread, food", but it is this file's bread entry and cannot be both.
 //
@@ -52,6 +52,12 @@
 //  - Kurmanji xwarin is glossed "food; to eat". khorâk (p. 199) is "food"
 //    alone; the verb is khwârdin, a different headword, and this theme teaches
 //    nouns.
+//
+// ONE WIDENED GLOSS. chesht (p. 175) is "lunch", and so is چێشت in Wiktionary. The
+// Sorani dictionaries have cooked food, any meal of it, so the card says both.
+// It says "food" with the cooking in brackets, not "cooked meal": Word Marathon
+// tells meanings apart by their words, and would offer xorak's "food" as a wrong
+// meaning of çêşt.
 //
 // ONE TRIMMED GLOSS. shîr (p. 227) is glossed "milk; sword". Only the milk is
 // taught: a card that put a sword on the back of a milk word would teach a
@@ -82,7 +88,13 @@ export const CKB_FOOD: SoraniVocabWord[] = [
   { id: 'ckb-v145', wordKu: 'aw', wordEn: 'water', wordTr: 'su', partOfSpeech: 'noun', theme: 'food', src: 'THK06:167', from: 'âw' },
   { id: 'ckb-v146', wordKu: 'çay', wordEn: 'tea', wordTr: 'çay', partOfSpeech: 'noun', theme: 'food', src: 'THK06:175', from: 'chây' },
   { id: 'ckb-v147', wordKu: 'goşt', wordEn: 'meat', wordTr: 'et', partOfSpeech: 'noun', theme: 'food', src: 'THK06:187', from: 'gosht' },
-  { id: 'ckb-v148', wordKu: 'penêr', wordEn: 'cheese', wordTr: 'peynir', partOfSpeech: 'noun', theme: 'food', src: 'THK06:212', from: 'paner' },
+  {
+    id: 'ckb-v148', wordKu: 'penîr', wordEn: 'cheese', wordTr: 'peynir', partOfSpeech: 'noun', theme: 'food', src: 'THK06:212',
+    from: 'panîr', printed: 'paner',
+    fromNote: 'p. 212 prints paner, a form the dictionaries have as well. The one Wahby and Edmonds and Wiktionary lead with is پەنیر.',
+    dict: ['WE66:penîr', 'XALL:پەنیر', 'WIKT:پەنیر'],
+    alsoKu: ['penêr'],
+  },
   // wordEn keeps Thackston's British spelling. The Kurmanji slot says yogurt;
   // the page says yoghurt, and the page is what this field reports.
   { id: 'ckb-v149', wordKu: 'mast', wordEn: 'yoghurt', wordTr: 'yoğurt', partOfSpeech: 'noun', theme: 'food', src: 'THK06:206', from: 'mâst' },
@@ -104,7 +116,17 @@ export const CKB_FOOD: SoraniVocabWord[] = [
     from: 'khwe',
     fromNote: 'p. 200 prints this as khwe2. khwe1, three lines above it, is "owner".',
   },
-  { id: 'ckb-v156', wordKu: 'hengwên', wordEn: 'honey', wordTr: 'bal', partOfSpeech: 'noun', theme: 'food', src: 'THK06:189', from: 'hangwen' },
-  { id: 'ckb-v157', wordKu: 'çêşt', wordEn: 'lunch', wordTr: 'öğle yemeği', partOfSpeech: 'noun', theme: 'food', src: 'THK06:175', from: 'chesht' },
+  {
+    id: 'ckb-v156', wordKu: 'hengwîn', wordEn: 'honey', wordTr: 'bal', partOfSpeech: 'noun', theme: 'food', src: 'THK06:189',
+    from: 'hangwîn', printed: 'hangwen',
+    fromNote: 'p. 189 prints hangwen, which Merdox has as well. Wahby and Edmonds, Xall and Wiktionary write î.',
+    dict: ['WE66:hengwîn', 'XALL:هەنگوین', 'WIKT:ھەنگوین'],
+    alsoKu: ['hengwên'],
+  },
+  {
+    id: 'ckb-v157', wordKu: 'çêşt', wordEn: 'food (cooked), lunch', wordTr: 'yemek (pişmiş), öğle yemeği', partOfSpeech: 'noun', theme: 'food', src: 'THK06:175',
+    from: 'chesht',
+    dict: ['WE66:chêsht', 'XALL:چێشت', 'WIKT:چێشت'],
+  },
   { id: 'ckb-v158', wordKu: 'hêlke', wordEn: 'egg', wordTr: 'yumurta', partOfSpeech: 'noun', theme: 'food', src: 'THK06:191', from: 'helka' },
 ];

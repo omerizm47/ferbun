@@ -14,6 +14,7 @@ const LABELS: Record<string, { en: string; tr: string }> = {
   demon: { en: 'demonstrative', tr: 'işaret sözcüğü' },
   particle: { en: 'particle', tr: 'edat' },
   interj: { en: 'interjection', tr: 'ünlem' },
+  phrase: { en: 'phrase', tr: 'kalıp ifade' },
 };
 
 /**

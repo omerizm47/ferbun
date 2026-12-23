@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SPACING, RADIUS, FONT_SIZE, SHADOWS, TYPOGRAPHY, ThemeColors } from '../theme';
 import { useTheme } from '../theme/ThemeProvider';
+import { useTightText } from '../theme/useTightText';
 import { useLang } from '../i18n/LanguageProvider';
 import { Lang } from '../i18n/types';
 import { useChrome } from '../hooks/useChrome';
@@ -11,8 +12,8 @@ import { KurdishSun, KilimBorder } from '../components/ui/KurdishDecorations';
 import { haptics } from '../utils/haptics';
 
 /**
- * First-run base-language picker. Shown only to brand-new users before the
- * intro carousel, so the onboarding copy can already be in their language.
+ * First-run base-language picker. Shown only to brand-new users, before
+ * everything else, so all that follows is already in their language.
  * Styled with the app's own Kurdish emblem + kilim motifs (no flags / emojis):
  * each option carries its native name and an own-language subtitle, so an
  * English or a Turkish speaker each reads a line meant for them.
@@ -23,6 +24,7 @@ export default function LanguagePickerScreen() {
   const { lang, t, setLang, confirmLanguage } = useLang();
   const chrome = useChrome();
   const s = useMemo(() => makeStyles(c), [c]);
+  const tight = useTightText();
 
   const options: { lang: Lang; code: string; name: string; sub: string }[] = [
     { lang: 'en', code: 'EN', name: t.language.englishName, sub: t.language.englishSub },
@@ -36,7 +38,7 @@ export default function LanguagePickerScreen() {
 
   const confirm = () => {
     haptics.success();
-    confirmLanguage(); // persists + flips the app; the nav gate advances to onboarding
+    confirmLanguage(); // persists + flips the app; the nav gate advances to the next step
   };
 
   return (
@@ -65,7 +67,7 @@ export default function LanguagePickerScreen() {
         <Text style={s.title}>{t.language.title}</Text>
         <Text style={s.subtitle}>{t.language.subtitle}</Text>
 
-        <View style={s.options}>
+        <View style={s.options} accessibilityRole="radiogroup">
           {options.map((o) => {
             const active = lang === o.lang;
             return (
@@ -74,12 +76,15 @@ export default function LanguagePickerScreen() {
                 onPress={() => choose(o.lang)}
                 style={[s.card, active && s.cardActive]}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: active }}
+                accessibilityState={{ checked: active }}
                 accessibilityLabel={`${o.name}. ${o.sub}`}
               >
-                <View style={[s.badge, active && s.badgeActive]}>
-                  <Text style={[s.badgeText, active && s.badgeTextActive]}>{o.code}</Text>
-                </View>
+                {/* Says no more than the name, so it makes room for it. */}
+                {!tight && (
+                  <View style={[s.badge, active && s.badgeActive]}>
+                    <Text style={[s.badgeText, active && s.badgeTextActive]}>{o.code}</Text>
+                  </View>
+                )}
                 <View style={s.cardInfo}>
                   <Text style={s.cardName}>{o.name}</Text>
                   <Text style={s.cardSub}>{o.sub}</Text>
@@ -87,7 +92,7 @@ export default function LanguagePickerScreen() {
                 <Ionicons
                   name={active ? 'checkmark-circle' : 'ellipse-outline'}
                   size={24}
-                  color={active ? c.fire[500] : c.gray[300]}
+                  color={active ? c.fireText : c.gray[400]}
                 />
               </Pressable>
             );
@@ -104,7 +109,7 @@ export default function LanguagePickerScreen() {
           accessibilityLabel={t.language.continue}
         >
           <Text style={s.buttonText}>{t.language.continue}</Text>
-          <Ionicons name="arrow-forward" size={20} color="#FFFFFF" />
+          <Ionicons name="arrow-forward" size={20} color={c.onAccent} />
         </Pressable>
       </View>
     </View>
@@ -133,9 +138,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   },
   cardActive: { borderColor: c.fire[500], backgroundColor: c.fireSoft },
   badge: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: c.fireSoft, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: c.fireSoftBorder },
-  badgeActive: { backgroundColor: c.fire[500], borderColor: c.fire[500] },
-  badgeText: { ...TYPOGRAPHY.section, color: c.fire[600] },
-  badgeTextActive: { color: '#FFFFFF' },
+  badgeActive: { backgroundColor: c.fireSolid, borderColor: c.fireSolid },
+  badgeText: { ...TYPOGRAPHY.section, color: c.fireText },
+  badgeTextActive: { color: c.onAccent },
   cardInfo: { flex: 1 },
   cardName: { fontSize: FONT_SIZE.lg, fontWeight: '700', color: c.midnight[800] },
   cardSub: { fontSize: FONT_SIZE.xs, color: c.gray[500], marginTop: 2 },
@@ -143,7 +148,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   footer: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm },
   button: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACING.sm,
-    backgroundColor: c.fire[500], paddingVertical: 16, borderRadius: RADIUS.lg, ...SHADOWS.md,
+    backgroundColor: c.fireSolid, paddingVertical: 16, borderRadius: RADIUS.lg, ...SHADOWS.md,
   },
-  buttonText: { fontSize: FONT_SIZE.md, fontWeight: '700', color: '#FFFFFF' },
+  buttonText: { fontSize: FONT_SIZE.md, fontWeight: '700', color: c.onAccent },
 });

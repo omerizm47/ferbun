@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { SPACING } from '../../theme';
 import { Exercise } from '../../data/types';
@@ -9,6 +9,7 @@ import { resolveChoices, exercisePrompt, exercisePromptKu } from '../../i18n/con
 import { useChrome } from '../../hooks/useChrome';
 import { bilingualKicker } from '../../data/chrome';
 import QuestionPrompt from './QuestionPrompt';
+import QuestionScroll from './QuestionScroll';
 import OptionRow, { OptionState } from './OptionRow';
 
 interface Props {
@@ -17,10 +18,30 @@ interface Props {
   disabled: boolean;
 }
 
+const LIST_MARK = /\s*[,;/]\s*/;
+
+/**
+ * How the options read while the question is open. "warm, hot" among three
+ * single words is picked without reading any of them, so when the right option
+ * is the only one that lists several meanings, it shows its first one alone.
+ * The whole gloss appears with the answer.
+ */
+function openLabels(options: string[], isCorrect: (option: string) => boolean): Map<string, string> {
+  const labels = new Map(options.map((o) => [o, o]));
+  const lists = options.filter((o) => LIST_MARK.test(o));
+  if (lists.length === 1 && isCorrect(lists[0])) {
+    const first = lists[0].split(LIST_MARK)[0];
+    if (first && !options.includes(first)) labels.set(lists[0], first);
+  }
+  return labels;
+}
+
 export default function MultipleChoiceExercise({ exercise, onAnswer, disabled }: Props) {
   const { t, lang } = useLang();
   const chrome = useChrome();
   const [selected, setSelected] = useState<string | null>(null);
+  // Two quick taps can both arrive before `disabled` does; only the first counts.
+  const answered = useRef(false);
 
   // Options + correct answer resolve together from the active language so a
   // multiple-choice answer can never desync across locales.
@@ -32,8 +53,11 @@ export default function MultipleChoiceExercise({ exercise, onAnswer, disabled }:
   // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle only when the exercise or language changes
   const options = useMemo(() => shuffle(localizedOptions ?? []), [exercise.id, lang]);
 
+  const labels = openLabels(options, isCorrectOption);
+
   const handleSelect = (option: string) => {
-    if (disabled) return;
+    if (disabled || answered.current) return;
+    answered.current = true;
     setSelected(option);
     const isCorrect = isCorrectOption(option);
     if (isCorrect) haptics.success(); else haptics.error();
@@ -41,7 +65,7 @@ export default function MultipleChoiceExercise({ exercise, onAnswer, disabled }:
   };
 
   return (
-    <View style={styles.container}>
+    <QuestionScroll>
       <QuestionPrompt kicker={bilingualKicker(chrome.exChooseKicker, t.exercises.chooseKicker)} questionKu={exercisePromptKu(exercise, lang)} questionEn={exercisePrompt(exercise, lang)} />
       <View style={styles.options}>
         {options.map((option, index) => {
@@ -54,7 +78,7 @@ export default function MultipleChoiceExercise({ exercise, onAnswer, disabled }:
             <OptionRow
               key={index}
               index={index}
-              label={option}
+              label={disabled ? option : (labels.get(option) ?? option)}
               state={state}
               onPress={() => handleSelect(option)}
               disabled={disabled}
@@ -62,11 +86,10 @@ export default function MultipleChoiceExercise({ exercise, onAnswer, disabled }:
           );
         })}
       </View>
-    </View>
+    </QuestionScroll>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
   options: { gap: SPACING.sm },
 });

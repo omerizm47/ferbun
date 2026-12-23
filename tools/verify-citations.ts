@@ -10,16 +10,22 @@
 // gitignored, so a clean clone has no copy. `npm run selfcheck` must stay
 // runnable there, and does.
 //
+// Without a copy of the book there is still something to check, and `--offline`
+// checks it: that every locator names one page and that the page exists in this
+// volume, and that an entry which differs from its page says how. It opens
+// nothing, confirms no word, and its closing line says so.
+//
 // Self-contained, apart from an interpreter. Everything that can go wrong
 // quietly lives in the repository: the printed-to-PDF page offset, the Arabic
 // strip, the C1 scrub and the matching rules are all in this file and in
-// tools/pdf-page-text.py, not in the scratch helper under %TEMP% this project
-// used while the first sixteen entries were being read. A checker that stops
-// working when %TEMP% is cleaned is a checker that stops being run. What the
-// repository cannot carry is a 2 MB restricted PDF or a 60 MB virtualenv, so
-// the interpreter is looked up in the environment, and every way that lookup
-// can fail ends in a non-zero exit with the command that fixes it. There is no
-// path through this file that reports success without having read a page.
+// tools/pdf-page-text.py, not in the scratch helper under the temp folder this
+// project used while the first sixteen entries were being read. A checker that
+// stops working when that folder is cleaned is a checker that stops being run.
+// What the repository cannot carry is a 2 MB restricted PDF or a 60 MB
+// virtualenv, so the interpreter is looked up in the environment, and every way
+// that lookup can fail ends in a non-zero exit with the command that fixes it.
+// Only `--offline`, which has to be asked for, ends well without having read a
+// page.
 //
 // Three kinds of row have no page to read. A vocab theme whose labelOrigin is
 // authored, because no headword in the glossary names the class it labels; a
@@ -47,18 +53,25 @@
 // authored and pending together are every slot in the table, and the closing
 // line adds them up, so no state is silently unchecked.
 //
-// Two entries in four print something other than their `from`, and both cases
-// are handled by generating candidates mechanically rather than by hand:
+// Many entries print something other than their `from`. Two of the ways are
+// regular, and are handled by generating candidates mechanically:
 //   * the furtive i (THK06:163). bâwk is printed bâwik, the i italicised. The
 //     script inserts one i at each interior position and looks for the result.
 //   * tilde sub-entries. binamâła is printed ~amâł(a) under the headword bin.
 //     The script splits `from` at each position, asks the page for ~ plus the
 //     remainder (also with a parenthesised final letter), and requires the
 //     headword itself to be on the page too.
-// Both rules confirm that the page carries a form differing from `from` by
-// exactly one documented transformation. Neither can confirm the transformation
-// is the right reading: italics do not survive text extraction, and nothing in
-// the text layer says which headword a ~ belongs to. Those four are reported
+// The rest are one of a kind: a headword broken by a bar, a tilde for the second
+// word of a phrase, a transcription the page's own Arabic column contradicts.
+// Such an entry names the characters on the page in `printed`, and those are
+// what is looked for.
+// An entry that follows the dictionaries on a word does the same, and names them
+// in `dict`. This script does not open a dictionary: it lists each reference with
+// its address, for a reader to follow.
+// All three confirm that the page carries a form standing in a stated relation to
+// `from`. None can confirm that it is the right reading: italics do not survive
+// text extraction, and nothing in the text layer says which headword a ~ belongs
+// to. Those entries are reported
 // under their own heading, with the string found and the entry's own fromNote,
 // so they are read by a human rather than passed over in a total.
 //
@@ -73,22 +86,41 @@ import { CKB_CHROME_SLOTS } from '../src/data/ckb/chrome';
 import { CKB_TITLES, isCitedTitle } from '../src/data/ckb/courses';
 import { CKB_STORIES } from '../src/data/ckb/stories';
 import { CKB_VOCABULARY, CKB_VOCAB_THEMES, isCitedTheme } from '../src/data/ckb/vocabulary';
+import { resolveHeadword } from '../src/data/sources';
 
 const PDF = 'docs/sources/thackston-sorani-grammar.pdf';
 const EXTRACTOR = 'tools/pdf-page-text.py';
 
+/** The volume's last printed page. SRC-02 allows a region; this script opens single pages. */
+const LAST_PAGE = 242;
+
+const VENV_STEPS =
+  process.platform === 'win32'
+    ? [
+        '  python -m venv $env:TEMP\\ferbun-pdf\\venv',
+        '  & $env:TEMP\\ferbun-pdf\\venv\\Scripts\\python -m pip install pymupdf',
+        '  $env:FERBUN_PDF_PYTHON = "$env:TEMP\\ferbun-pdf\\venv\\Scripts\\python.exe"',
+      ]
+    : [
+        '  python3 -m venv "${TMPDIR:-/tmp}/ferbun-pdf/venv"',
+        '  "${TMPDIR:-/tmp}/ferbun-pdf/venv/bin/python" -m pip install pymupdf',
+        '  export FERBUN_PDF_PYTHON="${TMPDIR:-/tmp}/ferbun-pdf/venv/bin/python"',
+      ];
+
 const SETUP = [
-  'Set it up with a virtualenv that has pymupdf, then point this script at it:',
-  '  python -m venv %TEMP%\\ferbun-pdf\\venv',
-  '  %TEMP%\\ferbun-pdf\\venv\\Scripts\\python -m pip install pymupdf',
-  '  $env:FERBUN_PDF_PYTHON = "$env:TEMP\\ferbun-pdf\\venv\\Scripts\\python.exe"',
-  `The PDF itself is not in the repository and never will be: docs/sources/ is`,
-  'gitignored because the volume restricts redistribution.',
+  `The book is not in the repository and never will be: docs/sources/ is gitignored`,
+  `because the volume restricts redistribution. Put your own copy at ${PDF}.`,
+  'The pages are read by a virtualenv that has pymupdf. Make one and point this script at it:',
+  ...VENV_STEPS,
+  'Without the book, this checks the page numbers alone:',
+  '  npm run verify-citations -- --offline',
 ].join('\n');
 
 interface Target {
   id: string;
   from: string;
+  /** What the page prints instead of `from`, where the entry says so itself. */
+  printed?: string;
   fromNote?: string;
   taught: string;
   src: string;
@@ -104,6 +136,20 @@ interface QuoteTarget {
 }
 
 const PAGE_LOCATOR = /^THK06:(\d{1,3})$/;
+
+/** The dictionary headwords an entry names beside its page, each with the address that shows it. */
+function collectDictionaryRefs(): { lines: string[]; rejected: string[] } {
+  const lines: string[] = [];
+  const rejected: string[] = [];
+  for (const word of CKB_VOCABULARY) {
+    for (const ref of word.dict ?? []) {
+      const found = resolveHeadword(ref);
+      if (found.ok) lines.push(`${word.id} ${word.wordKu}: ${found.dictionary.title}, ${found.headword}, ${found.url}`);
+      else rejected.push(`${word.id}: ${found.reason}`);
+    }
+  }
+  return { lines, rejected };
+}
 
 function collectTargets(): {
   targets: Target[];
@@ -152,7 +198,14 @@ function collectTargets(): {
   );
 
   const rows = [
-    ...CKB_VOCABULARY.map((w) => ({ id: w.id, from: w.from, fromNote: w.fromNote, taught: w.wordKu, src: w.src })),
+    ...CKB_VOCABULARY.map((w) => ({
+      id: w.id,
+      from: w.from,
+      printed: w.printed,
+      fromNote: w.fromNote,
+      taught: w.wordKu,
+      src: w.src,
+    })),
     ...CKB_VOCAB_THEMES.filter(isCitedTheme).map((t) => ({
       id: `vocab theme "${t.id}"`,
       from: t.from,
@@ -167,7 +220,14 @@ function collectTargets(): {
     ),
     ...chromeRows.flatMap(([key, slot]) =>
       slot.origin === 'cited'
-        ? [{ id: `chrome slot "${key}"`, from: slot.from, fromNote: slot.fromNote, taught: slot.text, src: slot.src }]
+        ? [{
+            id: `chrome slot "${key}"`,
+            from: slot.from,
+            printed: slot.printed,
+            fromNote: slot.fromNote,
+            taught: slot.text,
+            src: slot.src,
+          }]
         : [],
     ),
     // A derivation is composed, so most of them have no page. The few forms
@@ -242,7 +302,7 @@ function containsToken(page: string, token: string): boolean {
   return false;
 }
 
-type Rule = 'verbatim' | 'furtive i' | 'tilde sub-entry';
+type Rule = 'verbatim' | 'declared form' | 'furtive i' | 'tilde sub-entry';
 
 interface Match {
   rule: Rule;
@@ -251,7 +311,12 @@ interface Match {
   under: string;
 }
 
-function findOnPage(page: string, from: string): Match | null {
+function findOnPage(page: string, from: string, printed?: string): Match | null {
+  // An entry that names the characters on the page is held to them alone.
+  if (printed !== undefined) {
+    return containsToken(page, printed) ? { rule: 'declared form', printed, under: '' } : null;
+  }
+
   if (containsToken(page, from)) return { rule: 'verbatim', printed: from, under: '' };
 
   for (let i = 1; i < from.length; i += 1) {
@@ -328,14 +393,44 @@ function extract(pages: number[]): Extraction | string {
   return `no Python with pymupdf was found. Tried:\n  ${tried.join('\n  ')}\n${SETUP}`;
 }
 
+/** Everything a locator can get wrong without the book: the page it names, and an unexplained difference. */
+function runOffline(targets: Target[], rejected: string[], quotes: QuoteTarget[], dictionaryRefs: number): number {
+  const outside = [...targets, ...quotes]
+    .filter((t) => t.page < 1 || t.page > LAST_PAGE)
+    .map((t) => `${t.id}: ${t.src} names a page outside 1 to ${LAST_PAGE}.`);
+  const unexplained = targets
+    .filter((t) => t.printed !== undefined && !t.fromNote)
+    .map((t) => `${t.id}: prints "${t.printed}" for "${t.from}" and has no fromNote saying why.`);
+  const failures = [...rejected, ...outside, ...unexplained];
+
+  if (failures.length > 0) {
+    console.error(`verify-citations --offline: ${failures.length} locator problem(s).`);
+    for (const line of failures) console.error(`  ${line}`);
+    return 1;
+  }
+  console.log(
+    `verify-citations --offline: ${targets.length + quotes.length} locators each name one page between 1 and ` +
+      `${LAST_PAGE}, and ${dictionaryRefs} dictionary references each name a registered dictionary. NO PAGE WAS ` +
+      'OPENED, so this says nothing about whether the words are on them.',
+  );
+  return 0;
+}
+
 function run(): number {
   const { targets, rejected, skipped, pending, quotes } = collectTargets();
+  const dictionaryRefs = collectDictionaryRefs();
+  rejected.push(...dictionaryRefs.rejected);
 
   if (targets.length === 0) {
     console.error('verify-citations: no Sorani entry carries a single-page THK06 citation. Nothing was checked.');
     for (const line of rejected) console.error(`  ${line}`);
     return 1;
   }
+
+  // The ambient declaration the tools compile against lists only what the
+  // self-check reads, and that is not the command line.
+  const { argv } = process as unknown as { argv: string[] };
+  if (argv.includes('--offline')) return runOffline(targets, rejected, quotes, dictionaryRefs.lines.length);
 
   if (!existsSync(PDF)) {
     console.error(`verify-citations: no PDF at ${PDF}, so no citation could be checked.\n${SETUP}`);
@@ -370,13 +465,16 @@ function run(): number {
       continue;
     }
 
-    const found = findOnPage(page.normalize('NFC'), target.from.normalize('NFC'));
+    const found = findOnPage(page.normalize('NFC'), target.from.normalize('NFC'), target.printed?.normalize('NFC'));
     checked += 1;
 
     if (!found) {
       failures.push(
-        `${target.id}: "${target.from}" (taught as ${target.taught}) is not on printed page ${target.page}, ` +
-          'neither verbatim nor under the furtive-i or tilde-sub-entry rules. Read the page.',
+        target.printed === undefined
+          ? `${target.id}: "${target.from}" (taught as ${target.taught}) is not on printed page ${target.page}, ` +
+              'neither verbatim nor under the furtive-i or tilde-sub-entry rules. Read the page.'
+          : `${target.id}: "${target.printed}" (taught as ${target.taught}) is what the entry says printed page ` +
+              `${target.page} has, and the page does not have it. Read the page.`,
       );
       continue;
     }
@@ -441,6 +539,11 @@ function run(): number {
   if (pending.length > 0) {
     console.log(`\npending, ${pending.length} chrome slot(s) left empty on purpose. Nothing is claimed and nothing was opened:`);
     for (const line of pending) console.log(`  ${line}`);
+  }
+
+  if (dictionaryRefs.lines.length > 0) {
+    console.log(`\ndictionaries, ${dictionaryRefs.lines.length} headword(s) named beside a page. Not opened here; each can be read at:`);
+    for (const line of dictionaryRefs.lines) console.log(`  ${line}`);
   }
 
   if (judgement.length > 0) {

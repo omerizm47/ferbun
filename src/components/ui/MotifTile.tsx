@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SHADOWS } from '../../theme';
+import { blend, contrastRatio, LARGE_CONTRAST } from '../../theme/contrast';
 import { KilimDiamond } from './KurdishDecorations';
 
 interface MotifTileProps {
@@ -13,17 +14,21 @@ interface MotifTileProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Mix a 6-digit hex toward a target channel value by `amount` (0..1). */
-function mix(hex: string, target: number, amount: number): string {
-  const h = hex.replace('#', '');
-  const r = parseInt(h.substring(0, 2), 16);
-  const g = parseInt(h.substring(2, 4), 16);
-  const b = parseInt(h.substring(4, 6), 16);
-  const c = (v: number) => Math.round(v + (target - v) * amount);
-  return `rgb(${c(r)}, ${c(g)}, ${c(b)})`;
+const lighten = (hex: string, amt: number) => blend('#FFFFFF', hex, amt);
+const darken = (hex: string, amt: number) => blend('#000000', hex, amt);
+
+/**
+ * The tile colour, deepened until the white glyph stands out from it. The glow
+ * and the sheen lie between the two and brighten the centre by about a fifth,
+ * so the check is made against the brightened colour.
+ */
+function tileBase(color: string): string {
+  for (let amount = 0; amount < 0.8; amount += 0.04) {
+    const shade = darken(color, amount);
+    if (contrastRatio('#FFFFFF', lighten(shade, 0.2)) >= LARGE_CONTRAST) return shade;
+  }
+  return color;
 }
-const lighten = (hex: string, amt: number) => mix(hex, 255, amt);
-const darken = (hex: string, amt: number) => mix(hex, 0, amt);
 
 /**
  * Premium, culturally-grounded icon tile. A tonally-graded colour panel with a
@@ -32,13 +37,14 @@ const darken = (hex: string, amt: number) => mix(hex, 0, amt);
  * content reads as crafted, not generic.
  */
 export default function MotifTile({ icon, label, color, size = 56, style }: MotifTileProps) {
+  const base = useMemo(() => tileBase(color), [color]);
   const radius = Math.round(size * 0.32);
   return (
     <View style={[{ width: size, height: size, borderRadius: radius }, SHADOWS.md, style]}>
       <View style={[styles.inner, { borderRadius: radius }]}>
         {/* Tonal base — light corner to deep corner for real depth */}
         <LinearGradient
-          colors={[lighten(color, 0.24), color, darken(color, 0.32)]}
+          colors={[lighten(base, 0.24), base, darken(base, 0.32)]}
           locations={[0, 0.5, 1]}
           start={{ x: 0.1, y: 0 }}
           end={{ x: 0.9, y: 1 }}
@@ -61,7 +67,7 @@ export default function MotifTile({ icon, label, color, size = 56, style }: Moti
         <View style={[styles.edge, { borderRadius: radius }]} pointerEvents="none" />
         <View style={styles.center}>
           {label != null ? (
-            <Text style={[styles.label, { fontSize: Math.round(size * 0.42) }]} maxFontSizeMultiplier={1.2} numberOfLines={1}>{label}</Text>
+            <Text style={[styles.label, { fontSize: Math.round(size * 0.47) }]} maxFontSizeMultiplier={1.2} numberOfLines={1}>{label}</Text>
           ) : icon ? (
             <Ionicons name={icon} size={Math.round(size * 0.4)} color={COLORS.white} style={styles.glyph} />
           ) : null}

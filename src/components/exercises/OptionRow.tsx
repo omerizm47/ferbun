@@ -3,7 +3,8 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SPACING, RADIUS, FONT_SIZE, SHADOWS, ThemeColors } from '../../theme';
 import { useColors } from '../../theme/ThemeProvider';
-import { useLang } from '../../i18n/LanguageProvider';
+import { useT } from '../../i18n/LanguageProvider';
+import { UiStrings } from '../../i18n/types';
 
 export type OptionState = 'idle' | 'selected' | 'correct' | 'wrong';
 
@@ -13,6 +14,13 @@ interface Props {
   state: OptionState;
   onPress: () => void;
   disabled: boolean;
+}
+
+/** What a screen reader hears for an option: its text, plus how it turned out once answered. */
+export function optionA11yLabel(label: string, state: OptionState, t: UiStrings): string {
+  if (state === 'correct') return t.exercises.optionCorrectA11y(label);
+  if (state === 'wrong') return t.exercises.optionWrongA11y(label);
+  return label;
 }
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -25,28 +33,27 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
  */
 export default function OptionRow({ label, index, state, onPress, disabled }: Props) {
   const c = useColors();
-  const { lang } = useLang();
+  const t = useT();
   const styles = useMemo(() => makeStyles(c), [c]);
   const isSelected = state === 'selected';
   const isCorrect = state === 'correct';
   const isWrong = state === 'wrong';
-  const a11yValue = isCorrect ? (lang === 'tr' ? ', doğru cevap' : ', correct answer') : isWrong ? (lang === 'tr' ? ', yanlış' : ', incorrect') : '';
   return (
     <TouchableOpacity
       style={[styles.option, SHADOWS.sm, isSelected && styles.selected, isCorrect && styles.correct, isWrong && styles.wrong]}
       onPress={onPress}
       activeOpacity={disabled ? 1 : 0.75}
       accessibilityRole="button"
-      accessibilityLabel={`${label}${a11yValue}`}
+      accessibilityLabel={optionA11yLabel(label, state, t)}
       accessibilityState={{ selected: isSelected || isCorrect, disabled }}
     >
       <View style={[styles.badge, isSelected && styles.badgeSelected, isCorrect && styles.badgeCorrect, isWrong && styles.badgeWrong]}>
         {isCorrect ? (
-          <Ionicons name="checkmark" size={18} color="#FFFFFF" />
+          <Ionicons name="checkmark" size={18} color={c.onAccent} />
         ) : isWrong ? (
-          <Ionicons name="close" size={18} color="#FFFFFF" />
+          <Ionicons name="close" size={18} color={c.onAccent} />
         ) : (
-          <Text style={[styles.badgeText, isSelected && styles.badgeTextSelected]}>{LETTERS[index] ?? '\u2022'}</Text>
+          <Text style={[styles.badgeText, isSelected && styles.badgeTextSelected]} maxFontSizeMultiplier={1.5}>{LETTERS[index] ?? '\u2022'}</Text>
         )}
       </View>
       <Text style={[styles.text, isSelected && styles.textSelected, isCorrect && styles.textCorrect, isWrong && styles.textWrong]}>{label}</Text>
@@ -60,13 +67,13 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   correct: { borderColor: c.success, backgroundColor: c.successBg },
   wrong: { borderColor: c.error, backgroundColor: c.errorBg },
   badge: { width: 34, height: 34, borderRadius: 17, backgroundColor: c.fireSoft, borderWidth: 1, borderColor: c.fireSoftBorder, justifyContent: 'center', alignItems: 'center' },
-  badgeSelected: { backgroundColor: c.fire[500], borderColor: c.fire[500] },
+  badgeSelected: { backgroundColor: c.fireSolid, borderColor: c.fireSolid },
   badgeCorrect: { backgroundColor: c.success, borderColor: c.success },
   badgeWrong: { backgroundColor: c.error, borderColor: c.error },
-  badgeText: { fontSize: FONT_SIZE.sm, fontWeight: '800', color: c.fire[600] },
-  badgeTextSelected: { color: '#FFFFFF' },
+  badgeText: { fontSize: FONT_SIZE.sm, fontWeight: '800', color: c.fireText },
+  badgeTextSelected: { color: c.onAccent },
   text: { flex: 1, fontSize: FONT_SIZE.md, fontWeight: '600', color: c.midnight[800] },
-  textSelected: { color: c.fire[700] },
+  textSelected: { color: c.fireText },
   textCorrect: { color: c.successText },
   textWrong: { color: c.error },
 });

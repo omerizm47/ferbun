@@ -25,6 +25,12 @@ export interface Unit {
   // Optional Turkish bridge-language text (falls back to English when absent).
   titleTr?: string;
   descriptionTr?: string;
+  /**
+   * Added after learners were already past this point of the course. It opens
+   * like any other unit but never locks what follows it, so nobody finds a unit
+   * closed that was open before the update.
+   */
+  lateAddition?: boolean;
 }
 
 export interface Lesson {
@@ -46,7 +52,8 @@ export type ExerciseType =
   | 'fill_blank'
   | 'match_pairs'
   | 'true_false'
-  | 'writing';  // Show meaning → user writes Kurdish word/phrase
+  | 'writing'  // Show meaning → user writes Kurdish word/phrase
+  | 'word_order';  // Show meaning → user taps word tiles into a Kurdish sentence
 
 export interface Exercise {
   id: string;
@@ -71,6 +78,26 @@ export interface Exercise {
   // picks the gloss side (tr when present, else en). These exercises use `pairs`
   // instead of options/correctAnswer.
   pairs?: MatchPair[];
+  // For word_order only: the Kurdish tiles to arrange. `questionEn`/`questionTr`
+  // hold the bare meaning of the sentence, and `correctAnswer` the finished
+  // sentence, as a list when more than one order is right (the first is the one
+  // shown as the answer). Every accepted sentence is built from `words` alone.
+  words?: string[];
+  /** Extra word_order tiles that belong in no accepted sentence. */
+  distractors?: string[];
+  /**
+   * fill_blank only: the blank is a vocabulary word, so a missing accent is
+   * accepted with a spelling note, as in every other typed question. Left out,
+   * the blank tests a grammar form and its letters have to be exact.
+   */
+  lenientSpelling?: boolean;
+  /**
+   * The words this exercise adds to the lesson's teach cards, in place of the
+   * card read off its prompt. For answers that are no translation pair ("ez /
+   * min") and for words with more meanings than the exercise asks about. An
+   * empty list adds no card.
+   */
+  teach?: MatchPair[];
 }
 
 /** A single Kurdish word and its meaning, for match_pairs exercises. */
@@ -80,11 +107,18 @@ export interface MatchPair {
   tr?: string;
 }
 
+/**
+ * Grammatical gender of a noun. 'm/f' is for a noun that names a person of
+ * either sex: "mamoste" is masculine for a man and feminine for a woman, so
+ * the ending follows the person (mamosteyê min, mamosteya min).
+ */
+export type Gender = 'm' | 'f' | 'm/f';
+
 export interface VocabWord {
   id: string;
   wordKu: string;
   wordEn: string;
-  gender?: 'm' | 'f';
+  gender?: Gender;
   partOfSpeech: string;
   exampleKu?: string;
   exampleEn?: string;

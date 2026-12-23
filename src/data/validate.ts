@@ -14,6 +14,10 @@
 // a sentence cannot be built out of dictionary forms alone: a story token is a
 // cited headword or an inflected form the story declares with its base and the
 // grammar section forming it, and DRV checks that both of those are real.
+// Three rules hold the Kurmanji lessons to fair questions: ASK (the right option
+// does not stand out, and every word the glossary offers as an answer is
+// accepted), EXPL (a fill-in or a grammar question explains its rule) and TEACH
+// (nothing is asked for before it was shown).
 // All of it checks shape, legality and provenance only. Nothing here confirms
 // that a translation is correct, idiomatic or current: that needs a speaker.
 
@@ -27,7 +31,9 @@ import { getExercisesForLesson, getLessonTeachCards } from './exercises';
 import { SORANI_LATIN, checkOrthography, OrthographySpec } from './orthography';
 import { resolveCitation } from './sources';
 import { stories } from './stories';
-import type { Exercise } from './types';
+import type { Exercise, VocabWord } from './types';
+import { normalizeAnswer, quotedText, wordsMeaning } from '../utils/answers';
+import { exercisePrompt, resolveChoices, resolveTypedAnswer } from '../i18n/content';
 import { VOCAB_THEMES, getVocabByTheme, vocabulary } from './vocabulary';
 
 export type IssueSeverity = 'error' | 'info';
@@ -328,6 +334,18 @@ export function checkExerciseShapes(exercises: Exercise[]): ContentIssue[] {
           }
         });
       }
+    } else if (ex.type === 'word_order') {
+      const tiles = (ex.words ?? []).map(normalizeAnswer);
+      if (tiles.length < 2) {
+        problems.push({ severity: 'error', message: `Exercise "${ex.id}" (word_order) needs at least 2 words to arrange.` });
+      }
+      // A tile may hold a phrase, so the comparison is on single words.
+      const inOrder = (parts: string[]) => parts.join(' ').split(' ').sort().join(' ');
+      for (const sentence of Array.isArray(ca) ? ca : [ca]) {
+        if (inOrder([normalizeAnswer(sentence)]) !== inOrder(tiles)) {
+          problems.push({ severity: 'error', message: `Exercise "${ex.id}" (word_order) sentence "${sentence}" is not made of exactly its words [${(ex.words ?? []).join(', ')}].` });
+        }
+      }
     }
 
     // Turkish parity (only checked where a translation exists, so untranslated
@@ -624,10 +642,157 @@ export function checkStoryLexicon(
   return issues;
 }
 
+const LANGS = ['en', 'tr'] as const;
+
+const listOf = (answer: string | string[]): string[] => (Array.isArray(answer) ? answer : [answer]);
+
+/**
+ * ASK-01. The right option must not give itself away by its shape. "nice,
+ * pleasant" among three single words is picked without reading any of them, so
+ * a comma, slash or semicolon in the right option needs company in a wrong one.
+ */
+export function checkOptionShapes(exercises: Exercise[]): ContentIssue[] {
+  const isList = (option: string) => /[,;/]/.test(option);
+  return exercises
+    .filter((ex) => ex.type === 'multiple_choice')
+    .flatMap((ex) => LANGS.flatMap((lang) => {
+      const { options = [], correct } = resolveChoices(ex, lang);
+      const lists = options.filter(isList);
+      if (lists.length !== 1 || lists[0] !== correct) return [];
+      return [{
+        severity: 'error' as const,
+        rule: 'ASK-01',
+        message: `[ASK-01] Exercise "${ex.id}" (${lang}): "${lists[0]}" is the only option that lists more than one meaning, so it stands out as the answer.`,
+      }];
+    }));
+}
+
+/**
+ * ASK-02. A learner who answers with another word this course teaches for the
+ * same meaning is right. So a typed question accepts every headword whose gloss
+ * covers what was asked, and a multiple-choice question offers only one of them.
+ * Turkish "onun" and "onu" do not tell his from her, so a blank for them takes
+ * both wî and wê.
+ */
+export function checkAcceptedAnswers(exercises: Exercise[], words: VocabWord[]): ContentIssue[] {
+  const issues: ContentIssue[] = [];
+  const report = (ex: Exercise, lang: string, detail: string) =>
+    issues.push({ severity: 'error', rule: 'ASK-02', message: `[ASK-02] Exercise "${ex.id}" (${lang}): ${detail}.` });
+
+  for (const ex of exercises) {
+    for (const lang of LANGS) {
+      const asked = quotedText(exercisePrompt(ex, lang) ?? '');
+      if (asked === undefined) continue;
+
+      if (ex.type === 'writing' || ex.type === 'translation') {
+        const accepted = new Set(listOf(resolveTypedAnswer(ex, lang)).map(normalizeAnswer));
+        for (const { wordKu } of wordsMeaning(asked, words, lang)) {
+          if (!accepted.has(normalizeAnswer(wordKu))) {
+            report(ex, lang, `the vocabulary also gives "${wordKu}" for "${asked}", but the exercise marks it wrong`);
+          }
+        }
+      } else if (ex.type === 'multiple_choice' && ex.questionKu === undefined) {
+        const { options = [], correct } = resolveChoices(ex, lang);
+        const right = new Set(wordsMeaning(asked, words, lang).map((w) => normalizeAnswer(w.wordKu)));
+        for (const option of options) {
+          if (option !== correct && right.has(normalizeAnswer(option))) {
+            report(ex, lang, `option "${option}" also means "${asked}", so the question has two right answers`);
+          }
+        }
+      } else if (ex.type === 'fill_blank' && lang === 'tr' && /(^|\s)onun?(\s|$)/i.test(asked)) {
+        const accepted = listOf(resolveTypedAnswer(ex, lang));
+        if (accepted.includes('wî') !== accepted.includes('wê')) {
+          report(ex, lang, `"${asked}" says neither his nor her, so the blank has to take both wî and wê`);
+        }
+      }
+    }
+  }
+  return issues;
+}
+
+/** EXPL-01. A wrong answer about a rule teaches nothing until the rule is said: every fill-in and every question of a grammar lesson explains itself, in both bridge languages. */
+export function checkExplanations(exercises: Exercise[], lessonType: string): ContentIssue[] {
+  return exercises
+    .filter((ex) => ex.type === 'fill_blank' || lessonType === 'grammar')
+    .filter((ex) => !ex.explanation?.trim() || !ex.explanationTr?.trim())
+    .map((ex) => ({
+      severity: 'error' as const,
+      rule: 'EXPL-01',
+      message: `[EXPL-01] Exercise "${ex.id}" (${ex.type}) needs an explanation in English and Turkish.`,
+    }));
+}
+
+/** What the TEACH rules read of a lesson. */
+export interface TaughtLesson {
+  id: string;
+  /** A review lesson repeats earlier words and adds none. */
+  review: boolean;
+  /** The Kurdish side of the lesson's teach cards. */
+  cards: string[];
+  exercises: Exercise[];
+}
+
+/**
+ * TEACH-01 and TEACH-02, over lessons in the order they are studied. A word the
+ * learner has to type was on a teach card or in a question of this or an earlier
+ * lesson, and a review lesson puts no headword on a card for the first time.
+ *
+ * Three kinds of blank answer for themselves and are left out: an ending joined
+ * to a printed word (Ser__), a form the prompt derives with an arrow
+ * (çûn → diç-), and a blank for a word of the bridge language.
+ */
+export function checkTaughtBeforeAsked(lessons: TaughtLesson[], words: VocabWord[]): ContentIssue[] {
+  const issues: ContentIssue[] = [];
+  const headwords = new Set(words.map((w) => normalizeAnswer(w.wordKu)));
+  const shown = new Set<string>();
+  const wordsIn = (text: string) => normalizeAnswer(text).split(/[^\p{L}]+/u).filter(Boolean);
+  const show = (text: string) => wordsIn(text).forEach((w) => shown.add(w));
+
+  for (const lesson of lessons) {
+    if (lesson.review) {
+      for (const card of lesson.cards) {
+        if (headwords.has(normalizeAnswer(card)) && wordsIn(card).some((w) => !shown.has(w))) {
+          issues.push({
+            severity: 'error',
+            rule: 'TEACH-02',
+            message: `[TEACH-02] Review lesson "${lesson.id}" introduces "${card}", which no earlier lesson teaches.`,
+          });
+        }
+      }
+    }
+
+    lesson.cards.forEach(show);
+    for (const ex of lesson.exercises) {
+      // A statement's meaning side is not Kurdish.
+      if (ex.questionKu !== undefined) show(ex.questionKu.split(' = ')[0]);
+      ex.words?.forEach(show);
+    }
+
+    for (const ex of lesson.exercises) {
+      if (ex.type !== 'writing' && ex.type !== 'translation' && ex.type !== 'fill_blank') continue;
+      if (ex.type === 'fill_blank') {
+        const blank = ex.questionKu?.match(/(\S*)_{2,}(\S*)/);
+        if (!blank || /\p{L}/u.test(blank[1] + blank[2]) || ex.questionEn?.includes('→')) continue;
+      }
+      const answer = listOf(ex.correctAnswer)[0];
+      const unseen = wordsIn(answer).filter((w) => !shown.has(w));
+      if (unseen.length > 0) {
+        issues.push({
+          severity: 'error',
+          rule: 'TEACH-01',
+          message: `[TEACH-01] Exercise "${ex.id}" asks for "${answer}", but "${unseen.join(' ')}" was never shown before it.`,
+        });
+      }
+    }
+  }
+  return issues;
+}
+
 /** Returns every content issue, errors and informational notes alike. */
 export function validateContentDetailed(): ContentIssue[] {
   const problems: ContentIssue[] = [];
   const lessonSummaries: { id: string; title: string; exerciseCount: number }[] = [];
+  const taughtLessons: TaughtLesson[] = [];
 
   // --- Courses → units → lessons → exercises ---
   for (const course of courses) {
@@ -636,6 +801,15 @@ export function validateContentDetailed(): ContentIssue[] {
         const exercises = getExercisesForLesson(lesson.id);
         lessonSummaries.push({ id: lesson.id, title: lesson.title, exerciseCount: exercises.length });
         problems.push(...checkExerciseShapes(exercises));
+        problems.push(...checkOptionShapes(exercises));
+        problems.push(...checkAcceptedAnswers(exercises, vocabulary));
+        problems.push(...checkExplanations(exercises, lesson.type));
+        taughtLessons.push({
+          id: lesson.id,
+          review: lesson.titleKu === 'Dubare',
+          cards: getLessonTeachCards(lesson.id).map((c) => c.ku),
+          exercises,
+        });
 
         // Kurmanji teach cards are read out of a writing prompt's quoted gloss,
         // so a writing prompt must quote one, and the word it asks for must be
@@ -660,6 +834,8 @@ export function validateContentDetailed(): ContentIssue[] {
       }
     }
   }
+
+  problems.push(...checkTaughtBeforeAsked(taughtLessons, vocabulary));
 
   // Progress is keyed by id, so a duplicate silently merges two items.
   problems.push(

@@ -37,8 +37,8 @@
 // this theme does not teach, and the Kurmanji verb slots are infinitives too,
 // so the two tracks teach the same part of the verb.
 //
-// The Kurmanji verbs theme fills thirty slots (v165 to v194). Twenty-seven are
-// filled here. The three that are not are listed below with what was rejected
+// The Kurmanji verbs theme fills thirty slots (v165 to v194). Twenty-eight are
+// filled here. The two that are not are listed below with what was rejected
 // for each, so a gap reads as a decision.
 //
 // SEVEN ENTRIES ARE TILDE SUB-ENTRIES, more than the rest of the corpus holds
@@ -49,15 +49,12 @@
 // mistake it for: the text layer says which characters are printed, never which
 // headword a ~ belongs to.
 //
-// THREE SLOTS LEFT EMPTY:
-//  - read, study (Kurmanji xwendin): p. 200 prints the headword as khwen|din,
-//    the bar marking where its sub-entry tildes attach, glossed "to call; to
-//    read". The bar sits inside the word, so no page prints the string khwendin
-//    at all, and neither the verbatim rule nor the tilde rule in
-//    tools/verify-citations.ts can confirm a form the page breaks in half.
-//    dars ~khwendin (p. 178) is a compound under the noun dars and is glossed
-//    "to study" only. Rather than add a rule to make one entry pass, the slot
-//    waits for a reader with the page open.
+// TO READ IS PRINTED IN TWO HALVES. p. 200 sets the headword as khwen|din, the
+// bar marking where its sub-entry tildes attach, glossed "to call; to read". The
+// bar is no letter: the word is khwendin, which Wiktionary and the dictionaries
+// at lex.vejin.net write خوێندن. The entry says in `printed` what the page has.
+//
+// TWO SLOTS LEFT EMPTY:
 //  - get up, rise (Kurmanji rabûn): the only glossed form is "hał~ to get up,
 //    stand up", a sub-entry of wastân at p. 235 where the tilde stands for the
 //    headword and follows a prefix instead of opening the string. hałssân
@@ -68,7 +65,7 @@
 //    of 216 and its gloss, "take a stroll, go for a walk", is the first line of
 //    217. No single printed page carries both, and `src` names one page.
 //
-// TEN CHOICES BETWEEN RIVAL HEADWORDS. Thackston glosses more than one word
+// ELEVEN CHOICES BETWEEN RIVAL HEADWORDS. Thackston glosses more than one word
 // with the sense a slot wants and says nothing about which a beginner should
 // meet first. Each pick is editorial and each needs a speaker's confirmation:
 //  - go: chûn (p. 177, a bare "to go") over royshtin (p. 221, "to go (away,
@@ -84,9 +81,12 @@
 //    desire"), even though khwâstin is the exact cognate of the Kurmanji slot's
 //    xwestin. p. 34 settles it: "The Kurdish verb corresponding to the English
 //    verb 'want' is wîstin (present stem we-)."
-//  - say: gotin (p. 187) over gutin (p. 188, "to say (see witin)") and witin
-//    (p. 237, "to say to, tell"). gotin is the Kurmanji slot's own form and the
-//    only one of the three glossed with a bare "to say".
+//  - say: gutin (p. 188, "to say (see witin)") over gotin (p. 187, "to say") and
+//    witin (p. 237, "to say to, tell"). gotin is the Kurmanji slot's own form,
+//    and گوتن, with the short u, is what the Sorani dictionaries have beside وتن.
+//    The other forms are accepted when typed.
+//  - wash: shitin (p. 28, "shitin (or shurdin)") over shurdin (p. 227). The
+//    dictionaries head شتن, and explain their شۆردن by it.
 //  - know: zânîn (p. 238) over nâsîn (p. 210, "to know, be acquainted with,
 //    recognize"), which is the acquaintance sense and not the slot's.
 //  - hear: bîstin (p. 173, a bare "to hear") over zhinawtin (p. 239, "to hear,
@@ -94,7 +94,7 @@
 //  - write: nûsîn (p. 211, "~în nûs-") over nûsândin (p. 211, "~ândin nûsên-").
 //    Both are glossed "to write" in the same entry; nûsîn is the plain stem and
 //    nûsândin has the -ândin shape Thackston's causatives take.
-//  - speak: qsa-kirdin (p. 218, "to speak, to tell a story") over dwân (p. 182,
+//  - speak: qisa-kirdin (p. 218, "to speak, to tell a story") over dwân (p. 182,
 //    "to speak of, talk about", which governs la), dam-kirdin (p. 177, "to
 //    speak") and wezhân (p. 236, "to speak, say"). wezhân is printed wezh|ân,
 //    broken by the same bar as khwen|din, so it could not have been cited even
@@ -148,7 +148,12 @@ export const CKB_VERBS: SoraniVocabWord[] = [
   // wordTr trimmed from the Kurmanji 'yapmak, etmek': p. 201 glosses kirdin
   // "to do" and files the making senses under each compound's first element.
   { id: 'ckb-v166', wordKu: 'kirdin', wordEn: 'to do', wordTr: 'yapmak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:201', from: 'kirdin' },
-  { id: 'ckb-v167', wordKu: 'gotin', wordEn: 'to say', wordTr: 'söylemek', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:187', from: 'gotin' },
+  {
+    id: 'ckb-v167', wordKu: 'gutin', wordEn: 'to say', wordTr: 'söylemek', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:188',
+    from: 'gutin',
+    dict: ['WE66:gutin', 'HENB:گوتن', 'WIKT:گوتن'],
+    alsoKu: ['wutin', 'witin', 'gotin'],
+  },
   { id: 'ckb-v168', wordKu: 'man', wordEn: 'to remain', wordTr: 'kalmak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:206', from: 'mân' },
   // Turkish olmak carries all three of Thackston's senses, so the Kurmanji
   // slot's single word stands even though the English gloss is wider.
@@ -167,13 +172,20 @@ export const CKB_VERBS: SoraniVocabWord[] = [
     fromNote: 'p. 211 prints this as the sub-entry ~în under nûs|en-, whose bar marks nûs as the base: "~în nûs- v.t. to write". The other ~în on that page is the ~înawa two words later, "to copy, to transcribe".',
   },
   {
-    id: 'ckb-v173', wordKu: 'qse-kirdin', wordEn: 'to speak, to tell a story', wordTr: 'konuşmak, hikâye anlatmak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:218',
-    from: 'qsa-kirdin',
-    fromNote: 'p. 218 prints this as the sub-entry ~-kirdin under qsa, "words, speech, story". Three more ~-kirdin are on that page, under qułf ("to lock"), under qurbân and in a "to splinter" entry.',
+    id: 'ckb-v173', wordKu: 'qise-kirdin', wordEn: 'to speak, to tell a story', wordTr: 'konuşmak, hikâye anlatmak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:218',
+    from: 'qisa-kirdin', printed: '~-kirdin',
+    fromNote: 'p. 218 prints this as the sub-entry ~-kirdin under qsa, "words, speech, story", which Wahby and Edmonds write qise, with the short i the Arabic script leaves out. Three more ~-kirdin are on that page, under qułf ("to lock"), under qurbân and in a "to splinter" entry.',
+    dict: ['WE66:qise', 'HENB:قسە'],
+    alsoKu: ['qse-kirdin'],
   },
   { id: 'ckb-v174', wordKu: 'bîstin', wordEn: 'to hear', wordTr: 'duymak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:173', from: 'bîstin' },
   { id: 'ckb-v175', wordKu: 'twanîn', wordEn: 'to be able', wordTr: 'yapabilmek, muktedir olmak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:234', from: 'twânîn' },
-  { id: 'ckb-v176', wordKu: 'şurdin', wordEn: 'to wash', wordTr: 'yıkamak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:227', from: 'shurdin' },
+  {
+    id: 'ckb-v176', wordKu: 'şitin', wordEn: 'to wash', wordTr: 'yıkamak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:28',
+    from: 'shitin',
+    dict: ['WE66:shitin', 'XALL:شتن', 'HENB:شتن'],
+    alsoKu: ['şordin', 'şurdin'],
+  },
   {
     id: 'ckb-v177', wordKu: 'kirdinewe', wordEn: 'to open', wordTr: 'açmak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:201',
     from: 'kirdinawa',
@@ -181,14 +193,16 @@ export const CKB_VERBS: SoraniVocabWord[] = [
   },
   { id: 'ckb-v178', wordKu: 'mirdin', wordEn: 'to die', wordTr: 'ölmek', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:207', from: 'mirdin' },
   {
-    id: 'ckb-v179', wordKu: 'jyan', wordEn: 'to live', wordTr: 'yaşamak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:239',
-    from: 'zhyân',
-    fromNote: 'p. 239 prints zhyân twice and numbers neither. The entry above this one is the noun, "life"; this is the verb, printed with its present stem zhî-.',
+    id: 'ckb-v179', wordKu: 'jiyan', wordEn: 'to live', wordTr: 'yaşamak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:239',
+    from: 'zhiyân', printed: 'zhyân',
+    fromNote: 'p. 239 prints zhyân, without the short i that Wahby and Edmonds write, and prints it twice without numbering either. The entry above this one is the noun, "life"; this is the verb, printed with its present stem zhî-.',
+    dict: ['WE66:jiyan', 'WIKT:ژیان'],
+    alsoKu: ['jyan'],
   },
   // wordTr widened from the Kurmanji 'düşmek': Thackston glosses the befalling
   // sense too, and Turkish düşmek does not carry it on its own.
   { id: 'ckb-v180', wordKu: 'kewtin', wordEn: 'to fall, befall', wordTr: 'düşmek, başına gelmek', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:194', from: 'kawtin' },
-  { id: 'ckb-v181', wordKu: 'nîştin', wordEn: 'to sit', wordTr: 'oturmak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:211', from: 'nîshtin' },
+  { id: 'ckb-v181', wordKu: 'nîştin', wordEn: 'to sit', wordTr: 'oturmak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:211', from: 'nîshtin', alsoKu: ['danîştin'] },
   {
     id: 'ckb-v182', wordKu: 'xoş-wîstin', wordEn: 'to love, to like', wordTr: 'sevmek', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:199',
     from: 'khosh-wîstin',
@@ -199,8 +213,13 @@ export const CKB_VERBS: SoraniVocabWord[] = [
     from: 'fer-bûn',
     fromNote: 'p. 183 prints this as the sub-entry ~-bûn under fer, "acquainted", and it is the only ~-bûn on that page.',
   },
-  { id: 'ckb-v184', wordKu: 'tirsan', wordEn: 'to be afraid of, fear', wordTr: 'korkmak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:233', from: 'tirsân' },
+  { id: 'ckb-v184', wordKu: 'tirsan', wordEn: 'to be afraid of, to fear', wordTr: 'korkmak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:233', from: 'tirsân' },
   // wordTr widened from the Kurmanji 'dolaşmak, aramak' with the turning sense
   // Thackston gives first.
   { id: 'ckb-v185', wordKu: 'gerran', wordEn: 'to turn, wander, search', wordTr: 'dönmek, dolaşmak, aramak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:184', from: 'gařân' },
+  {
+    id: 'ckb-v273', wordKu: 'xwêndin', wordEn: 'to read', wordTr: 'okumak', partOfSpeech: 'verb', theme: 'verbs', src: 'THK06:200',
+    from: 'khwendin', printed: 'khwen|din',
+    fromNote: 'p. 200 prints this as khwen|din, the bar marking where its sub-entry tildes attach, glossed "to call; to read". Only the reading is taught.',
+  },
 ];

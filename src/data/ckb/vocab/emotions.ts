@@ -100,7 +100,12 @@ import type { SoraniVocabWord } from '../vocabulary';
 
 export const CKB_EMOTIONS: SoraniVocabWord[] = [
   // wordTr widened from the Kurmanji 'mutlu' for the pleased half of the gloss.
-  { id: 'ckb-v199', wordKu: 'xoşhal', wordEn: 'happy, pleased', wordTr: 'mutlu, memnun', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:199', from: 'khoshḥâl' },
+  {
+    id: 'ckb-v199', wordKu: 'xoşhall', wordEn: 'happy, pleased', wordTr: 'mutlu, memnun', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:199',
+    from: 'khoshḥâł', printed: 'khoshḥâl',
+    fromNote: 'p. 199 prints the plain l, though p. 190 has the word it is built on, ḥâł, with the dark one. The dictionaries write خۆشحاڵ.',
+    dict: ['XALL:خۆشحاڵ', 'HENB:خۆشحاڵ'],
+  },
   // wordTr widened from the Kurmanji 'üzgün' for the sorrowful half.
   {
     id: 'ckb-v200', wordKu: 'xemgîn', wordEn: 'sorrowful, sad', wordTr: 'kederli, üzgün', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:196',
@@ -117,7 +122,7 @@ export const CKB_EMOTIONS: SoraniVocabWord[] = [
   // wordTr translates Thackston rather than reusing the Kurmanji 'sessiz': his
   // gloss leads with the calm and reaches the silence last, and a card that
   // dropped the first two senses would teach a narrower word than the page does.
-  { id: 'ckb-v204', wordKu: 'xamoş', wordEn: 'quiet, peaceful; silent', wordTr: 'sakin, huzurlu; sessiz', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:197', from: 'khâmosh' },
+  { id: 'ckb-v204', wordKu: 'xamoş', wordEn: 'quiet, peaceful; silent', wordTr: 'sakin, huzurlu; sessiz', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:197', from: 'khâmosh', alsoKu: ['bêdeng'] },
   { id: 'ckb-v205', wordKu: 'ewîn', wordEn: 'love', wordTr: 'aşk, sevgi', partOfSpeech: 'noun', theme: 'emotions', src: 'THK06:165', from: 'awîn' },
   { id: 'ckb-v206', wordKu: 'tirs', wordEn: 'fear', wordTr: 'korku', partOfSpeech: 'noun', theme: 'emotions', src: 'THK06:233', from: 'tirs' },
   { id: 'ckb-v207', wordKu: 'hîwa', wordEn: 'hope', wordTr: 'umut', partOfSpeech: 'noun', theme: 'emotions', src: 'THK06:192', from: 'hîwâ' },
@@ -128,4 +133,11 @@ export const CKB_EMOTIONS: SoraniVocabWord[] = [
   // wordTr trimmed from the Kurmanji 'mutlu, sevinçli': shâd is glossed "happy"
   // alone, and the joy sits on its sub-entry ~î, not here.
   { id: 'ckb-v210', wordKu: 'şad', wordEn: 'happy', wordTr: 'mutlu', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:226', from: 'shâd' },
+  // Beside birsî rather than in a slot of its own: the Kurmanji theme has no
+  // word for thirsty, and a beginner needs both halves of the pair.
+  {
+    id: 'ckb-v272', wordKu: 'tînû', wordEn: 'thirsty', wordTr: 'susamış', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:233',
+    from: 'tînû', printed: 'tîn|û',
+    fromNote: 'p. 233 prints this as tîn|û, the bar marking where its sub-entry tildes attach. Wahby and Edmonds print the same word whole, "tînû thirsty".',
+  },
 ];
