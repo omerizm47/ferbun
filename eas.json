@@ -5,22 +5,29 @@
     "promptToConfigurePushNotifications": false
   },
   "build": {
+    "base": {
+      "node": "24.24.0"
+    },
     "development": {
+      "extends": "base",
       "developmentClient": true,
       "distribution": "internal",
       "channel": "development"
     },
     "preview": {
+      "extends": "base",
       "distribution": "internal",
       "channel": "preview"
     },
     "ios-simulator": {
+      "extends": "base",
       "ios": {
         "simulator": true
       },
       "channel": "ios-simulator"
     },
     "production": {
+      "extends": "base",
       "autoIncrement": true,
       "channel": "production"
     }
