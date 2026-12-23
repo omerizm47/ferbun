@@ -13,10 +13,10 @@
 // only page in the volume that sets either list out whole: "§ 12.2 Days of the
 // Week and Months of the Year" runs shamma Saturday through jum'a Friday, and
 // "§ 12.3 Months of the Year and the Kurdish Calendar" runs the twelve zodiac
-// months. Neither list is taught, and not for want of a page to cite: this file
-// fills Kurmanji slots, and the Kurmanji time theme has no weekday slot and no
-// month-name slot. If it ever gets them, p. 18 is the citation and the glossary
-// is not, because the glossary prints those words one at a time and off the
+// months. The days are taught, from that page. The months are not, and not for
+// want of a page to cite: this file fills Kurmanji slots, and the Kurmanji time
+// theme has no month-name slot. For both lists p. 18 is the citation and the
+// glossary is not, because the glossary prints those words one at a time and off the
 // list, a weekday under its number word (~shamma under se, p. 225, "Tuesday")
 // and a month under its zodiac sign (jozardân, p. 193, "the month of Gemini").
 //
@@ -34,12 +34,11 @@
 // FOUR CHOICES BETWEEN RIVAL HEADWORDS. Thackston glosses more than one word
 // with the sense the slot wants and says nothing about which a beginner should
 // meet first. Each pick is editorial and each needs a speaker's confirmation:
-//  - today: imřo (p. 192) over amřo (p. 164). Both are bare "today", neither
+//  - today: amřo (p. 164) over imřo (p. 192). Both are bare "today", neither
 //    cross-references the other, and each heads a parallel pair with its own
-//    tonight, imshaw on p. 192 and amshaw on p. 164. imřo was taken because its
-//    conversion, imrro, is the nearer of the two to the Kurmanji slot's îro.
-//    This is the thinnest reason in the file and the entry most likely to be
-//    swapped at review.
+//    tonight, amshaw on p. 164 and imshaw on p. 192. The school books of the
+//    Kurdistan Region write ئەمڕۆ, so emrro is taught and imrro is accepted when
+//    typed.
 //  - now: estâ (p. 183, a bare "now") over amjâ (p. 164, "now, at this time")
 //    and nûka (p. 211, "now, at that time"), which fix a moment rather than
 //    name the present. al'ân (p. 163) is a bare "now" too, and it is the one
@@ -80,14 +79,15 @@
 // The furtive i is not in play. Every headword below was read span by span off
 // the page rather than out of the extracted text, which drops italics, and each
 // one is a single upright Times-Bold span with no italic letter inside it.
-// dirang, hamîsha, bayânî, hafta and imřo were the ones worth checking, each
+// dirang, hamîsha, bayânî, hafta and amřo were the ones worth checking, each
 // with an interior consonant cluster or unstressed vowel where a furtive i
 // would go.
 //
 // THE DAYS OF THE WEEK come from § 12.2 (p. 18), which prints all seven with
 // their English. Five of them are a number in front of shamma, so they follow
 // the numerals of ./numbers.ts, and Sunday carries the same yek for yak that
-// ./numbers.ts explains.
+// ./numbers.ts explains. Friday is the one the page leaves behind: it has the Arabic
+// loan jum‘a, and the written language has heynî.
 //
 // No `gender` and no `exampleKu`, for the reasons ./family.ts gives.
 
@@ -110,11 +110,11 @@ export const CKB_TIME: SoraniVocabWord[] = [
   { id: 'ckb-v191', wordKu: 'beyanî', wordEn: 'morning', wordTr: 'sabah', partOfSpeech: 'noun', theme: 'time', src: 'THK06:169', from: 'bayânî' },
   { id: 'ckb-v192', wordKu: 'êware', wordEn: 'evening', wordTr: 'akşam', partOfSpeech: 'noun', theme: 'time', src: 'THK06:183', from: 'ewâra' },
   { id: 'ckb-v193', wordKu: 'êsta', wordEn: 'now', wordTr: 'şimdi', partOfSpeech: 'adv', theme: 'time', src: 'THK06:183', from: 'estâ' },
-  { id: 'ckb-v194', wordKu: 'imrro', wordEn: 'today', wordTr: 'bugün', partOfSpeech: 'adv', theme: 'time', src: 'THK06:192', from: 'imřo' },
+  { id: 'ckb-v194', wordKu: 'emrro', wordEn: 'today', wordTr: 'bugün', partOfSpeech: 'adv', theme: 'time', src: 'THK06:164', from: 'amřo', alsoKu: ['imrro'] },
   { id: 'ckb-v195', wordKu: 'dwênê', wordEn: 'yesterday', wordTr: 'dün', partOfSpeech: 'adv', theme: 'time', src: 'THK06:183', from: 'dwene' },
-  // wordTr is the Kurmanji 'yakında, erken' in Thackston's order, because his
-  // gloss leads with the early and the Kurmanji slot leads with the soon.
-  { id: 'ckb-v196', wordKu: 'zû', wordEn: 'early, soon', wordTr: 'erken, yakında', partOfSpeech: 'adv', theme: 'time', src: 'THK06:240', from: 'zû' },
+  // In Thackston's order. His soon is the quick one, "ba ~î quickly, fast", and
+  // Wahby and Edmonds open with quick, so it is Turkish çabuk and not yakında.
+  { id: 'ckb-v196', wordKu: 'zû', wordEn: 'early, soon', wordTr: 'erken, çabuk', partOfSpeech: 'adv', theme: 'time', src: 'THK06:240', from: 'zû', dict: ['WE66:zû', 'HENB:زوو'] },
   { id: 'ckb-v197', wordKu: 'direng', wordEn: 'late', wordTr: 'geç', partOfSpeech: 'adj', theme: 'time', src: 'THK06:181', from: 'dirang' },
   { id: 'ckb-v198', wordKu: 'hemîşe', wordEn: 'always', wordTr: 'her zaman', partOfSpeech: 'adv', theme: 'time', src: 'THK06:189', from: 'hamîsha' },
   { id: 'ckb-v265', wordKu: 'şemme', wordEn: 'Saturday', wordTr: 'cumartesi', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18', from: 'shamma' },
@@ -123,9 +123,15 @@ export const CKB_TIME: SoraniVocabWord[] = [
     from: 'yakshamma', printed: 'yekshamma',
     fromNote: 'p. 18 transcribes this yekshamma but sets it یەکشەممە in the Arabic column, with the vowel the p. 88 table writes e. The Arabic spelling is the one taught, as for yek.',
   },
-  { id: 'ckb-v267', wordKu: 'dûşemme', wordEn: 'Monday', wordTr: 'pazartesi', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18', from: 'dûshamma' },
+  { id: 'ckb-v267', wordKu: 'dûşemme', wordEn: 'Monday', wordTr: 'pazartesi', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18', from: 'dûshamma', alsoKu: ['duşemme'] },
   { id: 'ckb-v268', wordKu: 'sêşemme', wordEn: 'Tuesday', wordTr: 'salı', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18', from: 'seshamma' },
   { id: 'ckb-v269', wordKu: 'çwarşemme', wordEn: 'Wednesday', wordTr: 'çarşamba', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18', from: 'chwârshamma' },
   { id: 'ckb-v270', wordKu: 'pêncşemme', wordEn: 'Thursday', wordTr: 'perşembe', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18', from: 'penjshamma' },
-  { id: 'ckb-v271', wordKu: 'cume', wordEn: 'Friday', wordTr: 'cuma', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18', from: 'jum‘a' },
+  {
+    id: 'ckb-v271', wordKu: 'heynî', wordEn: 'Friday', wordTr: 'cuma', partOfSpeech: 'noun', theme: 'time', src: 'THK06:18',
+    from: 'haynî', printed: 'jum‘a',
+    fromNote: 'p. 18 has only jum‘a, the Arabic word, which is heard in speech. Wahby and Edmonds and Henbane Borîne head هەینی, and it is the name of the day in writing.',
+    dict: ['WE66:heynî', 'HENB:هەینی'],
+    alsoKu: ['cume'],
+  },
 ];

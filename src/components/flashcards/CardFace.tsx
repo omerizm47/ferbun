@@ -75,7 +75,7 @@ export default function CardFace({ word, facts, side, isAnswer, accent }: Props)
             {facts.arabic ? <Text style={s.arabic}>{facts.arabic}</Text> : null}
             {facts.gender ? <Text style={s.badge}>{facts.gender}</Text> : null}
             <Text style={s.note}>{facts.partOfSpeech}</Text>
-            {facts.sense ? <Text style={s.note}>{facts.sense}</Text> : null}
+            {facts.sense && facts.sense !== facts.partOfSpeech ? <Text style={s.note}>{facts.sense}</Text> : null}
             {facts.also ? <Text style={s.note}>{facts.also}</Text> : null}
             {facts.example ? (
               <View style={s.example}>
@@ -119,7 +119,7 @@ export function spokenFace(word: VocabWord, facts: WordFacts, side: CardSide, is
   const parts = isAnswer
     ? [
         side === 'taught' ? `${facts.gloss}: ${word.wordKu}` : `${word.wordKu}: ${facts.gloss}`,
-        facts.grammar, facts.sense, facts.also, facts.example?.ku, facts.example?.gloss,
+        facts.grammar, facts.sense === facts.partOfSpeech ? undefined : facts.sense, facts.also, facts.example?.ku, facts.example?.gloss,
         facts.awaitingReview ? t.vocab.awaitingReview : undefined,
       ]
     : side === 'taught'

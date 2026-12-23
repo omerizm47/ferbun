@@ -42,7 +42,7 @@ export const KMR_UNIT_INSERTIONS: UnitInsertion[] = [
       lessons: [
         { id: 'l12_1', unitId: 'u12', title: 'What’s Your Name?', titleKu: 'Navê te çi ye?', titleTr: 'Adın Ne?', type: 'vocab', order: 1, xpReward: 10, exercises: [] },
         { id: 'l12_2', unitId: 'u12', title: 'How Are You?', titleKu: 'Tu çawa yî?', titleTr: 'Nasılsın?', type: 'grammar', order: 2, xpReward: 10, exercises: [] },
-        { id: 'l12_3', unitId: 'u12', title: 'Where Are You From?', titleKu: 'Tu ji kû yî?', titleTr: 'Nerelisin?', type: 'grammar', order: 3, xpReward: 10, exercises: [] },
+        { id: 'l12_3', unitId: 'u12', title: 'Where Are You From?', titleKu: 'Tu ji ku yî?', titleTr: 'Nerelisin?', type: 'grammar', order: 3, xpReward: 10, exercises: [] },
         { id: 'l12_4', unitId: 'u12', title: 'His, Her, Our, Their', titleKu: 'Navê wî, Navê wê', titleTr: 'Onun, Bizim, Onların', type: 'grammar', order: 4, xpReward: 10, exercises: [] },
         { id: 'l12_5', unitId: 'u12', title: 'Please, Sorry, Goodbye', titleKu: 'Bi xatirê te!', titleTr: 'Lütfen, Özür Dilerim, Hoşça Kal', type: 'vocab', order: 5, xpReward: 10, exercises: [] },
       ],
@@ -58,7 +58,7 @@ export const KMR_UNIT_INSERTIONS: UnitInsertion[] = [
       icon: 'help-circle-outline', order: 13, lateAddition: true,
       lessons: [
         { id: 'l13_1', unitId: 'u13', title: 'What, Who, Which?', titleKu: 'Çi, Kî, Kîjan?', titleTr: 'Ne, Kim, Hangi?', type: 'vocab', order: 1, xpReward: 10, exercises: [] },
-        { id: 'l13_2', unitId: 'u13', title: 'Where & When?', titleKu: 'Kû û Kengî?', titleTr: 'Nerede & Ne Zaman?', type: 'vocab', order: 2, xpReward: 10, exercises: [] },
+        { id: 'l13_2', unitId: 'u13', title: 'Where & When?', titleKu: 'Ku û Kengî?', titleTr: 'Nerede & Ne Zaman?', type: 'vocab', order: 2, xpReward: 10, exercises: [] },
         { id: 'l13_3', unitId: 'u13', title: 'Why, How, How Many?', titleKu: 'Çima, Çawa, Çend?', titleTr: 'Neden, Nasıl, Kaç?', type: 'vocab', order: 3, xpReward: 10, exercises: [] },
         { id: 'l13_4', unitId: 'u13', title: 'Yes or No?', titleKu: 'Erê an Na?', titleTr: 'Evet mi, Hayır mı?', type: 'grammar', order: 4, xpReward: 10, exercises: [] },
         { id: 'l13_5', unitId: 'u13', title: 'Review: Questions', titleKu: 'Dubare', titleTr: 'Tekrar: Sorular', type: 'vocab', order: 5, xpReward: 10, exercises: [] },
@@ -76,7 +76,7 @@ export const KMR_UNIT_INSERTIONS: UnitInsertion[] = [
       lessons: [
         { id: 'l14_1', unitId: 'u14', title: 'Monday to Thursday', titleKu: 'Duşem, Sêşem', titleTr: 'Pazartesiden Perşembeye', type: 'vocab', order: 1, xpReward: 10, exercises: [] },
         { id: 'l14_2', unitId: 'u14', title: 'Friday to Sunday', titleKu: 'În, Şemî, Yekşem', titleTr: 'Cumadan Pazara', type: 'vocab', order: 2, xpReward: 10, exercises: [] },
-        { id: 'l14_3', unitId: 'u14', title: 'Yesterday & Tomorrow', titleKu: 'Duh, Îro, Sibeh', titleTr: 'Dün, Bugün, Yarın', type: 'vocab', order: 3, xpReward: 10, exercises: [] },
+        { id: 'l14_3', unitId: 'u14', title: 'Yesterday & Tomorrow', titleKu: 'Duh, Îro, Sibe', titleTr: 'Dün, Bugün, Yarın', type: 'vocab', order: 3, xpReward: 10, exercises: [] },
         { id: 'l14_4', unitId: 'u14', title: 'On Monday', titleKu: 'Duşemê', titleTr: 'Pazartesi Günü', type: 'grammar', order: 4, xpReward: 10, exercises: [] },
       ],
     },

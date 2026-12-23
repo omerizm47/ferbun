@@ -14,7 +14,7 @@ export interface WordPosition {
 
 /**
  * A word or gloss without the quotation marks and punctuation it carries in the
- * text: '"Rêvî,' is Rêvî. The "…" of a suffix gloss and brackets mean something
+ * text: '"Rovî,' is Rovî. The "…" of a suffix gloss and brackets mean something
  * and stay.
  */
 export const bare = (text: string): string => text.replace(/^["“”]+|["“”.,;:!?]+$/g, '');

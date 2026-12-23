@@ -5,6 +5,8 @@ import { useColors } from '../../theme/ThemeProvider';
 import { Exercise } from '../../data/types';
 import { haptics } from '../../utils/haptics';
 import { announce } from '../../hooks/useAnnounce';
+import { useChrome } from '../../hooks/useChrome';
+import { bilingualKicker } from '../../data/chrome';
 import { useLang } from '../../i18n/LanguageProvider';
 import { exercisePrompt } from '../../i18n/content';
 import { AnswerHandler } from './answerTypes';
@@ -28,6 +30,7 @@ interface Props {
 export default function WordOrderExercise({ exercise, onAnswer, disabled }: Props) {
   const c = useColors();
   const { t, lang } = useLang();
+  const chrome = useChrome();
   const styles = useMemo(() => makeStyles(c), [c]);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- laid out once per exercise
@@ -65,7 +68,7 @@ export default function WordOrderExercise({ exercise, onAnswer, disabled }: Prop
 
   return (
     <QuestionScroll>
-      <QuestionPrompt kicker={t.exercises.orderKicker} questionEn={exercisePrompt(exercise, lang)} />
+      <QuestionPrompt kicker={bilingualKicker(chrome.exOrderKicker, t.exercises.orderKicker)} questionEn={exercisePrompt(exercise, lang)} />
 
       <View style={[styles.tray, verdict === 'correct' && styles.trayCorrect, verdict === 'wrong' && styles.trayWrong]}>
         {placed.length === 0 ? <Text style={styles.placeholder}>{t.exercises.orderPlaceholder}</Text> : null}

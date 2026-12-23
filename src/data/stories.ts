@@ -221,7 +221,7 @@ export const stories: Story[] = [
   },
   {
     id: 's14',
-    title: 'Evîn Avahîsaz',
+    title: 'Avahîsaz Evîn',
     titleEn: 'Evîn the Architect',
     level: 'beginner',
     description: 'A short, warm story about Evîn, a kind architect.',
@@ -370,7 +370,7 @@ export const stories: Story[] = [
       ],
       [
         { ku: 'Sêv,', en: 'Apples,', tr: 'Elmalar,' }, { ku: 'tirî', en: 'grapes', tr: 'üzümler' }, { ku: 'û', en: 'and', tr: 've' },
-        { ku: 'firangoşên', en: 'tomatoes (of)', tr: 'domatesleri (…in)' }, { ku: 'wî', en: 'his', tr: 'onun' },
+        { ku: 'firingiyên', en: 'tomatoes (of)', tr: 'domatesleri (…in)' }, { ku: 'wî', en: 'his', tr: 'onun' },
         { ku: 'pir', en: 'very', tr: 'çok' }, { ku: 'taze', en: 'fresh', tr: 'taze' }, { ku: 'ne.', en: 'are.', tr: '…dir.',
           sentence: { en: 'His apples, grapes and tomatoes are very fresh.', tr: 'Elmaları, üzümleri ve domatesleri çok tazedir.' } },
       ],
@@ -453,7 +453,7 @@ export const stories: Story[] = [
   },
   {
     id: 's10',
-    title: 'Adem Hunermend',
+    title: 'Hunermend Adem',
     titleEn: 'Adem the Artist',
     level: 'beginner',
     description: 'A short story about Adem, a young Kurdish painter.',
@@ -775,7 +775,8 @@ export const stories: Story[] = [
         { ku: 'Di', en: 'In', tr: '…da' }, { ku: 'sala', en: 'year (of)', tr: 'yılı (…in)' }, { ku: '2022’an', en: '2022', tr: '2022' },
         { ku: 'de,', en: '(in),', tr: '(…da),' }, { ku: 'wî', en: 'he', tr: 'o' }, { ku: 'bi', en: 'with', tr: 'ile' },
         { ku: 'Arjantînê', en: 'Argentina', tr: 'Arjantin' }, { ku: 're', en: '(with)', tr: '(ile)' }, { ku: 'Kûpaya', en: 'Cup (of)', tr: 'Kupası (…in)' },
-        { ku: 'Cîhanê', en: 'the World', tr: 'Dünya' }, { ku: 'bir.', en: 'won.', tr: 'kazandı.',
+        { ku: 'Cîhanê', en: 'the World', tr: 'Dünya' }, { ku: 'bi', en: '(to)', tr: '(…e)' }, { ku: 'dest', en: 'hand', tr: 'el' },
+        { ku: 'xist.', en: 'won.', tr: 'kazandı.',
           sentence: { en: 'In 2022, he won the World Cup with Argentina.', tr: '2022 yılında Arjantin ile Dünya Kupası’nı kazandı.' } },
       ],
       [
@@ -793,7 +794,7 @@ export const stories: Story[] = [
   },
   {
     id: 's3',
-    title: 'Gur û Rêvî',
+    title: 'Gur û Rovî',
     titleEn: 'The Wolf and the Fox',
     level: 'intermediate',
     description: 'A short fable about a wolf and a fox in the mountains.',
@@ -804,19 +805,19 @@ export const stories: Story[] = [
     paragraphs: [
       [
         { ku: 'Rojekê', en: 'One day', tr: 'Bir gün' }, { ku: 'gurekî', en: 'a wolf', tr: 'bir kurt' },
-        { ku: 'birsî', en: 'hungry', tr: 'aç' }, { ku: 'li', en: 'on', tr: '…da' }, { ku: 'çiyê', en: 'the mountain', tr: 'dağ' },
+        { ku: 'birçî', en: 'hungry', tr: 'aç' }, { ku: 'li', en: 'on', tr: '…da' }, { ku: 'çiyê', en: 'the mountain', tr: 'dağ' },
         { ku: 'digeriya.', en: 'was wandering.', tr: 'dolaşıyordu.',
           sentence: { en: 'One day a hungry wolf was wandering on the mountain.', tr: 'Bir gün aç bir kurt dağda dolaşıyordu.' } },
       ],
       [
-        { ku: 'Wî', en: 'He', tr: 'O' }, { ku: 'rêviyek', en: 'a fox', tr: 'bir tilki' }, { ku: 'dît', en: 'saw', tr: 'gördü' },
+        { ku: 'Wî', en: 'He', tr: 'O' }, { ku: 'roviyek', en: 'a fox', tr: 'bir tilki' }, { ku: 'dît', en: 'saw', tr: 'gördü' },
         { ku: 'û', en: 'and', tr: 've' }, { ku: 'jê', en: 'to it', tr: 'ona' }, { ku: 're', en: '(to)', tr: '(…e)' },
         { ku: 'got:', en: 'said:', tr: 'dedi:',
           sentence: { en: 'He saw a fox and said to it:', tr: 'Bir tilki gördü ve ona dedi ki:' } },
       ],
       [
-        { ku: '"Rêvî,', en: '"Fox,', tr: '"Tilki,' }, { ku: 'ez', en: 'I', tr: 'ben' }, { ku: 'pir', en: 'very', tr: 'çok' },
-        { ku: 'birsî', en: 'hungry', tr: 'aç' }, { ku: 'me.', en: 'am.', tr: '…ım.',
+        { ku: '"Rovî,', en: '"Fox,', tr: '"Tilki,' }, { ku: 'ez', en: 'I', tr: 'ben' }, { ku: 'pir', en: 'very', tr: 'çok' },
+        { ku: 'birçî', en: 'hungry', tr: 'aç' }, { ku: 'me.', en: 'am.', tr: '…ım.',
           sentence: { en: '“Fox, I am very hungry.”', tr: '“Tilki, ben çok açım.”' } },
         { ku: 'Tu', en: 'You', tr: 'Sen' }, { ku: 'dizanî', en: 'know', tr: 'biliyorsun' },
         { ku: 'xwarin', en: 'food', tr: 'yemek' }, { ku: 'li', en: 'at', tr: '…de' }, { ku: 'ku', en: 'where', tr: 'nere' },
@@ -824,7 +825,7 @@ export const stories: Story[] = [
           sentence: { en: '“Do you know where the food is?”', tr: '“Yemek nerede, biliyor musun?”' } },
       ],
       [
-        { ku: 'Rêvî', en: 'The fox', tr: 'Tilki' }, { ku: 'got:', en: 'said:', tr: 'dedi:' },
+        { ku: 'Rovî', en: 'The fox', tr: 'Tilki' }, { ku: 'got:', en: 'said:', tr: 'dedi:' },
         { ku: '"Erê,', en: '"Yes,', tr: '"Evet,' }, { ku: 'ez', en: 'I', tr: 'ben' }, { ku: 'dizanim.', en: 'know.', tr: 'biliyorum.',
           sentence: { en: 'The fox said: “Yes, I know.”', tr: 'Tilki dedi ki: “Evet, biliyorum.”' } },
         { ku: 'Lê', en: 'But', tr: 'Ama' }, { ku: 'divê', en: 'it is necessary', tr: 'gerekir' },
@@ -839,7 +840,7 @@ export const stories: Story[] = [
           sentence: { en: 'The wolf said: “I am not clever, but I am strong.”', tr: 'Kurt dedi ki: “Ben zeki değilim ama güçlüyüm.”' } },
       ],
       [
-        { ku: 'Rêvî', en: 'The fox', tr: 'Tilki' }, { ku: 'keniya', en: 'laughed', tr: 'güldü' },
+        { ku: 'Rovî', en: 'The fox', tr: 'Tilki' }, { ku: 'keniya', en: 'laughed', tr: 'güldü' },
         { ku: 'û', en: 'and', tr: 've' }, { ku: 'got:', en: 'said:', tr: 'dedi:' },
         { ku: '"Di', en: '"In', tr: '"…ta' }, { ku: 'jiyanê', en: 'life', tr: 'hayat' },
         { ku: 'de,', en: '(in),', tr: '(…ta),' }, { ku: 'zîrekî', en: 'cleverness', tr: 'zekâ' },

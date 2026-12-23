@@ -89,7 +89,7 @@ export const CKB_BODY: SoraniVocabWord[] = [
     fromNote: 'p. 56 prints gwe inside a reading, glossed there as "reached his ear". The glossary entry at p. 187 is headed goh; the file header says why this form is taught instead.',
   },
   { id: 'ckb-v039', wordKu: 'lût', wordEn: 'nose', wordTr: 'burun', partOfSpeech: 'noun', theme: 'body', src: 'THK06:205', from: 'lût' },
-  { id: 'ckb-v040', wordKu: 'leş', wordEn: 'body', wordTr: 'vücut, beden', partOfSpeech: 'noun', theme: 'body', src: 'THK06:203', from: 'lash' },
+  { id: 'ckb-v040', wordKu: 'leş', wordEn: 'body', wordTr: 'vücut, beden', partOfSpeech: 'noun', theme: 'body', src: 'THK06:203', from: 'lash', alsoKu: ['ceste'] },
   { id: 'ckb-v041', wordKu: 'rû', wordEn: 'face', wordTr: 'yüz (surat)', partOfSpeech: 'noun', theme: 'body', src: 'THK06:221', from: 'rû' },
   { id: 'ckb-v042', wordKu: 'mil', wordEn: 'neck', wordTr: 'boyun', partOfSpeech: 'noun', theme: 'body', src: 'THK06:207', from: 'mil' },
   { id: 'ckb-v043', wordKu: 'şan', wordEn: 'shoulder', wordTr: 'omuz', partOfSpeech: 'noun', theme: 'body', src: 'THK06:226', from: 'shân' },

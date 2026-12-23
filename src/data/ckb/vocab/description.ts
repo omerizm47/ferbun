@@ -118,7 +118,10 @@ export const CKB_DESCRIPTION: SoraniVocabWord[] = [
     alsoKu: ['kewn'],
   },
   { id: 'ckb-v124', wordKu: 'pak', wordEn: 'pure, clean', wordTr: 'saf, temiz', partOfSpeech: 'adj', theme: 'description', src: 'THK06:213', from: 'pâk' },
-  { id: 'ckb-v125', wordKu: 'cwan', wordEn: 'pretty, beautiful', wordTr: 'güzel', partOfSpeech: 'adj', theme: 'description', src: 'THK06:193', from: 'jwân', awaitingReview: 'The dictionaries write a vowel after the c and do not agree on it: Wahby and Edmonds have cuwan, Wiktionary ciwan. The Arabic script writes neither.', alsoKu: ['ciwan', 'cuwan'] },
+  // Thackston and McCarus both write the word with j and w together, as in çwar.
+  // Wahby and Edmonds have cuwan and Wiktionary ciwan; the Arabic script, جوان,
+  // writes no vowel there. Both are accepted when typed.
+  { id: 'ckb-v125', wordKu: 'cwan', wordEn: 'pretty, beautiful', wordTr: 'güzel', partOfSpeech: 'adj', theme: 'description', src: 'THK06:193', from: 'jwân', alsoKu: ['ciwan', 'cuwan'] },
   // wordTr trimmed from the Kurmanji 'ağır; ciddi' and widened by the price, which
   // is in the dictionaries and not on the page.
   {

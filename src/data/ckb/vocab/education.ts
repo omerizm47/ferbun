@@ -17,10 +17,10 @@
 //    prints the string rozhnâma, so neither the verbatim rule nor the tilde
 //    rule in tools/verify-citations.ts can confirm it, and the same page's
 //    ~nâmanûs "journalist", which is printed whole, is a different word. This
-//    is the failure verbs.ts records for pyâsa and khwen|din, in a third shape:
+//    is the failure verbs.ts records for pyâsa, in another shape:
 //    the form is there, the printing is not.
 //
-// THREE CHOICES BETWEEN RIVAL HEADWORDS. Thackston glosses more than one word
+// FIVE CHOICES BETWEEN RIVAL HEADWORDS. Thackston glosses more than one word
 // with the sense a slot wants and says nothing about which a beginner should
 // meet first. Each pick is editorial and each needs a speaker's confirmation:
 //  - student: qutâbî (p. 218, "~î student") over tałaba (p. 229, "student"),
@@ -33,13 +33,18 @@
 //  - book: partuk (p. 213, a bare "book") over qutâb (p. 218, "book"). partuk is
 //    the Kurmanji slot's own pirtûk, and the everyday word, kitêb, is taught in
 //    ./home.ts. The dictionaries write the long û, پەرتووک.
+//  - lesson: wâna over dars (p. 178, "lesson"). The page has the Arabic word; Xall,
+//    Henbane Borîne and Şêxanî head وانە, and it is what the schools of the Kurdistan
+//    Region say. ders is accepted when typed.
+//  - university: zânko over zânistga (p. 238). The page has the older word; Henbane
+//    Borîne heads زانکۆ and the universities call themselves that. Both older
+//    spellings are accepted when typed.
 //  - work: kâr (p. 195) over îsh (p. 192, "work, labor, deed"). kâr is the
 //    Kurmanji slot's own kar. îsh would have been the fuller gloss of the two.
 //
-// TWO TILDE SUB-ENTRIES, qutâbî and zânistga, each naming its base in a
-// `fromNote`. The text layer says which characters are printed, never which
-// headword a ~ belongs to, so each note also names the other tildes on that
-// page a reader could mistake it for.
+// ONE TILDE SUB-ENTRY, qutâbî, naming its base in a `fromNote`. The text layer says
+// which characters are printed, never which headword a ~ belongs to, so the note
+// also names the other tilde on that page a reader could mistake it for.
 //
 // ONE TRIMMED GLOSS, recorded rather than smoothed over: kâr (p. 195) is "work,
 // thing (intangible): nâtwânîn am kârá bikayn we can't do this thing". Only the
@@ -54,8 +59,8 @@
 // The furtive i is not in play. Every headword and sub-entry below was read span
 // by span off the page rather than out of the extracted text, which drops
 // italics, and each is a single upright Times-Bold span with no italic letter
-// inside it. zimân, partuk, qutâbî and ~istga were the ones worth checking, each
-// with an interior cluster where a furtive i would go.
+// inside it. zimân, partuk and qutâbî were the ones worth checking, each with an
+// interior cluster where a furtive i would go.
 //
 // No `gender` and no `exampleKu`, for the reasons ./family.ts gives.
 
@@ -68,7 +73,13 @@ export const CKB_EDUCATION: SoraniVocabWord[] = [
     from: 'qutâbî',
     fromNote: 'p. 218 prints this as the tilde sub-entry ~î under the headword qutâb, "book". The only other ~î on that page is ~î-kirdin under bân, "sir, sire".',
   },
-  { id: 'ckb-v225', wordKu: 'ders', wordEn: 'lesson', wordTr: 'ders', partOfSpeech: 'noun', theme: 'education', src: 'THK06:178', from: 'dars', alsoKu: ['wane'] },
+  {
+    id: 'ckb-v225', wordKu: 'wane', wordEn: 'lesson', wordTr: 'ders', partOfSpeech: 'noun', theme: 'education', src: 'THK06:178',
+    from: 'wâna', printed: 'dars',
+    fromNote: 'p. 178 has dars, the Arabic word. Xall, Henbane Borîne and Şêxanî head وانە, the word the schools use.',
+    dict: ['XALL:وانە', 'HENB:وانە', 'SHEX:وانە'],
+    alsoKu: ['ders'],
+  },
   { id: 'ckb-v226', wordKu: 'ziman', wordEn: 'tongue, language', wordTr: 'dil', partOfSpeech: 'noun', theme: 'education', src: 'THK06:239', from: 'zimân' },
   { id: 'ckb-v227', wordKu: 'kar', wordEn: 'work', wordTr: 'iş', partOfSpeech: 'noun', theme: 'education', src: 'THK06:195', from: 'kâr' },
   // wordTr narrowed from the Kurmanji 'çalışma, mücadele': Thackston glosses
@@ -82,9 +93,10 @@ export const CKB_EDUCATION: SoraniVocabWord[] = [
   },
   { id: 'ckb-v230', wordKu: 'govar', wordEn: 'magazine, journal', wordTr: 'dergi', partOfSpeech: 'noun', theme: 'education', src: 'THK06:187', from: 'govâr' },
   {
-    id: 'ckb-v231', wordKu: 'zanistge', wordEn: 'university', wordTr: 'üniversite', partOfSpeech: 'noun', theme: 'education', src: 'THK06:238',
-    from: 'zânistga',
-    fromNote: 'p. 238 prints this as the tilde sub-entry ~istga under the headword zân|â "learned", whose bar marks zân as the base, and sets two spellings on one line separated by a comma, "~istga, ~istgâ", with the one gloss "university" on them both. This entry cites the first, which is the one printed unbroken. The rest of that entry runs ~ist "knowledge, learning", ~istî "teaching, instruction", ~în "to know", ~rân, ~râw, ~yâr "learned, erudite" and ~yârî "knowledge, education", which is this theme\'s label in ../vocabulary.ts.',
-    alsoKu: ['zanko'],
+    id: 'ckb-v231', wordKu: 'zanko', wordEn: 'university', wordTr: 'üniversite', partOfSpeech: 'noun', theme: 'education', src: 'THK06:238',
+    from: 'zânko', printed: '~istga',
+    fromNote: 'p. 238 has the older zânistga, as the tilde sub-entry ~istga under zân|â "learned". Henbane Borîne heads زانکۆ, the word in use now.',
+    dict: ['HENB:زانکۆ'],
+    alsoKu: ['zanistge', 'zanistga'],
   },
 ];

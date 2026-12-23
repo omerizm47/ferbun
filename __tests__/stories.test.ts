@@ -206,11 +206,9 @@ describe('story glosses', () => {
   });
 
   it('a possessed noun takes the ending of its gender in the vocabulary', () => {
-    // pez is left out: Wiktionary has it masculine, as the stories use it, and
-    // Thackston's glossary has it feminine.
     const nouns = new Map(
       vocabulary
-        .filter((v) => v.partOfSpeech === 'noun' && v.gender && v.wordKu !== 'pez')
+        .filter((v) => v.partOfSpeech === 'noun' && v.gender)
         .map((v) => [v.wordKu, v.gender]),
     );
     const wrong = stories.flatMap((story) =>

@@ -425,8 +425,8 @@ function taughtPhrases(text: string, letters: Set<string>): string[][] {
  * Walks `text` against the lexicon, longest match first, and reports both
  * halves of the result: the words no lexicon entry accounts for, and the
  * entries that were actually consumed. Longest first, so a headword printed as
- * two words (bo çi, THK06:173) is matched as the phrase it is cited as; its
- * halves are not admitted on their own, because a bare `bo` is a word this
+ * two words (êwaret baş, THK06:183) is matched as the phrase it is cited as; its
+ * halves are not admitted on its strength, because a bare `êwaret` is a word this
  * corpus never cites.
  * `used` is what lets a declaration be held to the text it claims to be about:
  * a derivation nothing in a story uses is a permission slip, not a description,

@@ -145,10 +145,10 @@ describe('reading', () => {
 
   it('shows a word without the quotation marks of its sentence', async () => {
     await open('s3');
-    const i = getStoryById('s3')!.paragraphs.flat().findIndex((w) => w.ku === '"Rêvî,');
+    const i = getStoryById('s3')!.paragraphs.flat().findIndex((w) => w.ku === '"Rovî,');
     await tapWord(i);
-    expect(texts()).toEqual(expect.arrayContaining(['Rêvî', 'Fox', '“Fox, I am very hungry.”']));
-    expect(spoken.pop()).toBe('Rêvî, Fox');
+    expect(texts()).toEqual(expect.arrayContaining(['Rovî', 'Fox', '“Fox, I am very hungry.”']));
+    expect(spoken.pop()).toBe('Rovî, Fox');
   });
 
   it('puts the meaning below the text and not over it, and closes it by its button', async () => {

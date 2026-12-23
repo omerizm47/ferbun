@@ -50,14 +50,14 @@ import type { SoraniExercise } from '../exercises';
 
 // ===== UNIT 7: COMMON VERBS =====
 
-// ckb-l7_1 Go, Come & Be: çûn, hatin, bûn, man, nîştin, kewtin, gerran, jiyan,
+// ckb-l7_1 Go, Come & Be: çûn, hatin, bûn, man, danîştin, kewtin, gerran, jiyan,
 // mirdin
 export const CKB_L7_1: SoraniExercise[] = [
   { id: 'ckb-l7_1-e1', lessonId: 'ckb-l7_1', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'çûn', questionEn: 'What does this word mean?', options: ['to go', 'to come', 'to remain', 'to sit'], correctAnswer: 'to go', questionTr: 'Bu kelime ne demek?', optionsTr: ['gitmek', 'gelmek', 'kalmak', 'oturmak'], correctAnswerTr: 'gitmek', order: 1 },
   { id: 'ckb-l7_1-e2', lessonId: 'ckb-l7_1', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'jiyan', questionEn: 'What does this word mean?', options: ['to live', 'to die', 'to remain', 'to sit'], correctAnswer: 'to live', questionTr: 'Bu kelime ne demek?', optionsTr: ['yaşamak', 'ölmek', 'kalmak', 'oturmak'], correctAnswerTr: 'yaşamak', order: 2 },
   { id: 'ckb-l7_1-e3', lessonId: 'ckb-l7_1', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "to come" in Sorani?', options: ['hatin', 'çûn', 'man', 'bûn'], correctAnswer: 'hatin', questionTr: '"gelmek" Soranca nasıl denir?', order: 3 },
   { id: 'ckb-l7_1-e4', lessonId: 'ckb-l7_1', type: 'true_false', answerIn: 'bridge', questionKu: 'mirdin', questionEn: 'Does this word mean "to live"?', correctAnswer: 'False', explanation: 'It means "to die".', questionTr: 'Bu kelime "yaşamak" demek mi?', explanationTr: '"Ölmek" demek.', order: 4 },
-  { id: 'ckb-l7_1-e5', lessonId: 'ckb-l7_1', type: 'writing', answerIn: 'ckb', questionEn: 'Write "to sit" in Sorani.', correctAnswer: 'nîştin', questionTr: '"oturmak" kelimesini Soranca yaz.', order: 5 },
+  { id: 'ckb-l7_1-e5', lessonId: 'ckb-l7_1', type: 'writing', answerIn: 'ckb', questionEn: 'Write "to sit" in Sorani.', correctAnswer: 'danîştin', questionTr: '"oturmak" kelimesini Soranca yaz.', order: 5 },
   { id: 'ckb-l7_1-e6', lessonId: 'ckb-l7_1', type: 'translation', answerIn: 'ckb', questionEn: 'Write "to be, to become, to happen" in Sorani.', correctAnswer: 'bûn', questionTr: '"olmak" kelimesini Soranca yaz.', order: 6 },
 ];
 
@@ -65,16 +65,16 @@ export const CKB_L7_1: SoraniExercise[] = [
 // kirdin, kirdinewe, şitin
 export const CKB_L7_2: SoraniExercise[] = [
   { id: 'ckb-l7_2-e1', lessonId: 'ckb-l7_2', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'xwardin', questionEn: 'What does this word mean?', options: ['to eat', 'to drink', 'to see', 'to hear'], correctAnswer: 'to eat', questionTr: 'Bu kelime ne demek?', optionsTr: ['yemek', 'içmek', 'görmek', 'duymak'], correctAnswerTr: 'yemek', order: 1 },
-  { id: 'ckb-l7_2-e2', lessonId: 'ckb-l7_2', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'kirdinewe', questionEn: 'What does this word mean?', options: ['to open', 'to do', 'to wash', 'to take'], correctAnswer: 'to open', questionTr: 'Bu kelime ne demek?', optionsTr: ['açmak', 'yapmak', 'yıkamak', 'almak'], correctAnswerTr: 'açmak', order: 2 },
+  { id: 'ckb-l7_2-e2', lessonId: 'ckb-l7_2', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'kirdinewe', questionEn: 'What does this word mean?', options: ['to open', 'to do', 'to wash', 'to take, hold'], correctAnswer: 'to open', questionTr: 'Bu kelime ne demek?', optionsTr: ['açmak', 'yapmak', 'yıkamak', 'almak, tutmak'], correctAnswerTr: 'açmak', order: 2 },
   { id: 'ckb-l7_2-e3', lessonId: 'ckb-l7_2', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "to see" in Sorani?', options: ['dîtin', 'bîstin', 'girtin', 'dan'], correctAnswer: 'dîtin', questionTr: '"görmek" Soranca nasıl denir?', order: 3 },
   { id: 'ckb-l7_2-e4', lessonId: 'ckb-l7_2', type: 'true_false', answerIn: 'bridge', questionKu: 'şitin', questionEn: 'Does this word mean "to wash"?', correctAnswer: 'True', questionTr: 'Bu kelime "yıkamak" demek mi?', order: 4 },
   { id: 'ckb-l7_2-e5', lessonId: 'ckb-l7_2', type: 'writing', answerIn: 'ckb', questionEn: 'Write "to drink" in Sorani.', correctAnswer: 'xwardinewe', questionTr: '"içmek" kelimesini Soranca yaz.', order: 5 },
   { id: 'ckb-l7_2-e6', lessonId: 'ckb-l7_2', type: 'translation', answerIn: 'ckb', questionEn: 'Write "to give, pay" in Sorani.', correctAnswer: 'dan', questionTr: '"vermek, ödemek" kelimesini Soranca yaz.', order: 6 },
-  { id: 'ckb-l7_2-e7', lessonId: 'ckb-l7_2', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'girtin', en: 'to take', tr: 'almak' }, { ku: 'kirdin', en: 'to do', tr: 'yapmak' }, { ku: 'bîstin', en: 'to hear', tr: 'duymak' }, { ku: 'dan', en: 'to give, pay', tr: 'vermek, ödemek' }], order: 7 },
+  { id: 'ckb-l7_2-e7', lessonId: 'ckb-l7_2', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'girtin', en: 'to take, hold', tr: 'almak, tutmak' }, { ku: 'kirdin', en: 'to do', tr: 'yapmak' }, { ku: 'bîstin', en: 'to hear', tr: 'duymak' }, { ku: 'dan', en: 'to give, pay', tr: 'vermek, ödemek' }], order: 7 },
 ];
 
 // ckb-l7_3 Say, Know & Want: gutin, zanîn, nûsîn, twanîn, wîstin, tirsan,
-// xwêndin. The other three words of the lesson, qise-kirdin, fêr-bûn and
+// xwêndinewe. The other three words of the lesson, qise-kirdin, fêr-bûn and
 // xoş-wîstin, are the hyphenated compounds the header explains, and no exercise
 // can hold them.
 export const CKB_L7_3: SoraniExercise[] = [
@@ -84,7 +84,7 @@ export const CKB_L7_3: SoraniExercise[] = [
   { id: 'ckb-l7_3-e4', lessonId: 'ckb-l7_3', type: 'true_false', answerIn: 'bridge', questionKu: 'tirsan', questionEn: 'Does this word mean "to be afraid of, to fear"?', correctAnswer: 'True', questionTr: 'Bu kelime "korkmak" demek mi?', order: 4 },
   { id: 'ckb-l7_3-e5', lessonId: 'ckb-l7_3', type: 'writing', answerIn: 'ckb', questionEn: 'Write "to write" in Sorani.', correctAnswer: 'nûsîn', questionTr: '"yazmak" kelimesini Soranca yaz.', order: 5 },
   { id: 'ckb-l7_3-e6', lessonId: 'ckb-l7_3', type: 'translation', answerIn: 'ckb', questionEn: 'Write "to want" in Sorani.', correctAnswer: 'wîstin', questionTr: '"istemek" kelimesini Soranca yaz.', order: 6 },
-  { id: 'ckb-l7_3-e7', lessonId: 'ckb-l7_3', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'xwêndin', en: 'to read', tr: 'okumak' }, { ku: 'gutin', en: 'to say', tr: 'söylemek' }, { ku: 'nûsîn', en: 'to write', tr: 'yazmak' }, { ku: 'tirsan', en: 'to be afraid of, to fear', tr: 'korkmak' }], teach: [{ ku: 'xwêndin', en: 'to read', tr: 'okumak' }, { ku: 'gutin', en: 'to say', tr: 'söylemek' }, { ku: 'nûsîn', en: 'to write', tr: 'yazmak' }, { ku: 'tirsan', en: 'to be afraid of, to fear', tr: 'korkmak' }, { ku: 'qise-kirdin', en: 'to speak, to tell a story', tr: 'konuşmak, hikâye anlatmak' }, { ku: 'fêr-bûn', en: 'to learn', tr: 'öğrenmek' }, { ku: 'xoş-wîstin', en: 'to love, to like', tr: 'sevmek' }], order: 7 },
+  { id: 'ckb-l7_3-e7', lessonId: 'ckb-l7_3', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'xwêndinewe', en: 'to read', tr: 'okumak' }, { ku: 'gutin', en: 'to say', tr: 'söylemek' }, { ku: 'nûsîn', en: 'to write', tr: 'yazmak' }, { ku: 'tirsan', en: 'to be afraid of, to fear', tr: 'korkmak' }], teach: [{ ku: 'xwêndinewe', en: 'to read', tr: 'okumak' }, { ku: 'gutin', en: 'to say', tr: 'söylemek' }, { ku: 'nûsîn', en: 'to write', tr: 'yazmak' }, { ku: 'tirsan', en: 'to be afraid of, to fear', tr: 'korkmak' }, { ku: 'qise-kirdin', en: 'to speak, to tell a story', tr: 'konuşmak, hikâye anlatmak' }, { ku: 'fêr-bûn', en: 'to learn', tr: 'öğrenmek' }, { ku: 'xoş-wîstin', en: 'to love, to like', tr: 'sevmek' }], order: 7 },
 ];
 
 // ckb-l7_4 Review: Verbs, across the 25 words of the unit an exercise can hold
@@ -122,44 +122,44 @@ export const CKB_L8_2: SoraniExercise[] = [
   { id: 'ckb-l8_2-e6', lessonId: 'ckb-l8_2', type: 'translation', answerIn: 'ckb', questionEn: 'Write "wound" in Sorani.', correctAnswer: 'birîn', questionTr: '"yara" kelimesini Soranca yaz.', order: 6 },
 ];
 
-// ckb-l8_3 Feelings: xoşhall, şad, xemgîn, tûrre, mandû, birsî, xamoş, ewîn,
-// tirs, hîwa, derd, çermeserê, tînû
+// ckb-l8_3 Feelings: xoşhall, şad, xemgîn, tûrre, mandû, birsî, bêdeng, ewîn,
+// tirs, hîwa, derd, çermeserî, tînû
 export const CKB_L8_3: SoraniExercise[] = [
   { id: 'ckb-l8_3-e1', lessonId: 'ckb-l8_3', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'xemgîn', questionEn: 'What does this word mean?', options: ['sorrowful, sad', 'angry, mad', 'tired', 'hungry'], correctAnswer: 'sorrowful, sad', questionTr: 'Bu kelime ne demek?', optionsTr: ['kederli, üzgün', 'kızgın, öfkeli', 'yorgun', 'aç'], correctAnswerTr: 'kederli, üzgün', order: 1 },
   { id: 'ckb-l8_3-e2', lessonId: 'ckb-l8_3', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'hîwa', questionEn: 'What does this word mean?', options: ['hope', 'fear', 'love', 'pain, trouble'], correctAnswer: 'hope', questionTr: 'Bu kelime ne demek?', optionsTr: ['umut', 'korku', 'aşk, sevgi', 'dert, sıkıntı'], correctAnswerTr: 'umut', order: 2 },
-  { id: 'ckb-l8_3-e3', lessonId: 'ckb-l8_3', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "tired" in Sorani?', options: ['mandû', 'birsî', 'tûrre', 'xamoş'], correctAnswer: 'mandû', questionTr: '"yorgun" Soranca nasıl denir?', order: 3 },
+  { id: 'ckb-l8_3-e3', lessonId: 'ckb-l8_3', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "tired" in Sorani?', options: ['mandû', 'birsî', 'tûrre', 'bêdeng'], correctAnswer: 'mandû', questionTr: '"yorgun" Soranca nasıl denir?', order: 3 },
   { id: 'ckb-l8_3-e4', lessonId: 'ckb-l8_3', type: 'true_false', answerIn: 'bridge', questionKu: 'birsî', questionEn: 'Does this word mean "hungry"?', correctAnswer: 'True', questionTr: 'Bu kelime "aç" demek mi?', order: 4 },
   { id: 'ckb-l8_3-e5', lessonId: 'ckb-l8_3', type: 'writing', answerIn: 'ckb', questionEn: 'Write "fear" in Sorani.', correctAnswer: 'tirs', questionTr: '"korku" kelimesini Soranca yaz.', order: 5 },
   { id: 'ckb-l8_3-e6', lessonId: 'ckb-l8_3', type: 'translation', answerIn: 'ckb', questionEn: 'Write "love" in Sorani.', correctAnswer: 'ewîn', questionTr: '"aşk, sevgi" kelimesini Soranca yaz.', order: 6 },
-  { id: 'ckb-l8_3-e7', lessonId: 'ckb-l8_3', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'xoşhall', en: 'happy, pleased', tr: 'mutlu, memnun' }, { ku: 'derd', en: 'pain, trouble', tr: 'dert, sıkıntı' }, { ku: 'xamoş', en: 'quiet, peaceful; silent', tr: 'sakin, huzurlu; sessiz' }, { ku: 'tînû', en: 'thirsty', tr: 'susamış' }], order: 7 },
+  { id: 'ckb-l8_3-e7', lessonId: 'ckb-l8_3', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'xoşhall', en: 'happy, pleased', tr: 'mutlu, memnun' }, { ku: 'derd', en: 'pain, trouble', tr: 'dert, sıkıntı' }, { ku: 'bêdeng', en: 'quiet, silent', tr: 'sessiz' }, { ku: 'tînû', en: 'thirsty', tr: 'susamış' }], order: 7 },
   { id: 'ckb-l8_3-e8', lessonId: 'ckb-l8_3', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'şad', questionEn: 'What does this word mean?', options: ['happy', 'tired', 'hungry', 'sorrowful, sad'], correctAnswer: 'happy', questionTr: 'Bu kelime ne demek?', optionsTr: ['mutlu', 'yorgun', 'aç', 'kederli, üzgün'], correctAnswerTr: 'mutlu', order: 8 },
 ];
 
 // ckb-l8_4 Review: Body & Feelings, across all 33 words of the unit
 export const CKB_L8_4: SoraniExercise[] = [
   { id: 'ckb-l8_4-e1', lessonId: 'ckb-l8_4', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'ser', en: 'head', tr: 'baş, kafa' }, { ku: 'çaw', en: 'eye', tr: 'göz' }, { ku: 'dest', en: 'hand', tr: 'el' }, { ku: 'dill', en: 'heart', tr: 'kalp, gönül' }], order: 1 },
-  { id: 'ckb-l8_4-e2', lessonId: 'ckb-l8_4', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'çermeserê', questionEn: 'What does this word mean?', options: ['suffering, hardship', 'happy, pleased', 'fear', 'hope'], correctAnswer: 'suffering, hardship', questionTr: 'Bu kelime ne demek?', optionsTr: ['ıstırap, zorluk', 'mutlu, memnun', 'korku', 'umut'], correctAnswerTr: 'ıstırap, zorluk', order: 2 },
+  { id: 'ckb-l8_4-e2', lessonId: 'ckb-l8_4', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'çermeserî', questionEn: 'What does this word mean?', options: ['suffering, hardship', 'happy, pleased', 'fear', 'hope'], correctAnswer: 'suffering, hardship', questionTr: 'Bu kelime ne demek?', optionsTr: ['ıstırap, zorluk', 'mutlu, memnun', 'korku', 'umut'], correctAnswerTr: 'ıstırap, zorluk', order: 2 },
   { id: 'ckb-l8_4-e3', lessonId: 'ckb-l8_4', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "angry, mad" in Sorani?', options: ['tûrre', 'xemgîn', 'mandû', 'birsî'], correctAnswer: 'tûrre', questionTr: '"kızgın, öfkeli" Soranca nasıl denir?', order: 3 },
   { id: 'ckb-l8_4-e4', lessonId: 'ckb-l8_4', type: 'true_false', answerIn: 'bridge', questionKu: 'gwê', questionEn: 'Does this word mean "nose"?', correctAnswer: 'False', explanation: 'It means "ear".', questionTr: 'Bu kelime "burun" demek mi?', explanationTr: '"Kulak" demek.', order: 4 },
   { id: 'ckb-l8_4-e5', lessonId: 'ckb-l8_4', type: 'writing', answerIn: 'ckb', questionEn: 'Write "body" in Sorani.', correctAnswer: 'leş', questionTr: '"vücut, beden" kelimesini Soranca yaz.', order: 5 },
-  { id: 'ckb-l8_4-e6', lessonId: 'ckb-l8_4', type: 'translation', answerIn: 'ckb', questionEn: 'Write "quiet, peaceful; silent" in Sorani.', correctAnswer: 'xamoş', questionTr: '"sakin, huzurlu; sessiz" kelimesini Soranca yaz.', order: 6 },
+  { id: 'ckb-l8_4-e6', lessonId: 'ckb-l8_4', type: 'translation', answerIn: 'ckb', questionEn: 'Write "quiet, silent" in Sorani.', correctAnswer: 'bêdeng', questionTr: '"sessiz" kelimesini Soranca yaz.', order: 6 },
 ];
 
 // ===== UNIT 9: CLOTHES & AROUND TOWN =====
 
-// ckb-l9_1 Clothes: cil, berg, kiras, demerqopan, şerwall, kewş, xurî. Seven
-// words, which is the whole clothing theme. demerqopan and şerwall are both
+// ckb-l9_1 Clothes: cil, berg, kiras, demerqopan, pantoll, pêllaw, xurî. Seven
+// words, which is the whole clothing theme. demerqopan and pantoll are both
 // trousers, so neither is an option where the other is asked for. cil "clothes,
 // togs" and berg "clothes; cover" are two headwords whose glosses open on the
 // same English word, so the question that asks for clothes accepts both.
 export const CKB_L9_1: SoraniExercise[] = [
   { id: 'ckb-l9_1-e1', lessonId: 'ckb-l9_1', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'kiras', questionEn: 'What does this word mean?', options: ['shirt', 'shoe', 'wool', 'clothes, togs'], correctAnswer: 'shirt', questionTr: 'Bu kelime ne demek?', optionsTr: ['gömlek', 'ayakkabı', 'yün', 'giysi, üstbaş'], correctAnswerTr: 'gömlek', order: 1 },
-  { id: 'ckb-l9_1-e2', lessonId: 'ckb-l9_1', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'demerqopan', questionEn: 'What does this word mean?', options: ['baggy Kurdish trousers', 'shirt', 'shoe', 'clothes; cover'], correctAnswer: 'baggy Kurdish trousers', questionTr: 'Bu kelime ne demek?', optionsTr: ['bol Kürt şalvarı', 'gömlek', 'ayakkabı', 'giysi; örtü'], correctAnswerTr: 'bol Kürt şalvarı', order: 2 },
-  { id: 'ckb-l9_1-e3', lessonId: 'ckb-l9_1', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "shoe" in Sorani?', options: ['kewş', 'kiras', 'xurî', 'demerqopan'], correctAnswer: 'kewş', questionTr: '"ayakkabı" Soranca nasıl denir?', order: 3 },
+  { id: 'ckb-l9_1-e2', lessonId: 'ckb-l9_1', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'demerqopan', questionEn: 'What does this word mean?', options: ['baggy Kurdish trousers', 'shirt', 'shoe', 'clothes; cover'], correctAnswer: 'baggy Kurdish trousers', questionTr: 'Bu kelime ne demek?', optionsTr: ['bol Kürt şalvarı', 'gömlek', 'ayakkabı', 'giysi; kapak, kılıf'], correctAnswerTr: 'bol Kürt şalvarı', order: 2 },
+  { id: 'ckb-l9_1-e3', lessonId: 'ckb-l9_1', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "shoe" in Sorani?', options: ['pêllaw', 'kiras', 'xurî', 'demerqopan'], correctAnswer: 'pêllaw', questionTr: '"ayakkabı" Soranca nasıl denir?', order: 3 },
   { id: 'ckb-l9_1-e4', lessonId: 'ckb-l9_1', type: 'true_false', answerIn: 'bridge', questionKu: 'xurî', questionEn: 'Does this word mean "wool"?', correctAnswer: 'True', questionTr: 'Bu kelime "yün" demek mi?', order: 4 },
   { id: 'ckb-l9_1-e5', lessonId: 'ckb-l9_1', type: 'writing', answerIn: 'ckb', questionEn: 'Write "clothes" in Sorani.', correctAnswer: ['cil', 'berg'], questionTr: '"giysi" kelimesini Soranca yaz.', order: 5 },
   { id: 'ckb-l9_1-e6', lessonId: 'ckb-l9_1', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'berg', questionEn: 'What does this word mean?', options: ['clothes', 'shirt', 'shoe', 'wool'], correctAnswer: 'clothes', questionTr: 'Bu kelime ne demek?', optionsTr: ['giysi', 'gömlek', 'ayakkabı', 'yün'], correctAnswerTr: 'giysi', order: 6 },
-  { id: 'ckb-l9_1-e7', lessonId: 'ckb-l9_1', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'şerwall', questionEn: 'What does this word mean?', options: ['pants, trousers', 'clothes, togs', 'shirt', 'shoe'], correctAnswer: 'pants, trousers', questionTr: 'Bu kelime ne demek?', optionsTr: ['pantolon', 'giysi, üstbaş', 'gömlek', 'ayakkabı'], correctAnswerTr: 'pantolon', order: 7 },
+  { id: 'ckb-l9_1-e7', lessonId: 'ckb-l9_1', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'pantoll', questionEn: 'What does this word mean?', options: ['pants, trousers', 'clothes, togs', 'shirt', 'shoe'], correctAnswer: 'pants, trousers', questionTr: 'Bu kelime ne demek?', optionsTr: ['pantolon', 'giysi, üstbaş', 'gömlek', 'ayakkabı'], correctAnswerTr: 'pantolon', order: 7 },
 ];
 
 // ckb-l9_2 City & Village: şar, gund, willat, kurdistan, cê, minare
@@ -190,9 +190,9 @@ export const CKB_L9_3: SoraniExercise[] = [
 
 // ckb-l9_4 Review: Clothes & Town, across all 20 words of the unit
 export const CKB_L9_4: SoraniExercise[] = [
-  { id: 'ckb-l9_4-e1', lessonId: 'ckb-l9_4', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'cil', en: 'clothes, togs', tr: 'giysi, üstbaş' }, { ku: 'kewş', en: 'shoe', tr: 'ayakkabı' }, { ku: 'şar', en: 'city', tr: 'şehir' }, { ku: 'gund', en: 'village', tr: 'köy' }], order: 1 },
+  { id: 'ckb-l9_4-e1', lessonId: 'ckb-l9_4', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'cil', en: 'clothes, togs', tr: 'giysi, üstbaş' }, { ku: 'pêllaw', en: 'shoe', tr: 'ayakkabı' }, { ku: 'şar', en: 'city', tr: 'şehir' }, { ku: 'gund', en: 'village', tr: 'köy' }], order: 1 },
   { id: 'ckb-l9_4-e2', lessonId: 'ckb-l9_4', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'cê', questionEn: 'What does this word mean?', options: ['place', 'city', 'street', 'way, road'], correctAnswer: 'place', questionTr: 'Bu kelime ne demek?', optionsTr: ['yer', 'şehir', 'cadde', 'yol'], correctAnswerTr: 'yer', order: 2 },
-  { id: 'ckb-l9_4-e3', lessonId: 'ckb-l9_4', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "shirt" in Sorani?', options: ['kiras', 'kewş', 'xurî', 'dukan'], correctAnswer: 'kiras', questionTr: '"gömlek" Soranca nasıl denir?', order: 3 },
+  { id: 'ckb-l9_4-e3', lessonId: 'ckb-l9_4', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "shirt" in Sorani?', options: ['kiras', 'pêllaw', 'xurî', 'dukan'], correctAnswer: 'kiras', questionTr: '"gömlek" Soranca nasıl denir?', order: 3 },
   { id: 'ckb-l9_4-e4', lessonId: 'ckb-l9_4', type: 'true_false', answerIn: 'bridge', questionKu: 'nizîk', questionEn: 'Does this word mean "near"?', correctAnswer: 'True', questionTr: 'Bu kelime "yakın" demek mi?', order: 4 },
   { id: 'ckb-l9_4-e5', lessonId: 'ckb-l9_4', type: 'writing', answerIn: 'ckb', questionEn: 'Write "street" in Sorani.', correctAnswer: ['şeqam', 'kollan'], questionTr: '"cadde" kelimesini Soranca yaz.', correctAnswerTr: 'şeqam', order: 5 },
   { id: 'ckb-l9_4-e6', lessonId: 'ckb-l9_4', type: 'translation', answerIn: 'ckb', questionEn: 'Write "school" in Sorani.', correctAnswer: 'qutabxane', questionTr: '"okul" kelimesini Soranca yaz.', order: 6 },
@@ -200,16 +200,16 @@ export const CKB_L9_4: SoraniExercise[] = [
 
 // ===== UNIT 10: LANGUAGE & CULTURE =====
 
-// ckb-l10_1 School & Work: mamosta, qutabî, ders, zanistge, kar, xebat
+// ckb-l10_1 School & Work: mamosta, qutabî, wane, zanko, kar, xebat
 export const CKB_L10_1: SoraniExercise[] = [
   { id: 'ckb-l10_1-e1', lessonId: 'ckb-l10_1', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'mamosta', questionEn: 'What does this word mean?', options: ['teacher', 'student', 'lesson', 'university'], correctAnswer: 'teacher', questionTr: 'Bu kelime ne demek?', optionsTr: ['öğretmen', 'öğrenci', 'ders', 'üniversite'], correctAnswerTr: 'öğretmen', order: 1 },
   // "work" is not among the options: Henbane Borîne gives it for the same word,
   // and so does the Kurmanji track.
   { id: 'ckb-l10_1-e2', lessonId: 'ckb-l10_1', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'xebat', questionEn: 'What does this word mean?', options: ['struggle', 'teacher', 'lesson', 'university'], correctAnswer: 'struggle', questionTr: 'Bu kelime ne demek?', optionsTr: ['mücadele', 'öğretmen', 'ders', 'üniversite'], correctAnswerTr: 'mücadele', order: 2 },
-  { id: 'ckb-l10_1-e3', lessonId: 'ckb-l10_1', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "student" in Sorani?', options: ['qutabî', 'mamosta', 'ders', 'kar'], correctAnswer: 'qutabî', questionTr: '"öğrenci" Soranca nasıl denir?', order: 3 },
-  { id: 'ckb-l10_1-e4', lessonId: 'ckb-l10_1', type: 'true_false', answerIn: 'bridge', questionKu: 'zanistge', questionEn: 'Does this word mean "university"?', correctAnswer: 'True', questionTr: 'Bu kelime "üniversite" demek mi?', order: 4 },
+  { id: 'ckb-l10_1-e3', lessonId: 'ckb-l10_1', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "student" in Sorani?', options: ['qutabî', 'mamosta', 'wane', 'kar'], correctAnswer: 'qutabî', questionTr: '"öğrenci" Soranca nasıl denir?', order: 3 },
+  { id: 'ckb-l10_1-e4', lessonId: 'ckb-l10_1', type: 'true_false', answerIn: 'bridge', questionKu: 'zanko', questionEn: 'Does this word mean "university"?', correctAnswer: 'True', questionTr: 'Bu kelime "üniversite" demek mi?', order: 4 },
   { id: 'ckb-l10_1-e5', lessonId: 'ckb-l10_1', type: 'writing', answerIn: 'ckb', questionEn: 'Write "work" in Sorani.', correctAnswer: 'kar', questionTr: '"iş" kelimesini Soranca yaz.', order: 5 },
-  { id: 'ckb-l10_1-e6', lessonId: 'ckb-l10_1', type: 'translation', answerIn: 'ckb', questionEn: 'Write "lesson" in Sorani.', correctAnswer: 'ders', questionTr: '"ders" kelimesini Soranca yaz.', order: 6 },
+  { id: 'ckb-l10_1-e6', lessonId: 'ckb-l10_1', type: 'translation', answerIn: 'ckb', questionEn: 'Write "lesson" in Sorani.', correctAnswer: 'wane', questionTr: '"ders" kelimesini Soranca yaz.', order: 6 },
 ];
 
 // ckb-l10_2 Books & Language: ziman, pertûk, govar, çîrok, edebiyat, mêjû,
@@ -246,5 +246,5 @@ export const CKB_L10_4: SoraniExercise[] = [
   { id: 'ckb-l10_4-e3', lessonId: 'ckb-l10_4', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "song" in Sorani?', options: ['goranî', 'çîrok', 'govar', 'edebiyat'], correctAnswer: 'goranî', questionTr: '"şarkı" Soranca nasıl denir?', order: 3 },
   { id: 'ckb-l10_4-e4', lessonId: 'ckb-l10_4', type: 'true_false', answerIn: 'bridge', questionKu: 'newroz', questionEn: 'Does this word mean "Kurdish New Year"?', correctAnswer: 'True', questionTr: 'Bu kelime "Kürt yeni yılı" demek mi?', explanation: 'It falls on the spring equinox, around 21 March.', explanationTr: 'İlkbahar ekinoksuna, 21 Mart dolaylarına denk gelir.', order: 4 },
   { id: 'ckb-l10_4-e5', lessonId: 'ckb-l10_4', type: 'writing', answerIn: 'ckb', questionEn: 'Write "teacher" in Sorani.', correctAnswer: 'mamosta', questionTr: '"öğretmen" kelimesini Soranca yaz.', order: 5 },
-  { id: 'ckb-l10_4-e6', lessonId: 'ckb-l10_4', type: 'translation', answerIn: 'ckb', questionEn: 'Write "university" in Sorani.', correctAnswer: 'zanistge', questionTr: '"üniversite" kelimesini Soranca yaz.', order: 6 },
+  { id: 'ckb-l10_4-e6', lessonId: 'ckb-l10_4', type: 'translation', answerIn: 'ckb', questionEn: 'Write "university" in Sorani.', correctAnswer: 'zanko', questionTr: '"üniversite" kelimesini Soranca yaz.', order: 6 },
 ];

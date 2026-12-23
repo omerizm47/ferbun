@@ -21,7 +21,10 @@ export interface WordFacts {
   arabic?: string;
   /** Other taught words that mean the same: "also: kûçik". */
   also?: string;
-  /** The theme, for a word that is spelled like another one (roj "sun" and roj "day"). */
+  /**
+   * What tells a word from another one that is spelled like it: the theme (roj "sun" and roj "day"),
+   * or the part of speech where both stand in one theme (ku "where?" and ku "that").
+   */
   sense?: string;
   example?: { ku: string; gloss?: string };
   /** The dictionaries do not bear the word out, and the learner is told so. */
@@ -43,6 +46,10 @@ export function useWordFacts(): (word: VocabWord) => WordFacts {
   return useCallback((word) => {
     const synonyms = sameMeaningWords(word, vocabulary, lang).filter((w) => areSynonyms(w, word)).map((w) => w.wordKu);
     const theme = vocabThemes.find((th) => th.id === word.theme);
+    const twins = homographsOf(word, vocabulary);
+    const sense = twins.some((w) => w.theme === word.theme)
+      ? partOfSpeechLabel(word.partOfSpeech, lang)
+      : theme && themeLabel(theme, lang);
     return {
       gloss: vocabGloss(word, lang),
       partOfSpeech: partOfSpeechLabel(word.partOfSpeech, lang),
@@ -50,7 +57,7 @@ export function useWordFacts(): (word: VocabWord) => WordFacts {
       grammar: partOfSpeechLabel(word.partOfSpeech, lang, word.gender),
       arabic: getArabicForm(word.id),
       also: synonyms.length > 0 ? t.flashcard.also([...new Set(synonyms)].join(', ')) : undefined,
-      sense: theme && homographsOf(word, vocabulary).length > 0 ? themeLabel(theme, lang) : undefined,
+      sense: twins.length > 0 ? sense : undefined,
       example: word.exampleKu ? { ku: word.exampleKu, gloss: vocabExample(word, lang) } : undefined,
       awaitingReview: isAwaitingReview(word.id),
     };

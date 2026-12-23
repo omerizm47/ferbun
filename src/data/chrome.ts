@@ -68,6 +68,7 @@ export type TaughtChrome = {
   exTrueFalseKicker: ChromeSlot;
   exFillKicker: ChromeSlot;
   exWriteKicker: ChromeSlot;
+  exOrderKicker: ChromeSlot;
   // The two true/false answer buttons.
   trueLabel: ChromeSlot;
   falseLabel: ChromeSlot;
@@ -175,7 +176,7 @@ export type TaughtChrome = {
 export type ChromeText = Record<keyof TaughtChrome, string>;
 
 export const KMR_CHROME: TaughtChrome = {
-  homeGreetMorning: { text: 'Sibeh baş', src: null },
+  homeGreetMorning: { text: 'Beyanî baş', src: null },
   homeGreetAfternoon: { text: 'Rojbaş', src: null },
   homeGreetEvening: { text: 'Êvar baş', src: null },
   homeGreetNight: { text: 'Şev baş', src: null },
@@ -197,6 +198,7 @@ export const KMR_CHROME: TaughtChrome = {
   exTrueFalseKicker: { text: 'RAST AN ŞAŞ', src: null },
   exFillKicker: { text: 'TIJE BIKE', src: null },
   exWriteKicker: { text: 'BINIVÎSE', src: null },
+  exOrderKicker: { text: 'HEVOKÊ SAZ BIKE', src: null },
   trueLabel: { text: 'Rast', src: null },
   falseLabel: { text: 'Şaş', src: null },
   encourage1: { text: 'Aferîn!', src: null },

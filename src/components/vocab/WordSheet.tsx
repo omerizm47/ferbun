@@ -68,14 +68,17 @@ function Details({ word, s, onClose, onPractice }: { word: VocabWord; s: Styles 
     announce(t.story.wordAdded);
   };
 
+  // The grammar line already has the part of speech.
+  const sense = facts.sense === facts.partOfSpeech ? undefined : facts.sense;
+
   return (
     <>
       {/* The buttons stay in reach below; with large text the rest scrolls. */}
       <ScrollView style={s.scroll} contentContainerStyle={s.content} alwaysBounceVertical={false}>
-        <View accessible accessibilityRole="header" accessibilityLabel={[`${word.wordKu}, ${facts.gloss}`, facts.grammar, facts.sense, awaiting].filter(Boolean).join('. ')}>
+        <View accessible accessibilityRole="header" accessibilityLabel={[`${word.wordKu}, ${facts.gloss}`, facts.grammar, sense, awaiting].filter(Boolean).join('. ')}>
           <Text style={[s.taught, { fontSize: fitWords(word.wordKu, FONT_SIZE.xxl, width - 2 * SPACING.lg, fontScale) }]}>{word.wordKu}</Text>
           <UpperText style={s.grammar}>{facts.grammar}</UpperText>
-          {facts.sense ? <Text style={s.note}>{facts.sense}</Text> : null}
+          {sense ? <Text style={s.note}>{sense}</Text> : null}
           {awaiting ? <Text style={s.awaiting}>{awaiting}</Text> : null}
         </View>
 

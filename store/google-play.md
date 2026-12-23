@@ -12,7 +12,7 @@ Learn Kurmanji and Sorani Kurdish in short lessons. Free, no account, no ads.
 Learn Kurdish in short lessons. Free, without an account and without ads.
 
 KURMANJI
-67 lessons in 16 units, 345 words and 14 short stories: from the alphabet and greetings to family, numbers, food, the market and health.
+67 lessons in 16 units, 346 words and 14 short stories: from the alphabet and greetings to family, numbers, food, the market and health.
 
 SORANI
 40 lessons in 10 units, 275 words and a story. Sorani is taught in Latin letters. A native speaker has not checked all of it yet.
@@ -56,7 +56,7 @@ Kısa derslerle Kurmancca ve Soranca öğren. Ücretsiz, hesapsız, reklamsız.
 Kısa derslerle Kürtçe öğren. Ücretsiz, hesapsız ve reklamsız.
 
 KURMANCCA
-16 ünitede 67 ders, 345 kelime ve 14 kısa hikâye: alfabe ve selamlaşmadan aileye, sayılara, yiyeceklere, alışverişe ve sağlığa.
+16 ünitede 67 ders, 346 kelime ve 14 kısa hikâye: alfabe ve selamlaşmadan aileye, sayılara, yiyeceklere, alışverişe ve sağlığa.
 
 SORANCA
 10 ünitede 40 ders, 275 kelime ve bir hikâye. Soranca Latin harfleriyle öğretilir. Anadili Soranca olan biri henüz hepsini kontrol etmedi.

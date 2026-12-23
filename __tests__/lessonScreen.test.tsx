@@ -698,7 +698,8 @@ describe('the words before the exercises', () => {
   });
 
   it('show the everyday Sorani script, the note on the letters and the review label', async () => {
-    const { getLessonTeachCards } = getTrack('ckb').content;
+    const content = getTrack('ckb').content;
+    const { getLessonTeachCards } = content;
     const first = (test: (card: ReturnType<typeof getLessonTeachCards>[number]) => unknown) =>
       lessonsOf('ckb').filter((l) => !isReviewLesson(l)).flatMap((l) => getLessonTeachCards(l.id, 'en').map((card) => ({ id: l.id, card }))).find(({ card }) => test(card));
     const written = first((card) => card.arab)!;
@@ -706,15 +707,17 @@ describe('the words before the exercises', () => {
     const [arab] = root().findAll((n) => n.type === Text && plain(n.props.children) === written.card.arab);
     expect(StyleSheet.flatten(arab.props.style).writingDirection).toBe('rtl');
     await close();
-    for (const [found, text] of [
-      [first((card) => card.note), (card: any) => card.note],
-      [first((card) => card.awaitingReview), () => en.vocab.awaitingReview],
-    ] as const) {
-      if (!found) continue; // the content may have none left
-      await open(found.id, { track: 'ckb' });
-      expect(texts()).toContain(text(found.card));
-      await close();
-    }
+    const noted = first((card) => card.note)!;
+    await open(noted.id, { track: 'ckb' });
+    expect(texts()).toContain(noted.card.note);
+    expect(texts()).not.toContain(en.vocab.awaitingReview);
+    await close();
+    // No word waits for a speaker now, so the label is shown on one marked here.
+    const marked = jest.spyOn(content, 'getLessonTeachCards').mockImplementation((id, lang) => getLessonTeachCards(id, lang).map((card) => ({ ...card, awaitingReview: true })));
+    await open(written.id, { track: 'ckb' });
+    expect(texts()).toContain(en.vocab.awaitingReview);
+    await close();
+    marked.mockRestore();
   });
 });
 
@@ -891,6 +894,15 @@ describe('the list of what to look at again', () => {
     // The deck gets the same words as before.
     for (const word of missedWords(missed, 'en', vocabulary)) {
       expect(vocabIdsForKurdish(word.ku, vocabulary, word.gloss)).toEqual(vocabIdsForKurdish(ku, vocabulary));
+    }
+  });
+
+  it('regression: a missed blank adds the word it asks for, not another word spelled like it', () => {
+    const { vocabulary } = getTrack('kmr').content;
+    for (const lang of ['en', 'tr'] as const) {
+      const [word] = missedWords({ exercise: find('kmr', 'aq11') }, lang, vocabulary); // Kitêb li ____ ye?
+      const ids = vocabIdsForKurdish(word.ku, vocabulary, word.gloss);
+      expect(ids.map((id) => vocabulary.find((w) => w.id === id)!.wordEn)).toEqual(['where?']);
     }
   });
 

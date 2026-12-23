@@ -12,9 +12,9 @@ import type { SoraniUnit } from '../courses';
 
 export const CKB_C3_UNITS: SoraniUnit[] = [
   // verbs (28). 28 words, the whole theme, split three ways by sense.
-  //  ckb-l7_1  verbs  çûn, hatin, bûn, man, nîştin, kewtin, gerran, jiyan, mirdin
+  //  ckb-l7_1  verbs  çûn, hatin, bûn, man, danîştin, kewtin, gerran, jiyan, mirdin
   //  ckb-l7_2  verbs  xwardin, xwardinewe, dîtin, bîstin, girtin, dan, kirdin, kirdinewe, şitin
-  //  ckb-l7_3  verbs  gutin, qise-kirdin, zanîn, nûsîn, fêr-bûn, twanîn, wîstin, xoş-wîstin, tirsan, xwêndin
+  //  ckb-l7_3  verbs  gutin, qise-kirdin, zanîn, nûsîn, fêr-bûn, twanîn, wîstin, xoş-wîstin, tirsan, xwêndinewe
   //  ckb-l7_4  review, all 28
   {
     id: 'ckb-u7', courseId: 'ckb-c3', title: 'Common Verbs', titleKu: 'kirdin u bûn',
@@ -64,7 +64,7 @@ export const CKB_C3_UNITS: SoraniUnit[] = [
   // body (20) + emotions (13). 33 words.
   //  ckb-l8_1  body  ser, dill, çaw, dest, pê, dem, gwê, lût, rû, mil, şan, sik, pişt, leş
   //  ckb-l8_2  body  nexoş, sax, êş, birîn, derman, xwên
-  //  ckb-l8_3  emotions  xoşhall, şad, xemgîn, tûrre, mandû, birsî, xamoş, ewîn, tirs, hîwa, derd, çermeserê, tînû
+  //  ckb-l8_3  emotions  xoşhall, şad, xemgîn, tûrre, mandû, birsî, bêdeng, ewîn, tirs, hîwa, derd, çermeserî, tînû
   //  ckb-l8_4  review, all 33
   {
     id: 'ckb-u8', courseId: 'ckb-c3', title: 'Body & Feelings', titleKu: 'leş u hest',
@@ -104,7 +104,7 @@ export const CKB_C3_UNITS: SoraniUnit[] = [
     ],
   },
   // clothing (7) + places (13). 20 words.
-  //  ckb-l9_1  clothing  cil, berg, kiras, demerqopan, şerwall, kewş, xurî
+  //  ckb-l9_1  clothing  cil, berg, kiras, demerqopan, pantoll, pêllaw, xurî
   //  ckb-l9_2  places  şar, gund, willat, kurdistan, cê, minare
   //  ckb-l9_3  places  rê, şeqam, kollan, dukan, qutabxane, dûr, nizîk
   //  ckb-l9_4  review, all 20
@@ -149,7 +149,7 @@ export const CKB_C3_UNITS: SoraniUnit[] = [
     ],
   },
   // education (9) + culture (10). 19 words.
-  //  ckb-l10_1  education  mamosta, qutabî, ders, zanistge, kar, xebat
+  //  ckb-l10_1  education  mamosta, qutabî, wane, zanko, kar, xebat
   //  ckb-l10_2  education + culture  ziman, pertûk, govar | çîrok, edebiyat, mêjû, goranî
   //  ckb-l10_3  culture  newroz, hellperrkê, azadî, şorriş, kurd, kurdî
   //  ckb-l10_4  review, all 19

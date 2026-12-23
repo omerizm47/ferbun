@@ -15,9 +15,8 @@
 // Sorani Wikipedia and the dictionaries at lex.vejin.net. Where they write a word
 // with other letters than the transcription, the vocabulary entry follows them
 // already (its `dict` says so) and the rules give their spelling. Where only the
-// Arabic script differs, the dictionary's spelling is in ATTESTED below. One word
-// keeps what Thackston's own Arabic text prints: cume جومعە (p. 18), where the
-// Sorani Wikipedia calls the day ھەینی.
+// Arabic script differs, the spelling of the dictionaries, or for qise-kirdin of
+// the school books, is in ATTESTED below.
 // __tests__/sorani.test.ts holds the list the output is checked against.
 
 /** Digraphs come first in the scan, so kh is never read as k and h. */
@@ -31,7 +30,7 @@ const CONSONANTS: Record<string, string> = {
   d: '\u062F', // د
   f: '\u0641', // ف
   g: '\u06AF', // گ
-  h: '\u06BE', // ھ, the letter shape the Kurdish Wikipedia and Wiktionary use
+  h: '\u0647', // ه, the letter of the Kurdistan Region's Unicode table, its school books and the press; Wikipedia uses U+06BE, ھ
   '\u1E25': '\u062D', // ḥ ح
   j: '\u062C', // ج
   k: '\u06A9', // ک
@@ -110,12 +109,13 @@ export const toArabicScript = (from: string): string =>
     .join(' ')
     .normalize('NFC');
 
-/** Words the dictionaries spell differently from what the rules give, by vocabulary id. */
+/** Words the dictionaries, or for qise-kirdin the school books, spell differently from what the rules give, by vocabulary id. */
 const ATTESTED: Record<string, string> = {
   'ckb-v256': '\u0695\u06C6\u0698\u0628\u0627\u0634', // roj baş ڕۆژباش, one word in Henbane Borîne
   'ckb-v098': '\u062D\u06D5\u0648\u0634\u06D5', // hewşe حەوشە, with the ḥ the transcription leaves undotted
   'ckb-v182': '\u062E\u06C6\u0634\u0648\u06CC\u0633\u062A\u0646', // xoş-wîstin خۆشویستن
   'ckb-v183': '\u0641\u06CE\u0631\u0628\u0648\u0648\u0646', // fêr-bûn فێربوون
+  'ckb-v173': '\u0642\u0633\u06D5\u06A9\u0631\u062F\u0646', // qise-kirdin قسەکردن, one word in the school books
 };
 
 /** How a vocabulary entry is written in the Arabic-based script. */

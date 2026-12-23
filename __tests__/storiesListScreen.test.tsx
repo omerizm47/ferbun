@@ -88,7 +88,7 @@ describe('a story card', () => {
     expect(texts(card('Mala Me'))).toEqual(expect.arrayContaining([
       'Destpêk · Beginner', `${words} words`, '2 min', '3 pirs · 3 questions', 'Bixwîne · Read',
     ]));
-    expect(texts(card('Gur û Rêvî'))).toContain('Navîn · Intermediate');
+    expect(texts(card('Gur û Rovî'))).toContain('Navîn · Intermediate');
   });
 
   it('does so in Turkish', async () => {
@@ -123,7 +123,7 @@ describe('a story card', () => {
     expect(card('Mala Me').props.accessibilityLabel).toContain('En iyi sonucun: %100');
     // Read before results were kept.
     await act(async () => { store().markStoryComplete('s3'); });
-    expect(texts(card('Gur û Rêvî')).join()).not.toContain('En iyi sonucun');
+    expect(texts(card('Gur û Rovî')).join()).not.toContain('En iyi sonucun');
   });
 
   it('never cuts a text', async () => {
@@ -134,7 +134,7 @@ describe('a story card', () => {
 
   it('opens its story', async () => {
     await open();
-    await act(async () => card('Gur û Rêvî').props.onPress());
+    await act(async () => card('Gur û Rovî').props.onPress());
     expect(nav.getCurrentRoute()).toMatchObject({ name: 'Story', params: { storyId: 's3' } });
   });
 });

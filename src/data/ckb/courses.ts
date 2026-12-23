@@ -82,7 +82,7 @@ export const CKB_COURSES: SoraniCourse[] = [
   {
     id: 'ckb-c1',
     title: 'First Words',
-    titleKu: 'sllaw u binemalle',
+    titleKu: 'sllaw u xêzan',
     description: 'Greetings, family, food and home',
     titleTr: 'İlk Kelimeler',
     descriptionTr: 'Selamlaşma, aile, yiyecekler ve ev',
@@ -90,7 +90,7 @@ export const CKB_COURSES: SoraniCourse[] = [
     titleOrigin: 'authored',
     titleNote:
       'Composed for this app from the two headwords the course opens on: sllaw "greetings" (THK06:228, słâw) ' +
-      'and binemalle "family" (THK06:171, binamâła), joined by u "and" (THK06:234). Nothing in the glossary ' +
+      'and xêzan "family" (THK06:197, khezân, "members of a family, dependents"), joined by u "and" (THK06:234). Nothing in the glossary ' +
       'names the class the English title names, and a phrase is authored however well each of its parts is cited.',
     units: CKB_C1_UNITS,
   },

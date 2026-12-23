@@ -81,7 +81,9 @@ export const CKB_GREETINGS: SoraniVocabWord[] = [
   // wordTr trimmed from the Kurmanji 'selam, merhaba': Thackston glosses słâw
   // as "greetings" alone, so the hello half of the Kurmanji pair is not his.
   { id: 'ckb-v129', wordKu: 'sllaw', wordEn: 'greetings', wordTr: 'selam', partOfSpeech: 'noun', theme: 'greetings', src: 'THK06:228', from: 'słâw' },
-  { id: 'ckb-v130', wordKu: 'spas', wordEn: 'thanks', wordTr: 'teşekkürler', partOfSpeech: 'noun', theme: 'greetings', src: 'THK06:228', from: 'spâs' },
+  // p. 228 prints spâs "thanks" and sends supâs to it. The school books of the
+  // Kurdistan Region write سوپاس, so that is the form taught.
+  { id: 'ckb-v130', wordKu: 'supas', wordEn: 'thanks', wordTr: 'teşekkürler', partOfSpeech: 'noun', theme: 'greetings', src: 'THK06:228', from: 'supâs', alsoKu: ['spas'] },
   { id: 'ckb-v131', wordKu: 'awell', wordEn: 'friend, companion', wordTr: 'arkadaş, yoldaş', partOfSpeech: 'noun', theme: 'greetings', src: 'THK06:167', from: 'âwał' },
   { id: 'ckb-v132', wordKu: 'dost', wordEn: 'friend', wordTr: 'dost, arkadaş', partOfSpeech: 'noun', theme: 'greetings', src: 'THK06:182', from: 'dost' },
   { id: 'ckb-v133', wordKu: 'mîwan', wordEn: 'guest', wordTr: 'misafir', partOfSpeech: 'noun', theme: 'greetings', src: 'THK06:208', from: 'mîwân' },
@@ -100,6 +102,7 @@ export const CKB_GREETINGS: SoraniVocabWord[] = [
     id: 'ckb-v257', wordKu: 'êwaret baş', wordEn: 'good evening', wordTr: 'iyi akşamlar', partOfSpeech: 'phrase', theme: 'greetings', src: 'THK06:183',
     from: 'ewârat bâsh', printed: '~t bâsh',
     fromNote: 'p. 183 prints this as "~t bâsh good evening" under the headword ewâra, the tilde standing for ewâra.',
+    alsoKu: ['êwaretan baş'],
   },
   {
     id: 'ckb-v258', wordKu: 'çonî', wordEn: 'how are you?', wordTr: 'nasılsın?', partOfSpeech: 'phrase', theme: 'greetings', src: 'THK06:176',

@@ -11,15 +11,18 @@
 //
 // BOTH KINDS OF TROUSERS ARE TAUGHT. The Kurmanji slot is glossed "traditional
 // baggy trousers", which is the sense of the word on p. 177 and not of sharwâł
-// (p. 225, "pants, trousers"), the plain garment and the everyday word. So sharwâł
-// has an entry of its own. p. 177 prints the first as damałqopân; Xall, Henbane
-// Borîne, Merdox and Wahby and Edmonds all have it with r.
+// (p. 225, "pants, trousers"), the plain garment. So the plain garment has an entry
+// of its own, and it teaches the everyday word for it, pantoll, which McCarus, Wahby
+// and Edmonds, Xall and Henbane Borîne have; sharwâł is accepted when typed. p. 177
+// prints the first as damałqopân; Xall, Henbane Borîne, Merdox and Wahby and Edmonds
+// all have it with r.
 //
 // TWO CHOICES BETWEEN RIVAL HEADWORDS. Thackston glosses more than one word
 // with the sense the slot wants and says nothing about which a beginner should
 // meet first. Each pick is editorial and each needs a speaker's confirmation:
-//  - shoe: kawsh (p. 194, "shoe") over pełâw (p. 215, "shoes"). Both are bare
-//    entries; kawsh is glossed in the singular the card teaches.
+//  - shoe: pełâw (p. 215, "shoes") over kawsh (p. 194, "shoe"). پێڵاو is the
+//    general word in McCarus, Xall and Henbane Borîne. کەوش is one traditional kind of
+//    shoe in several dictionaries, and is accepted when typed.
 //  - clothes: jil (p. 193) and barg (p. 169) both mean clothes and both are
 //    taught, because the Kurmanji theme has two clothes slots, cil and kinc.
 //    Which of the two a beginner should meet first is not settled here; they
@@ -71,7 +74,7 @@ import type { SoraniVocabWord } from '../vocabulary';
 
 export const CKB_CLOTHING: SoraniVocabWord[] = [
   { id: 'ckb-v138', wordKu: 'cil', wordEn: 'clothes, togs', wordTr: 'giysi, üstbaş', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:193', from: 'jil' },
-  { id: 'ckb-v139', wordKu: 'berg', wordEn: 'clothes; cover', wordTr: 'giysi; örtü', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:169', from: 'barg' },
+  { id: 'ckb-v139', wordKu: 'berg', wordEn: 'clothes; cover', wordTr: 'giysi; kapak, kılıf', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:169', from: 'barg', dict: ['WE66:berg', 'HENB:بەرگ'] },
   { id: 'ckb-v140', wordKu: 'kiras', wordEn: 'shirt', wordTr: 'gömlek', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:201', from: 'kirâs' },
   {
     id: 'ckb-v141', wordKu: 'demerqopan', wordEn: 'baggy Kurdish trousers', wordTr: 'bol Kürt şalvarı', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:177',
@@ -80,10 +83,12 @@ export const CKB_CLOTHING: SoraniVocabWord[] = [
     dict: ['WE66:demerqopan', 'XALL:دەمەرقۆپان', 'HENB:دەمەرقۆپان'],
   },
   {
-    id: 'ckb-v274', wordKu: 'şerwall', wordEn: 'pants, trousers', wordTr: 'pantolon', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:225',
-    from: 'sharwâł',
-    dict: ['XALL:شەرواڵ', 'HENB:شەرواڵ', 'MERD:شەرواڵ'],
+    id: 'ckb-v274', wordKu: 'pantoll', wordEn: 'pants, trousers', wordTr: 'pantolon', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:225',
+    from: 'pântoł', printed: 'sharwâł',
+    fromNote: 'p. 225 has sharwâł for this meaning. Wahby and Edmonds, Xall and Henbane Borîne head پانتۆڵ, the word in everyday use.',
+    dict: ['WE66:pantoḻ', 'XALL:پانتۆڵ', 'HENB:پانتۆڵ'],
+    alsoKu: ['şerwall', 'pantol', 'şallwar', 'şellwar'],
   },
-  { id: 'ckb-v142', wordKu: 'kewş', wordEn: 'shoe', wordTr: 'ayakkabı', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:194', from: 'kawsh', alsoKu: ['pêllaw'] },
+  { id: 'ckb-v142', wordKu: 'pêllaw', wordEn: 'shoe', wordTr: 'ayakkabı', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:215', from: 'pełâw', dict: ['XALL:پێڵاو', 'HENB:پێڵاو', 'SHEX:پێڵاو'], alsoKu: ['kewş'] },
   { id: 'ckb-v143', wordKu: 'xurî', wordEn: 'wool', wordTr: 'yün', partOfSpeech: 'noun', theme: 'clothing', src: 'THK06:200', from: 'khurî' },
 ];

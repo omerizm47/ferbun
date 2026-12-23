@@ -178,10 +178,10 @@ export const DUPLICATE_THEME_IDS = ['family', 'body', 'family'];
 // The lexicon a fixture exercise may draw on, kept to six headwords so an
 // exercise can be read against it by eye. gull and xorr are the p. 2 and p. 3
 // minimal pairs this file already uses and rêkkewtin and berrêz the p. 89
-// samples; spas is p. 228. bo çi is the two-word sub-entry at p. 173, and it is
-// here because a headword printed as two words is the one case the rule cannot
+// samples; supas is p. 228. êwaret baş is the two-word sub-entry at p. 183, and it
+// is here because a headword printed as two words is the one case the rule cannot
 // settle token by token.
-export const LEX_HEADWORDS = ['gull', 'xorr', 'r\u00EAkkewtin', 'berr\u00EAz', 'spas', 'bo \u00E7i'];
+export const LEX_HEADWORDS = ['gull', 'xorr', 'r\u00EAkkewtin', 'berr\u00EAz', 'supas', '\u00EAwaret ba\u015F'];
 
 // One exercise in two states, differing in a single word. Both are well formed
 // under every rule that predates LEX-01: legally spelled, two or more options,
@@ -193,8 +193,8 @@ export const LEX_CITED_EXERCISE: LexExercise = {
   id: 'fx-lex-cited',
   answerIn: 'ckb',
   questionKu: 'Gull.',
-  options: ['spas', 'gull', 'xorr', 'berr\u00EAz'],
-  correctAnswer: 'spas',
+  options: ['supas', 'gull', 'xorr', 'berr\u00EAz'],
+  correctAnswer: 'supas',
 };
 
 export const LEX_UNCITED_EXERCISE: LexExercise = {
@@ -212,8 +212,8 @@ export const LEX_UNCITED_EXERCISE: LexExercise = {
 export const LEX_SAMPLES: { why: string; text: string; unknown: string[] }[] = [
   { why: 'punctuation, digits and the fill_blank slot marker are separators, never tokens', text: 'Gull, xorr: ____ (11)!', unknown: [] },
   { why: 'a leading capital is the same word', text: 'Gull', unknown: [] },
-  { why: 'a headword printed as two words is matched as the phrase it is cited as', text: 'bo \u00E7i', unknown: [] },
-  { why: 'and neither half of it is a headword on its own', text: 'bo', unknown: ['bo'] },
+  { why: 'a headword printed as two words is matched as the phrase it is cited as', text: '\u00EAwaret ba\u015F', unknown: [] },
+  { why: 'and neither half of it is a headword on its own', text: '\u00EAwaret', unknown: ['\u00EAwaret'] },
   { why: 'll is not folded to l, so the leper does not pass as the flower', text: 'gul', unknown: ['gul'] },
   { why: 'a word from the other track is not a Sorani headword', text: 'heval', unknown: ['heval'] },
   { why: 'a character outside the p. 88 alphabet cuts the word around it into fragments, which are not headwords either', text: 'gu\u0142l', unknown: ['gu', 'l'] },
@@ -234,7 +234,7 @@ export const STORY_SECTIONS = ['\u00A7 15'];
 export const STORY_TEXT: LexStory = {
   id: 'fx-story',
   title: 'Gull',
-  paragraphs: [[{ ku: 'Gull' }, { ku: 'gulle.' }, { ku: 'Spas' }, { ku: 'bo' }, { ku: '\u00E7i' }]],
+  paragraphs: [[{ ku: 'Gull' }, { ku: 'gulle.' }, { ku: 'Supas' }, { ku: '\u00EAwaret' }, { ku: 'ba\u015F' }]],
 };
 
 /** The declaration that makes gulle legal: a real base, a declared section. */

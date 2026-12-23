@@ -110,7 +110,7 @@ export const vocabulary: VocabWord[] = [
   { id: 'v092', wordKu: 'derya', wordEn: 'sea', partOfSpeech: 'noun', gender: 'f', theme: 'nature', wordTr: 'deniz' },
   { id: 'v093', wordKu: 'kevir', wordEn: 'stone, rock', partOfSpeech: 'noun', gender: 'm', theme: 'nature', wordTr: 'taş, kaya' },
   { id: 'v094', wordKu: 'ax', wordEn: 'earth, soil', partOfSpeech: 'noun', gender: 'f', theme: 'nature', wordTr: 'toprak' },
-  { id: 'v095', wordKu: 'giya', wordEn: 'grass', partOfSpeech: 'noun', gender: 'f', theme: 'nature', exampleKu: 'Di biharê de, gul û giya kesk dibin.', exampleEn: 'In spring, flowers and grass turn green.', wordTr: 'çimen, ot', exampleTr: 'İlkbaharda çiçekler ve çimenler yeşerir.' },
+  { id: 'v095', wordKu: 'giya', wordEn: 'grass', partOfSpeech: 'noun', gender: 'm', theme: 'nature', exampleKu: 'Di biharê de, gul û giya kesk dibin.', exampleEn: 'In spring, flowers and grass turn green.', wordTr: 'çimen, ot', exampleTr: 'İlkbaharda çiçekler ve çimenler yeşerir.' },
   { id: 'v096', wordKu: 'bihar', wordEn: 'spring', partOfSpeech: 'noun', gender: 'f', theme: 'nature', exampleKu: 'Bihar tê û dinya ji nû ve şîn dibe.', exampleEn: 'Spring comes and the world turns green again.', wordTr: 'ilkbahar', exampleTr: 'Bahar gelir ve dünya yeniden yeşerir.' },
   { id: 'v097', wordKu: 'havîn', wordEn: 'summer', partOfSpeech: 'noun', gender: 'f', theme: 'nature', exampleKu: 'Havîn germ e; roj dirêj dibin.', exampleEn: 'Summer is hot; the days get long.', wordTr: 'yaz', exampleTr: 'Yaz sıcaktır; günler uzar.' },
   { id: 'v098', wordKu: 'payîz', wordEn: 'autumn', partOfSpeech: 'noun', gender: 'f', theme: 'nature', exampleKu: 'Di payîzê de, pelên daran zer dibin.', exampleEn: 'In autumn, the leaves of the trees turn yellow.', wordTr: 'sonbahar', exampleTr: 'Sonbaharda ağaçların yaprakları sararır.' },
@@ -125,12 +125,12 @@ export const vocabulary: VocabWord[] = [
   { id: 'v105', wordKu: 'hesp', wordEn: 'horse', partOfSpeech: 'noun', gender: 'm', theme: 'animals', wordTr: 'at' },
   { id: 'v106', wordKu: 'teyr', wordEn: 'bird', partOfSpeech: 'noun', gender: 'm', theme: 'animals', wordTr: 'kuş' },
   { id: 'v107', wordKu: 'mar', wordEn: 'snake', partOfSpeech: 'noun', gender: 'm', theme: 'animals', wordTr: 'yılan' },
-  { id: 'v108', wordKu: 'pez', wordEn: 'sheep (collective)', partOfSpeech: 'noun', gender: 'f', theme: 'animals', exampleKu: 'Pez li ser çiyan diçêrin.', exampleEn: 'The sheep graze on top of the mountains.', wordTr: 'davar, koyun sürüsü', exampleTr: 'Koyunlar dağların üstünde otlar.' },
+  { id: 'v108', wordKu: 'pez', wordEn: 'sheep (collective)', partOfSpeech: 'noun', gender: 'm', theme: 'animals', exampleKu: 'Pez li ser çiyan diçêrin.', exampleEn: 'The sheep graze on top of the mountains.', wordTr: 'davar, koyun sürüsü', exampleTr: 'Koyunlar dağların üstünde otlar.' },
   { id: 'v109', wordKu: 'ga', wordEn: 'ox, bull', partOfSpeech: 'noun', gender: 'm', theme: 'animals', wordTr: 'öküz, boğa' },
   { id: 'v110', wordKu: 'pisîk', wordEn: 'cat', partOfSpeech: 'noun', gender: 'f', theme: 'animals', wordTr: 'kedi' },
   { id: 'v111', wordKu: 'mûrî', wordEn: 'ant', partOfSpeech: 'noun', gender: 'f', theme: 'animals', wordTr: 'karınca' },
   { id: 'v112', wordKu: 'kew', wordEn: 'partridge', partOfSpeech: 'noun', gender: 'm', theme: 'animals', wordTr: 'keklik' },
-  { id: 'v113', wordKu: 'rêvî', wordEn: 'fox', partOfSpeech: 'noun', gender: 'm', theme: 'animals', exampleKu: 'Rêvî, ez pir birsî me.', exampleEn: 'Fox, I am very hungry.', wordTr: 'tilki', exampleTr: 'Tilki, ben çok açım.' },
+  { id: 'v113', wordKu: 'rovî', wordEn: 'fox', partOfSpeech: 'noun', gender: 'm', theme: 'animals', exampleKu: 'Rovî, ez pir birçî me.', exampleEn: 'Fox, I am very hungry.', wordTr: 'tilki', exampleTr: 'Tilki, ben çok açım.' },
   { id: 'v114', wordKu: 'ker', wordEn: 'donkey', partOfSpeech: 'noun', gender: 'm', theme: 'animals', wordTr: 'eşek' },
 
   // === COLORS & DESCRIPTION ===
@@ -150,7 +150,7 @@ export const vocabulary: VocabWord[] = [
   { id: 'v128', wordKu: 'dirêj', wordEn: 'long', partOfSpeech: 'adj', theme: 'description', exampleKu: 'Havîn germ e; roj dirêj dibin.', exampleEn: 'Summer is hot; the days get long.', wordTr: 'uzun', exampleTr: 'Yaz sıcaktır; günler uzar.' },
   { id: 'v129', wordKu: 'kurt', wordEn: 'short, brief', partOfSpeech: 'adj', theme: 'description', wordTr: 'kısa' },
   { id: 'v130', wordKu: 'nû', wordEn: 'new', partOfSpeech: 'adj', theme: 'description', exampleKu: 'Kitêba wî nû ye.', exampleEn: 'His book is new.', wordTr: 'yeni', exampleTr: 'Onun kitabı yeni.' },
-  { id: 'v131', wordKu: 'kevin', wordEn: 'old, ancient', partOfSpeech: 'adj', theme: 'description', wordTr: 'eski, kadim' },
+  { id: 'v131', wordKu: 'kevn', wordEn: 'old, ancient', partOfSpeech: 'adj', theme: 'description', wordTr: 'eski, kadim' },
   { id: 'v132', wordKu: 'paqij', wordEn: 'clean', partOfSpeech: 'adj', theme: 'description', exampleKu: 'Ode paqij e.', exampleEn: 'The room is clean.', wordTr: 'temiz', exampleTr: 'Oda temiz.' },
   { id: 'v133', wordKu: 'rind', wordEn: 'beautiful', partOfSpeech: 'adj', theme: 'description', wordTr: 'güzel' },
   { id: 'v134', wordKu: 'giran', wordEn: 'heavy; serious', partOfSpeech: 'adj', theme: 'description', wordTr: 'ağır; ciddi' },
@@ -185,7 +185,7 @@ export const vocabulary: VocabWord[] = [
   { id: 'v159', wordKu: 'niha', wordEn: 'now', partOfSpeech: 'adv', theme: 'time', wordTr: 'şimdi' },
   { id: 'v160', wordKu: 'îro', wordEn: 'today', partOfSpeech: 'adv', theme: 'time', exampleKu: 'Îro ez diçim bazarê.', exampleEn: 'Today I am going to the market.', wordTr: 'bugün', exampleTr: 'Bugün pazara gidiyorum.' },
   { id: 'v161', wordKu: 'duh', wordEn: 'yesterday', partOfSpeech: 'adv', theme: 'time', wordTr: 'dün' },
-  { id: 'v162', wordKu: 'zû', wordEn: 'soon, early', partOfSpeech: 'adv', theme: 'time', exampleKu: 'Ez her sibe zû radibim.', exampleEn: 'I get up early every morning.', wordTr: 'yakında, erken', exampleTr: 'Her sabah erken kalkarım.' },
+  { id: 'v162', wordKu: 'zû', wordEn: 'soon, early', partOfSpeech: 'adv', theme: 'time', exampleKu: 'Ez her sibe zû radibim.', exampleEn: 'I get up early every morning.', wordTr: 'çabuk, erken', exampleTr: 'Her sabah erken kalkarım.' },
   { id: 'v163', wordKu: 'dereng', wordEn: 'late', partOfSpeech: 'adj', theme: 'time', wordTr: 'geç' },
   { id: 'v164', wordKu: 'hertim', wordEn: 'always', partOfSpeech: 'adv', theme: 'time', exampleKu: 'Evîn hertim alîkariya me dike.', exampleEn: 'Evîn always helps us.', wordTr: 'her zaman', exampleTr: 'Evîn bize her zaman yardım eder.' },
 
@@ -225,7 +225,7 @@ export const vocabulary: VocabWord[] = [
   { id: 'v195', wordKu: 'kêfxweş', wordEn: 'happy', partOfSpeech: 'adj', theme: 'emotions', exampleKu: 'Ez gelek kêfxweş im.', exampleEn: 'I am very happy.', wordTr: 'mutlu', exampleTr: 'Çok mutluyum.' },
   { id: 'v196', wordKu: 'dilşa', wordEn: 'glad, happy', partOfSpeech: 'adj', theme: 'emotions', wordTr: 'memnun, sevinçli' },
   { id: 'v197', wordKu: 'xemgîn', wordEn: 'sad', partOfSpeech: 'adj', theme: 'emotions', wordTr: 'üzgün' },
-  { id: 'v198', wordKu: 'birsî', wordEn: 'hungry', partOfSpeech: 'adj', theme: 'emotions', exampleKu: 'Ez birsî me.', exampleEn: 'I am hungry.', wordTr: 'aç', exampleTr: 'Açım.' },
+  { id: 'v198', wordKu: 'birçî', wordEn: 'hungry', partOfSpeech: 'adj', theme: 'emotions', exampleKu: 'Ez birçî me.', exampleEn: 'I am hungry.', wordTr: 'aç', exampleTr: 'Açım.' },
   { id: 'v199', wordKu: 'tî', wordEn: 'thirsty', partOfSpeech: 'adj', theme: 'emotions', exampleKu: 'Ez tî me.', exampleEn: 'I am thirsty.', wordTr: 'susamış', exampleTr: 'Susadım.' },
   { id: 'v200', wordKu: 'westiyayî', wordEn: 'tired', partOfSpeech: 'adj', theme: 'emotions', wordTr: 'yorgun' },
   { id: 'v201', wordKu: 'hêrsbûyî', wordEn: 'angry', partOfSpeech: 'adj', theme: 'emotions', wordTr: 'kızgın, öfkeli' },
@@ -295,7 +295,7 @@ export const vocabulary: VocabWord[] = [
   { id: 'v257', wordKu: 'gelek', wordEn: 'many, very', partOfSpeech: 'adj/adv', theme: 'function', exampleKu: 'Her roj gelek nexweş tên cem wê.', exampleEn: 'Every day many patients come to her.', wordTr: 'çok, birçok', exampleTr: 'Her gün birçok hasta onun yanına gelir.' },
   { id: 'v258', wordKu: 'pir', wordEn: 'very, much', partOfSpeech: 'adv', theme: 'function', exampleKu: 'Ew pir delal e.', exampleEn: 'She is very lovely.', wordTr: 'çok, fazla', exampleTr: 'Çok sevimlidir.' },
   { id: 'v259', wordKu: 'tenê', wordEn: 'only, alone', partOfSpeech: 'adv', theme: 'function', wordTr: 'yalnız, sadece' },
-  { id: 'v260', wordKu: 'hemû', wordEn: 'all, every', partOfSpeech: 'adj', theme: 'function', wordTr: 'hep, bütün' },
+  { id: 'v260', wordKu: 'hemû', wordEn: 'all, every', partOfSpeech: 'adj', theme: 'function', wordTr: 'bütün, tüm' },
   // === CLOTHING ===
   { id: 'v261', wordKu: 'cil', wordEn: 'clothes, clothing', partOfSpeech: 'noun', gender: 'm', theme: 'clothing', exampleKu: 'Cilên min nû ne.', exampleEn: 'My clothes are new.', wordTr: 'giysi, kıyafet', exampleTr: 'Giysilerim yeni.' },
   { id: 'v262', wordKu: 'kinc', wordEn: 'clothes, garment', partOfSpeech: 'noun', theme: 'clothing', wordTr: 'giysi, elbise' },
@@ -311,7 +311,7 @@ export const vocabulary: VocabWord[] = [
   { id: 'v270', wordKu: 'mange', wordEn: 'cow', partOfSpeech: 'noun', gender: 'f', theme: 'animals', wordTr: 'inek' },
   { id: 'v271', wordKu: 'golik', wordEn: 'calf', partOfSpeech: 'noun', gender: 'm', theme: 'animals', wordTr: 'buzağı' },
   { id: 'v272', wordKu: 'mirîşk', wordEn: 'chicken, hen', partOfSpeech: 'noun', gender: 'f', theme: 'animals', wordTr: 'tavuk' },
-  { id: 'v273', wordKu: 'qaz', wordEn: 'goose', partOfSpeech: 'noun', gender: 'm', theme: 'animals', wordTr: 'kaz' },
+  { id: 'v273', wordKu: 'qaz', wordEn: 'goose', partOfSpeech: 'noun', gender: 'f', theme: 'animals', wordTr: 'kaz' },
   { id: 'v274', wordKu: 'hêştir', wordEn: 'camel', partOfSpeech: 'noun', gender: 'f', theme: 'animals', wordTr: 'deve' },
 
   // === HOME & OBJECTS (more) ===
@@ -331,7 +331,7 @@ export const vocabulary: VocabWord[] = [
 
   // === FOOD & DRINK (more) ===
   { id: 'v286', wordKu: 'hêk', wordEn: 'egg', partOfSpeech: 'noun', gender: 'f', theme: 'food', exampleKu: 'Hêkek li ser masê ye.', exampleEn: 'An egg is on the table.', wordTr: 'yumurta', exampleTr: 'Masanın üstünde bir yumurta var.' },
-  { id: 'v287', wordKu: 'taştê', wordEn: 'breakfast', partOfSpeech: 'noun', gender: 'm', theme: 'food', exampleKu: 'Pêşî, ez taştê dixwim.', exampleEn: 'First, I eat breakfast.', wordTr: 'kahvaltı', exampleTr: 'Önce kahvaltımı yerim.' },
+  { id: 'v287', wordKu: 'taştê', wordEn: 'breakfast', partOfSpeech: 'noun', gender: 'f', theme: 'food', exampleKu: 'Pêşî, ez taştê dixwim.', exampleEn: 'First, I eat breakfast.', wordTr: 'kahvaltı', exampleTr: 'Önce kahvaltımı yerim.' },
 
   // === BODY (more) ===
   { id: 'v288', wordKu: 'por', wordEn: 'hair (on the head)', partOfSpeech: 'noun', gender: 'm', theme: 'body', exampleKu: 'Porê wê reş e.', exampleEn: 'Her hair is black.', wordTr: 'saç', exampleTr: 'Onun saçı siyah.' },

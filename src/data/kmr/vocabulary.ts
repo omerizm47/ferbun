@@ -1,6 +1,6 @@
 import { VocabWord } from '../types';
 
-/** The words the units in ./units.ts add. Words the course already teaches (çi, kî, în, duh, îro, sibeh ...) are reused there, not repeated here. */
+/** The words the units in ./units.ts add. Words the course already teaches (çi, kî, în, duh, îro ...) are reused there, not repeated here. */
 export const KMR_VOCABULARY: VocabWord[] = [
   // === GREETINGS & SOCIAL ===
   { id: 'v301', wordKu: 'nav', wordEn: 'name', partOfSpeech: 'noun', gender: 'm', theme: 'greetings', unitId: 'u12', exampleKu: 'Navê hevalê min Azad e.', exampleEn: 'My friend’s name is Azad.', wordTr: 'ad, isim', exampleTr: 'Arkadaşımın adı Azad.' },
@@ -28,7 +28,7 @@ export const KMR_VOCABULARY: VocabWord[] = [
 
   // === FUNCTION WORDS: QUESTIONS & PLACE ===
   { id: 'v321', wordKu: 'kîjan', wordEn: 'which?, which one?', partOfSpeech: 'pron', theme: 'function', unitId: 'u13', exampleKu: 'Ev kîjan reng e?', exampleEn: 'Which color is this?', wordTr: 'hangi?, hangisi?', exampleTr: 'Bu hangi renk?' },
-  { id: 'v322', wordKu: 'kû', wordEn: 'where?', partOfSpeech: 'pron', theme: 'function', unitId: 'u12', exampleKu: 'Mala te li kû ye?', exampleEn: 'Where is your house?', wordTr: 'nere?, nerede?', exampleTr: 'Evin nerede?' },
+  { id: 'v322', wordKu: 'ku', wordEn: 'where?', partOfSpeech: 'pron', theme: 'function', unitId: 'u12', exampleKu: 'Mala te li ku ye?', exampleEn: 'Where is your house?', wordTr: 'nere?, nerede?', exampleTr: 'Evin nerede?' },
   { id: 'v323', wordKu: 'kengî', wordEn: 'when?', partOfSpeech: 'adv', theme: 'function', unitId: 'u13', exampleKu: 'Tu kengî têyî?', exampleEn: 'When are you coming?', wordTr: 'ne zaman?', exampleTr: 'Ne zaman geliyorsun?' },
   { id: 'v324', wordKu: 'çend', wordEn: 'how many?', partOfSpeech: 'adj', theme: 'function', unitId: 'u13', exampleKu: 'Çend zarok hene?', exampleEn: 'How many children are there?', wordTr: 'kaç?, kaç tane?', exampleTr: 'Kaç çocuk var?' },
   { id: 'v325', wordKu: 'gelo', wordEn: 'I wonder (opens a question)', partOfSpeech: 'particle', theme: 'function', unitId: 'u13', exampleKu: 'Gelo ew li malê ye?', exampleEn: 'Is he at home, I wonder?', wordTr: 'acaba', exampleTr: 'Acaba o evde mi?' },
@@ -36,9 +36,10 @@ export const KMR_VOCABULARY: VocabWord[] = [
   { id: 'v327', wordKu: 'wir', wordEn: 'there', partOfSpeech: 'adv', theme: 'function', unitId: 'u13', exampleKu: 'Azad li wir e.', exampleEn: 'Azad is there.', wordTr: 'ora, orada', exampleTr: 'Azad orada.' },
   { id: 'v328', wordKu: 'ji ber ku', wordEn: 'because', partOfSpeech: 'conj', theme: 'function', unitId: 'u13', exampleKu: 'Ez li malê me, ji ber ku ez nexweş im.', exampleEn: 'I am at home because I am sick.', wordTr: 'çünkü', exampleTr: 'Evdeyim çünkü hastayım.' },
 
-  // === TIME: THE DAYS ===
+  // === TIME: TOMORROW & THE DAYS ===
+  { id: 'v350', wordKu: 'sibe', wordEn: 'tomorrow', partOfSpeech: 'adv', theme: 'time', unitId: 'u14', exampleKu: 'Sibe pêncşem e.', exampleEn: 'Tomorrow is Thursday.', wordTr: 'yarın', exampleTr: 'Yarın perşembe.' },
   { id: 'v329', wordKu: 'duşem', wordEn: 'Monday', partOfSpeech: 'noun', gender: 'f', theme: 'time', unitId: 'u14', exampleKu: 'Îro duşem e.', exampleEn: 'Today is Monday.', wordTr: 'pazartesi', exampleTr: 'Bugün pazartesi.' },
-  { id: 'v330', wordKu: 'sêşem', wordEn: 'Tuesday', partOfSpeech: 'noun', gender: 'f', theme: 'time', unitId: 'u14', exampleKu: 'Sibeh sêşem e.', exampleEn: 'Tomorrow is Tuesday.', wordTr: 'salı', exampleTr: 'Yarın salı.' },
+  { id: 'v330', wordKu: 'sêşem', wordEn: 'Tuesday', partOfSpeech: 'noun', gender: 'f', theme: 'time', unitId: 'u14', exampleKu: 'Sibe sêşem e.', exampleEn: 'Tomorrow is Tuesday.', wordTr: 'salı', exampleTr: 'Yarın salı.' },
   { id: 'v331', wordKu: 'çarşem', wordEn: 'Wednesday', partOfSpeech: 'noun', gender: 'f', theme: 'time', unitId: 'u14', exampleKu: 'Em çarşemê li malê ne.', exampleEn: 'We are at home on Wednesday.', wordTr: 'çarşamba', exampleTr: 'Çarşamba günü evdeyiz.' },
   { id: 'v332', wordKu: 'pêncşem', wordEn: 'Thursday', partOfSpeech: 'noun', gender: 'f', theme: 'time', unitId: 'u14', exampleKu: 'Duh pêncşem bû.', exampleEn: 'Yesterday was Thursday.', wordTr: 'perşembe', exampleTr: 'Dün perşembeydi.' },
   { id: 'v333', wordKu: 'şemî', wordEn: 'Saturday', partOfSpeech: 'noun', gender: 'f', theme: 'time', unitId: 'u14', exampleKu: 'Ez şemiyê diçim bazarê.', exampleEn: 'I am going to the market on Saturday.', wordTr: 'cumartesi', exampleTr: 'Cumartesi günü pazara gidiyorum.' },
@@ -46,7 +47,7 @@ export const KMR_VOCABULARY: VocabWord[] = [
 
   // === NUMBERS ===
   { id: 'v335', wordKu: 'yanzdeh', wordEn: 'eleven', partOfSpeech: 'num', theme: 'numbers', unitId: 'u15', exampleKu: 'Azad yanzdeh salî ye.', exampleEn: 'Azad is eleven years old.', wordTr: 'on bir', exampleTr: 'Azad on bir yaşında.' },
-  { id: 'v336', wordKu: 'diwanzdeh', wordEn: 'twelve', partOfSpeech: 'num', theme: 'numbers', unitId: 'u15', exampleKu: 'Di salê de diwanzdeh meh hene.', exampleEn: 'There are twelve months in a year.', wordTr: 'on iki', exampleTr: 'Bir yılda on iki ay vardır.' },
+  { id: 'v336', wordKu: 'duwazdeh', wordEn: 'twelve', partOfSpeech: 'num', theme: 'numbers', unitId: 'u15', exampleKu: 'Di salê de duwazdeh meh hene.', exampleEn: 'There are twelve months in a year.', wordTr: 'on iki', exampleTr: 'Bir yılda on iki ay vardır.' },
   { id: 'v337', wordKu: 'sêzdeh', wordEn: 'thirteen', partOfSpeech: 'num', theme: 'numbers', unitId: 'u15', exampleKu: 'Zozan sêzdeh salî ye.', exampleEn: 'Zozan is thirteen years old.', wordTr: 'on üç', exampleTr: 'Zozan on üç yaşında.' },
   { id: 'v338', wordKu: 'çardeh', wordEn: 'fourteen', partOfSpeech: 'num', theme: 'numbers', unitId: 'u15', exampleKu: 'Hevalê min çardeh salî ye.', exampleEn: 'My friend is fourteen years old.', wordTr: 'on dört', exampleTr: 'Arkadaşım on dört yaşında.' },
   { id: 'v339', wordKu: 'panzdeh', wordEn: 'fifteen', partOfSpeech: 'num', theme: 'numbers', unitId: 'u15', exampleKu: 'Çay: panzdeh lîre.', exampleEn: 'Tea: fifteen liras.', wordTr: 'on beş', exampleTr: 'Çay: on beş lira.' },

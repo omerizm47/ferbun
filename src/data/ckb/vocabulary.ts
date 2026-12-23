@@ -92,7 +92,7 @@ export interface CitedVocabTheme extends VocabTheme {
 }
 
 /**
- * A VocabTheme whose `labelKu` names a class the glossary has no headword for,
+ * A VocabTheme whose `labelKu` names a class no headword in the glossary names well,
  * so the label is authored for this app exactly as `labelTr` is. The three
  * citation fields are declared `never` rather than left off, so an authored
  * label cannot be given one: `{ labelOrigin: 'authored', src: 'THK06:163' }` is
@@ -127,7 +127,7 @@ export const CKB_GLOSS_PROVENANCE =
   'carries no locator, because Thackston glosses in English only. One kind of taught string is ' +
   'exempt from the citation, and the exemption is declared in the data rather than left to a ' +
   'reader: a vocab theme whose labelOrigin is authored names a class no headword in the glossary ' +
-  'names, so its labelKu is authored for this app on the same footing as its Turkish label, holds ' +
+  'names well, so its labelKu is authored for this app on the same footing as its Turkish label, holds ' +
   'no src and no from, and says in its labelNote which headwords were rejected. It is still ' +
   'spelled in the THK06:88 alphabet, and the exemption reaches labels only: every vocabulary ' +
   'entry carries a page. No native speaker has reviewed any of it, neither the forms nor the ' +
@@ -159,7 +159,7 @@ export const CKB_VOCABULARY: SoraniVocabWord[] = [
 
 // id, icon and color match the Kurmanji themes, so the two Words screens read
 // as the same screen in two languages. labelKu is the only taught string here,
-// which is why it is the only part of a row that carries a locator, and the two
+// which is why it is the only part of a row that carries a locator, and the three
 // rows whose label no headword can carry say so in labelOrigin instead.
 export const CKB_VOCAB_THEMES: SoraniVocabTheme[] = [
   // słâw is the same headword ./vocab/greetings.ts teaches for "greetings", and
@@ -180,14 +180,13 @@ export const CKB_VOCAB_THEMES: SoraniVocabTheme[] = [
   {
     id: 'family',
     label: 'Family & People',
-    labelKu: 'binemalle',
+    labelKu: 'xêzan',
     labelTr: 'Aile & İnsanlar',
     icon: 'people-outline',
     color: '#1F8A4C',
     labelOrigin: 'cited',
-    src: 'THK06:171',
-    from: 'binamâła',
-    fromNote: 'p. 171 prints this as the tilde sub-entry ~amâł(a) under the headword bin, with the final a optional.',
+    src: 'THK06:197',
+    from: 'khezân',
   },
   // leş is the same headword ./vocab/body.ts teaches for "body". In Kurmanji the
   // same letters mean a carcass; in Sorani it is the ordinary word for the body,
@@ -258,19 +257,20 @@ export const CKB_VOCAB_THEMES: SoraniVocabTheme[] = [
     src: 'THK06:228',
     from: 'sirusht',
   },
-  // jânawar is the only headword in the glossary glossed "animal" on its own.
-  // gyândâr (p. 188) carries the same sense but as the sub-entry ~dâr under
-  // gyân, glossed "animal, living creature".
   {
     id: 'animals',
     label: 'Animals',
-    labelKu: 'canewer',
+    labelKu: 'ajell',
     labelTr: 'Hayvanlar',
     icon: 'paw-outline',
     color: '#B06A3B',
-    labelOrigin: 'cited',
-    src: 'THK06:193',
-    from: 'jânawar',
+    labelOrigin: 'authored',
+    labelNote:
+      'jânawar (p. 193) is the only headword in the glossary glossed "animal" on its own, and Xall, Şêxanî, ' +
+      'Henbane Borîne and McCarus have جانەوەر for a wild beast or a monster. gyândâr (p. 188) is "animal, living ' +
+      'creature", as the sub-entry ~dâr under gyân. ajell, ئاژەڵ, is the everyday word: the English-Kurdish ' +
+      'dictionaries Kurdistanica and Zhyan have it for animal, and the school books of the Kurdistan Region use ' +
+      'it. It is not in the glossary, so the label holds no page.',
   },
   // rang is a bare one-word entry, "color". It is the taught half of a label
   // whose English names a class, "Colors & Description", and no headword in the
@@ -315,7 +315,7 @@ export const CKB_VOCAB_THEMES: SoraniVocabTheme[] = [
     from: 'kât',
     fromNote: 'p. 195 prints this as kât1. kât2, five lines below it, is "back of the neck".',
   },
-  // The first authored label in the table. Everything about it except the
+  // An authored label. Everything about it except the
   // citation is held to the same rules as the cited rows, and the self-check
   // proves that by running both policies over an uncitable label.
   {
@@ -406,7 +406,7 @@ export const CKB_VOCAB_THEMES: SoraniVocabTheme[] = [
     src: 'THK06:194',
     from: 'kaltur',
   },
-  // The second authored label, and the harder of the two: this theme's class is
+  // Another authored label, and the hardest of the three: this theme's class is
   // one the glossary labels other words with instead of naming.
   {
     id: 'function',

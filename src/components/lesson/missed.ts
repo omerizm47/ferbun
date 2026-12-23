@@ -36,7 +36,11 @@ function takeaway(exercise: Exercise, lang: Lang, vocabulary: VocabWord[]): Revi
 export function missedWords({ exercise, pairs }: Missed, lang: Lang, vocabulary: VocabWord[]): Meaning[] {
   if (pairs) return pairs.map((pair) => pairMeaning(pair, lang));
   const { words, gloss } = takeaway(exercise, lang, vocabulary);
-  return words.map((ku) => ({ ku, gloss }));
+  return words.map((ku) => {
+    // In a sentence with a blank the gloss is the whole sentence; the card of the word says what the word means.
+    const card = exercise.teach?.find((c) => normalizeAnswer(c.ku) === normalizeAnswer(ku));
+    return card ? { ku, gloss: pairMeaning(card, lang).gloss } : { ku, gloss };
+  });
 }
 
 /** The "needs review" list of the finish screen. Two exercises about one word make one line. */

@@ -9,10 +9,11 @@
 // Fifteen are filled here. The five that are not are listed below with the
 // entry that was rejected for each, so a gap reads as a decision.
 //
-// CAT, CALF AND ANT FOLLOW THE DICTIONARIES. پشیلە and گوێرەکە are headwords in
-// all four of the Sorani ones checked. pişî and gûr, the words of p. 216 and
-// p. 188, are in only some of them and are accepted when typed. The ant is mîrûla
-// on p. 208 and مێروولە, with ê, in the dictionaries.
+// CAT AND ANT FOLLOW THE DICTIONARIES. پشیلە is a headword in all four of the
+// Sorani ones checked. pişî, the word of p. 216, is in only some of them and is
+// accepted when typed. The ant is mîrûla on p. 208 and مێروولە, with ê, in the
+// dictionaries. The calf is gweraka on p. 188 and گوێرەکە in all four; gûr is
+// accepted when typed.
 //
 // THREE CHOICES BETWEEN RIVAL HEADWORDS, each editorial and each needing a
 // speaker's confirmation:
@@ -85,10 +86,10 @@ export const CKB_ANIMALS: SoraniVocabWord[] = [
   { id: 'ckb-v084', wordKu: 'manga', wordEn: 'cow', wordTr: 'inek', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:206', from: 'mângâ' },
   {
     id: 'ckb-v085', wordKu: 'gwêreke', wordEn: 'calf', wordTr: 'buzağı', partOfSpeech: 'noun', theme: 'animals', src: 'THK06:188',
-    from: 'gweraka', printed: 'gûr',
-    fromNote: 'p. 188 has gûr. Xall, Henbane Borîne, Şêxanî and Merdox all have گوێرەکە; the first two also head گۆلک.',
+    from: 'gweraka',
+    fromNote: 'p. 188 prints gweraka, "calf", and the pronunciation chart has gûr for the same animal. Xall, Henbane Borîne, Şêxanî and Merdox all have گوێرەکە; the first two also head گۆلک.',
     dict: ['XALL:گوێرەکە', 'HENB:گوێرەکە', 'MERD:گوێرەکە'],
-    alsoKu: ['golik', 'gûr'],
+    alsoKu: ['golik', 'gwêlik', 'gûr'],
   },
   // wordTr kept from the Kurmanji 'tavuk': Thackston glosses mirîshk "chicken"
   // alone, and the hen half of the Kurmanji "chicken, hen" is his mir (p. 207).

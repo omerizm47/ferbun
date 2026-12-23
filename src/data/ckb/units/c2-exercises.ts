@@ -54,8 +54,8 @@ export const CKB_L4_2: SoraniExercise[] = [
 ];
 
 // ckb-l4_3 Quality & Condition: germ, sard, nwê, kon, pak, cwan, nerm. The
-// spelling of cwan is awaiting review in ../vocab/description.ts, so it is
-// recognised here and never typed.
+// Latin spelling of cwan varies (ciwan, cuwan), so it is recognised here and
+// never typed.
 export const CKB_L4_3: SoraniExercise[] = [
   { id: 'ckb-l4_3-e1', lessonId: 'ckb-l4_3', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'germ', questionEn: 'What does this word mean?', options: ['hot', 'cold', 'new', 'old'], correctAnswer: 'hot', questionTr: 'Bu kelime ne demek?', optionsTr: ['sıcak', 'soğuk', 'yeni', 'eski'], correctAnswerTr: 'sıcak', order: 1 },
   { id: 'ckb-l4_3-e2', lessonId: 'ckb-l4_3', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'cwan', questionEn: 'What does this word mean?', options: ['pretty, beautiful', 'pure, clean', 'soft', 'new'], correctAnswer: 'pretty, beautiful', questionTr: 'Bu kelime ne demek?', optionsTr: ['güzel', 'saf, temiz', 'yumuşak', 'yeni'], correctAnswerTr: 'güzel', order: 2 },
@@ -142,7 +142,7 @@ export const CKB_L6_1: SoraniExercise[] = [
 ];
 
 // ckb-l6_2 Tens & Weekdays: bîst, sî, çil, penca, sed, hezar | şemme, yekşemme,
-// dûşemme, sêşemme, çwarşemme, pêncşemme, cume
+// dûşemme, sêşemme, çwarşemme, pêncşemme, heynî
 export const CKB_L6_2: SoraniExercise[] = [
   { id: 'ckb-l6_2-e1', lessonId: 'ckb-l6_2', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'bîst', questionEn: 'What does this word mean?', options: ['twenty', 'thirty', 'forty', 'fifty'], correctAnswer: 'twenty', questionTr: 'Bu kelime ne demek?', optionsTr: ['yirmi', 'otuz', 'kırk', 'elli'], correctAnswerTr: 'yirmi', order: 1 },
   { id: 'ckb-l6_2-e2', lessonId: 'ckb-l6_2', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'hezar', questionEn: 'What does this word mean?', options: ['thousand', 'hundred', 'fifty', 'forty'], correctAnswer: 'thousand', questionTr: 'Bu kelime ne demek?', optionsTr: ['bin', 'yüz', 'elli', 'kırk'], correctAnswerTr: 'bin', order: 2 },
@@ -151,26 +151,26 @@ export const CKB_L6_2: SoraniExercise[] = [
   { id: 'ckb-l6_2-e5', lessonId: 'ckb-l6_2', type: 'writing', answerIn: 'ckb', questionEn: 'Write "forty" in Sorani.', correctAnswer: 'çil', questionTr: '"kırk" kelimesini Soranca yaz.', order: 5 },
   { id: 'ckb-l6_2-e6', lessonId: 'ckb-l6_2', type: 'translation', answerIn: 'ckb', questionEn: 'Write "fifty" in Sorani.', correctAnswer: 'penca', questionTr: '"elli" kelimesini Soranca yaz.', order: 6 },
   { id: 'ckb-l6_2-e7', lessonId: 'ckb-l6_2', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'şemme', en: 'Saturday', tr: 'cumartesi' }, { ku: 'yekşemme', en: 'Sunday', tr: 'pazar' }, { ku: 'dûşemme', en: 'Monday', tr: 'pazartesi' }, { ku: 'sêşemme', en: 'Tuesday', tr: 'salı' }], explanation: 'Sunday to Thursday are a number in front of the word for Saturday: one for Sunday, two for Monday, and so on up to five.', explanationTr: 'Pazardan perşembeye kadar günler, cumartesi kelimesinin önüne gelen bir sayıdır: pazar için bir, pazartesi için iki, böyle beşe kadar.', order: 7 },
-  { id: 'ckb-l6_2-e8', lessonId: 'ckb-l6_2', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'çwarşemme', en: 'Wednesday', tr: 'çarşamba' }, { ku: 'pêncşemme', en: 'Thursday', tr: 'perşembe' }, { ku: 'cume', en: 'Friday', tr: 'cuma' }, { ku: 'şemme', en: 'Saturday', tr: 'cumartesi' }], order: 8 },
-  { id: 'ckb-l6_2-e9', lessonId: 'ckb-l6_2', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "Friday" in Sorani?', options: ['cume', 'şemme', 'yekşemme', 'pêncşemme'], correctAnswer: 'cume', questionTr: '"cuma" Soranca nasıl denir?', order: 9 },
+  { id: 'ckb-l6_2-e8', lessonId: 'ckb-l6_2', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'çwarşemme', en: 'Wednesday', tr: 'çarşamba' }, { ku: 'pêncşemme', en: 'Thursday', tr: 'perşembe' }, { ku: 'heynî', en: 'Friday', tr: 'cuma' }, { ku: 'şemme', en: 'Saturday', tr: 'cumartesi' }], order: 8 },
+  { id: 'ckb-l6_2-e9', lessonId: 'ckb-l6_2', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "Friday" in Sorani?', options: ['heynî', 'şemme', 'yekşemme', 'pêncşemme'], correctAnswer: 'heynî', questionTr: '"cuma" Soranca nasıl denir?', order: 9 },
 ];
 
 // ckb-l6_3 Days & Times of Day: roj, şew, hefte, sall, seat, beyanî, êware,
-// êsta, imrro, dwênê, zû, direng, hemîşe
+// êsta, emrro, dwênê, zû, direng, hemîşe
 export const CKB_L6_3: SoraniExercise[] = [
   { id: 'ckb-l6_3-e1', lessonId: 'ckb-l6_3', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'roj', questionEn: 'What does this word mean?', options: ['day', 'night', 'week', 'year'], correctAnswer: 'day', questionTr: 'Bu kelime ne demek?', optionsTr: ['gün', 'gece', 'hafta', 'yıl'], correctAnswerTr: 'gün', order: 1 },
   { id: 'ckb-l6_3-e2', lessonId: 'ckb-l6_3', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'beyanî', questionEn: 'What does this word mean?', options: ['morning', 'evening', 'night', 'today'], correctAnswer: 'morning', questionTr: 'Bu kelime ne demek?', optionsTr: ['sabah', 'akşam', 'gece', 'bugün'], correctAnswerTr: 'sabah', order: 2 },
-  { id: 'ckb-l6_3-e3', lessonId: 'ckb-l6_3', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "now" in Sorani?', options: ['êsta', 'imrro', 'dwênê', 'hemîşe'], correctAnswer: 'êsta', questionTr: '"şimdi" Soranca nasıl denir?', order: 3 },
-  { id: 'ckb-l6_3-e4', lessonId: 'ckb-l6_3', type: 'true_false', answerIn: 'bridge', questionKu: 'direng', questionEn: 'Does this word mean "early, soon"?', correctAnswer: 'False', explanation: 'It means "late".', questionTr: 'Bu kelime "erken, yakında" demek mi?', explanationTr: '"Geç" demek.', order: 4 },
+  { id: 'ckb-l6_3-e3', lessonId: 'ckb-l6_3', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "now" in Sorani?', options: ['êsta', 'emrro', 'dwênê', 'hemîşe'], correctAnswer: 'êsta', questionTr: '"şimdi" Soranca nasıl denir?', order: 3 },
+  { id: 'ckb-l6_3-e4', lessonId: 'ckb-l6_3', type: 'true_false', answerIn: 'bridge', questionKu: 'direng', questionEn: 'Does this word mean "early, soon"?', correctAnswer: 'False', explanation: 'It means "late".', questionTr: 'Bu kelime "erken, çabuk" demek mi?', explanationTr: '"Geç" demek.', order: 4 },
   { id: 'ckb-l6_3-e5', lessonId: 'ckb-l6_3', type: 'writing', answerIn: 'ckb', questionEn: 'Write "week" in Sorani.', correctAnswer: 'hefte', questionTr: '"hafta" kelimesini Soranca yaz.', order: 5 },
   { id: 'ckb-l6_3-e6', lessonId: 'ckb-l6_3', type: 'translation', answerIn: 'ckb', questionEn: 'Write "yesterday" in Sorani.', correctAnswer: 'dwênê', questionTr: '"dün" kelimesini Soranca yaz.', order: 6 },
-  { id: 'ckb-l6_3-e7', lessonId: 'ckb-l6_3', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'êware', en: 'evening', tr: 'akşam' }, { ku: 'imrro', en: 'today', tr: 'bugün' }, { ku: 'zû', en: 'early, soon', tr: 'erken, yakında' }, { ku: 'şew', en: 'night', tr: 'gece' }], order: 7 },
+  { id: 'ckb-l6_3-e7', lessonId: 'ckb-l6_3', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'êware', en: 'evening', tr: 'akşam' }, { ku: 'emrro', en: 'today', tr: 'bugün' }, { ku: 'zû', en: 'early, soon', tr: 'erken, çabuk' }, { ku: 'şew', en: 'night', tr: 'gece' }], order: 7 },
 ];
 
 // ckb-l6_4 Review: Numbers & Time, across all 36 words of the unit
 export const CKB_L6_4: SoraniExercise[] = [
   { id: 'ckb-l6_4-e1', lessonId: 'ckb-l6_4', type: 'match_pairs', answerIn: 'bridge', questionEn: 'Match each word to its meaning.', questionTr: 'Her kelimeyi anlamıyla eşleştir.', correctAnswer: '', pairs: [{ ku: 'yek', en: 'one', tr: 'bir' }, { ku: 'sê', en: 'three', tr: 'üç' }, { ku: 'de', en: 'ten', tr: 'on' }, { ku: 'sed', en: 'hundred', tr: 'yüz (sayı)' }], order: 1 },
-  { id: 'ckb-l6_4-e2', lessonId: 'ckb-l6_4', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'hemîşe', questionEn: 'What does this word mean?', options: ['always', 'now', 'late', 'early, soon'], correctAnswer: 'always', questionTr: 'Bu kelime ne demek?', optionsTr: ['her zaman', 'şimdi', 'geç', 'erken, yakında'], correctAnswerTr: 'her zaman', order: 2 },
+  { id: 'ckb-l6_4-e2', lessonId: 'ckb-l6_4', type: 'multiple_choice', answerIn: 'bridge', questionKu: 'hemîşe', questionEn: 'What does this word mean?', options: ['always', 'now', 'late', 'early, soon'], correctAnswer: 'always', questionTr: 'Bu kelime ne demek?', optionsTr: ['her zaman', 'şimdi', 'geç', 'erken, çabuk'], correctAnswerTr: 'her zaman', order: 2 },
   { id: 'ckb-l6_4-e3', lessonId: 'ckb-l6_4', type: 'multiple_choice', answerIn: 'ckb', questionEn: 'How do you say "night" in Sorani?', options: ['şew', 'roj', 'sall', 'hefte'], correctAnswer: 'şew', questionTr: '"gece" Soranca nasıl denir?', order: 3 },
   { id: 'ckb-l6_4-e4', lessonId: 'ckb-l6_4', type: 'true_false', answerIn: 'bridge', questionKu: 'çwar', questionEn: 'Does this word mean "four"?', correctAnswer: 'True', questionTr: 'Bu kelime "dört" demek mi?', order: 4 },
   { id: 'ckb-l6_4-e5', lessonId: 'ckb-l6_4', type: 'writing', answerIn: 'ckb', questionEn: 'Write "year" in Sorani.', correctAnswer: 'sall', questionTr: '"yıl" kelimesini Soranca yaz.', explanation: DARK_L.en, explanationTr: DARK_L.tr, order: 5 },

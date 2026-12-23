@@ -149,10 +149,9 @@ describe('Sorani questions', () => {
 
   it('never ask for a spelling the dictionaries do not bear out', () => {
     const doubtful = CKB_VOCABULARY.filter((w) => w.awaitingReview !== undefined).map((w) => w.wordKu);
-    expect(doubtful).toEqual(['cwan']);
+    expect(doubtful).toEqual([]);
     expect(exercises.filter(isTyped).filter((ex) => list(ex.correctAnswer).some((a) => doubtful.includes(a))).map((ex) => ex.id)).toEqual([]);
-    expect(content.isAwaitingReview(wordOf('cwan')!.id)).toBe(true);
-    expect(content.isAwaitingReview(wordOf('nan')!.id)).toBe(false);
+    expect(CKB_VOCABULARY.filter((w) => content.isAwaitingReview(w.id))).toEqual([]);
   });
 
   it('do not give the answer away as the only option with two meanings', () => {
@@ -213,6 +212,10 @@ describe('words the dictionaries and the grammar write differently', () => {
     const taught = {
       'ckb-v094': 'kitêb', 'ckb-v107': 'defter', 'ckb-v102': 'kewçik', 'ckb-v093': 'kursî', 'ckb-v127': 'nerm',
       'ckb-v123': 'kon', 'ckb-v070': 'bakûr', 'ckb-v071': 'başûr', 'ckb-v236': 'çîrok', 'ckb-v148': 'penîr',
+      'ckb-v010': 'xêzan', 'ckb-v008': 'mindall', 'ckb-v089': 'jûr', 'ckb-v142': 'pêllaw', 'ckb-v274': 'pantoll',
+      'ckb-v153': 'mîwe', 'ckb-v130': 'supas', 'ckb-v194': 'emrro', 'ckb-v271': 'heynî', 'ckb-v181': 'danîştin',
+      'ckb-v273': 'xwêndinewe', 'ckb-v204': 'bêdeng', 'ckb-v209': 'çermeserî', 'ckb-v225': 'wane', 'ckb-v231': 'zanko',
+      'ckb-v246': 'boçî',
     };
     expect(Object.keys(taught).map((id) => content.getVocabById(id)?.wordKu)).toEqual(Object.values(taught));
   });
@@ -243,7 +246,7 @@ describe('words the dictionaries and the grammar write differently', () => {
   });
 
   it('name dictionaries that can be opened, and match their Arabic-script headword', () => {
-    // Dictionaries write the h with ه and this app with ھ; both are the same letter of the alphabet.
+    // Wiktionary writes the h with ھ, the other dictionaries and this app with ه; both are the same letter of the alphabet.
     const plain = (s: string) => s.normalize('NFC').replace(/ھ/g, 'ه');
     for (const word of CKB_VOCABULARY.filter((w) => w.dict)) {
       for (const ref of word.dict!) {
@@ -296,43 +299,45 @@ describe('ll and rr', () => {
 const ATTESTED = `
   sllaw سڵاو; awell ئاوەڵ; dost دۆست; mîwan میوان; erê ئەرێ; ne نە; baş باش; naw ناو;
   bawk باوک; dayk دایک; bira برا; xwişk خوشک; kurr کوڕ; kiç کچ; jin ژن; kes کەس;
-  binemalle بنەماڵە; mam مام; law لاو; netewe نەتەوە; xellk خەڵک; newe نەوە; ser سەر; dill دڵ;
+  xêzan خێزان; mindall منداڵ; mam مام; law لاو; netewe نەتەوە; xellk خەڵک; newe نەوە; ser سەر; dill دڵ;
   çaw چاو; dest دەست; pê پێ; dem دەم; gwê گوێ; lût لووت; leş لەش; rû ڕوو; mil مل; şan شان;
   nexoş نەخۆش; sax ساغ; birîn برین; derman دەرمان; êş ئێش; xwên خوێن; mall ماڵ; derga دەرگا;
   pencere پەنجەرە; mêz مێز; kitêb کتێب; çira چرا; dîwar دیوار; qellem قەڵەم; kaxez کاغەز;
   agir ئاگر; çeqo چەقۆ; çingall چنگاڵ; lîwan لیوان; defter دەفتەر; berg بەرگ; kiras کراس;
-  kewş کەوش; nan نان; aw ئاو; goşt گۆشت; mast ماست; xorak خۆراک; şîr شیر; gull گوڵ; ron ڕۆن;
-  xwê خوێ; hengwîn ھەنگوین; çêşt چێشت; hêlke ھێلکە; çiya چیا; çom چۆم; dar دار; befr بەفر;
+  pêllaw پێڵاو; nan نان; aw ئاو; goşt گۆشت; mast ماست; xorak خۆراک; şîr شیر; gull گوڵ; ron ڕۆن;
+  xwê خوێ; hengwîn هەنگوین; çêşt چێشت; hêlke هێلکە; çiya چیا; çom چۆم; dar دار; befr بەفر;
   baran باران; ba با; xor خۆر; mang مانگ; estêre ئەستێرە; zewî زەوی; berd بەرد; xak خاک;
-  behar بەھار; hawîn ھاوین; payiz پایز; zistan زستان; asman ئاسمان; hewr ھەور; gurg گورگ;
+  behar بەهار; hawîn هاوین; payiz پایز; zistan زستان; asman ئاسمان; hewr هەور; gurg گورگ;
   seg سەگ; merr مەڕ; bizin بزن; esp ئەسپ; ballinde باڵندە; mar مار; pişîle پشیلە; rêwî ڕێوی;
   ker کەر; manga مانگا; mirîşk مریشک; wiştir وشتر; sûr سوور; reş ڕەش; sewz سەوز; zerd زەرد;
   spî سپی; şîn شین; gewre گەورە; biçûk بچووک; germ گەرم; sard سارد; berz بەرز; qûll قووڵ;
   dirêj درێژ; kurt کورت; nwê نوێ; kon کۆن; pak پاک; cwan جوان; giran گران; yek یەک; dû دوو;
-  sê سێ; çwar چوار; pênc پێنج; şeş شەش; hewt حەوت; heşt ھەشت; no نۆ; de دە; bîst بیست; sî سی;
-  çil چل; sed سەد; hezar ھەزار; roj ڕۆژ; şew شەو; hefte ھەفتە; sall ساڵ; seat سەعات;
-  beyanî بەیانی; êware ئێوارە; êsta ئێستا; dwênê دوێنێ; zû زوو; direng درەنگ; hemîşe ھەمیشە;
-  şemme شەممە; çûn چوون; hatin ھاتن; dîtin دیتن; xwardin خواردن; xwardinewe خواردنەوە;
+  sê سێ; çwar چوار; pênc پێنج; şeş شەش; hewt حەوت; heşt هەشت; no نۆ; de دە; bîst بیست; sî سی;
+  çil چل; sed سەد; hezar هەزار; roj ڕۆژ; şew شەو; hefte هەفتە; sall ساڵ; seat سەعات;
+  beyanî بەیانی; êware ئێوارە; êsta ئێستا; dwênê دوێنێ; zû زوو; direng درەنگ; hemîşe هەمیشە;
+  şemme شەممە; çûn چوون; hatin هاتن; dîtin دیتن; xwardin خواردن; xwardinewe خواردنەوە;
   zanîn زانین; wîstin ویستن; kirdin کردن; man مان; bûn بوون; dan دان; girtin گرتن;
   nûsîn نووسین; bîstin بیستن; twanîn توانین; kirdinewe کردنەوە; mirdin مردن; jiyan ژیان;
-  kewtin کەوتن; nîştin نیشتن; tirsan ترسان; gerran گەڕان; xwêndin خوێندن; birsî برسی;
-  mandû ماندوو; tûrre تووڕە; xamoş خامۆش; ewîn ئەوین; hîwa ھیوا; derd دەرد;
-  çermeserê چەرمەسەرێ; şar شار; gund گوند; willat وڵات; qutabxane قوتابخانە;
+  kewtin کەوتن; danîştin دانیشتن; tirsan ترسان; gerran گەڕان; xwêndinewe خوێندنەوە; birsî برسی;
+  mandû ماندوو; tûrre تووڕە; bêdeng بێدەنگ; ewîn ئەوین; hîwa هیوا; derd دەرد;
+  çermeserî چەرمەسەری; şar شار; gund گوند; willat وڵات; qutabxane قوتابخانە;
   kurdistan کوردستان; şeqam شەقام; dûr دوور; nizîk نزیک; minare منارە; mamosta مامۆستا;
-  qutabî قوتابی; ziman زمان; newroz نەورۆز; hellperrkê ھەڵپەڕکێ; goranî گۆرانی; azadî ئازادی;
+  qutabî قوتابی; ziman زمان; newroz نەورۆز; hellperrkê هەڵپەڕکێ; goranî گۆرانی; azadî ئازادی;
   kurd کورد; kurdî کوردی; mêjû مێژوو; edebiyat ئەدەبیات; ew ئەو; çi چی; kê کێ; çon چۆن; ke کە;
-  bellam بەڵام; be بە; le لە; hemû ھەموو; min من; to تۆ; ême ئێمە; êwe ئێوە; ewan ئەوان;
+  bellam بەڵام; be بە; le لە; hemû هەموو; min من; to تۆ; ême ئێمە; êwe ئێوە; ewan ئەوان;
   penîr پەنیر; gwêreke گوێرەکە; mêrûle مێروولە; bakûr باکوور; başûr باشوور; çîrok چیرۆک; şorriş شۆڕش;
   nerm نەرم; kewçik کەوچک; kursî کورسی; gutin گوتن; şitin شتن; demerqopan دەمەرقۆپان; xoşhall خۆشحاڵ;
-  pertûk پەرتووک; şerwall شەرواڵ; kollan کۆڵان`;
+  pertûk پەرتووک; pantoll پانتۆڵ; kollan کۆڵان;
+  heynî هەینی; jûr ژوور; zanko زانکۆ; wane وانە; supas سوپاس; mîwe میوە; emrro ئەمڕۆ; boçî بۆچی`;
 
-// Found in the dictionaries at lex.vejin.net or in Wiktionary, where the letter
-// rules alone give something else.
+// Found in the dictionaries at lex.vejin.net, in Wiktionary or, for qise-kirdin,
+// in the school books, where the letter rules alone give something else.
 const CORRECTED: Record<string, string> = {
   'roj baş': 'ڕۆژباش',
   hewşe: 'حەوشە',
   'xoş-wîstin': 'خۆشویستن',
   'fêr-bûn': 'فێربوون',
+  'qise-kirdin': 'قسەکردن',
 };
 
 describe('the Arabic-script forms', () => {
@@ -350,12 +355,13 @@ describe('the Arabic-script forms', () => {
     }
   });
 
-  it('stand on every card, also under a Latin spelling that waits for a speaker', () => {
+  it('stand on every card', () => {
     for (const lesson of lessons) {
       expect(getCkbLessonTeachCards(lesson.id).filter((c) => !c.arab).map((c) => c.ku)).toEqual([]);
     }
     const card = lessons.flatMap((l) => getCkbLessonTeachCards(l.id)).find((c) => c.ku === 'cwan');
-    expect(card).toMatchObject({ awaitingReview: true, arab: 'جوان' });
+    expect(card).toMatchObject({ arab: 'جوان' });
+    expect(card!.awaitingReview).toBeFalsy();
   });
 
   it('reach the screens through the track, and only the Sorani one', () => {
@@ -366,7 +372,7 @@ describe('the Arabic-script forms', () => {
   });
 
   it('use Sorani letters only, and an unknown character is refused', () => {
-    const letters = /^[ئابپتجچحخدرڕزژسشعغفڤقکگلڵمنھەوۆیێ ]+$/;
+    const letters = /^[ئابپتجچحخدرڕزژسشعغفڤقکگلڵمنهەوۆیێ ]+$/;
     expect(CKB_VOCABULARY.map((w) => arabicForm(w)).filter((a) => !letters.test(a))).toEqual([]);
     expect(() => toArabicScript('x')).toThrow(/no rule/);
   });

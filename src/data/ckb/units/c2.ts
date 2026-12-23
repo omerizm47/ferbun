@@ -63,7 +63,7 @@ export const CKB_C2_UNITS: SoraniUnit[] = [
   //  ckb-l5_3  nature  befr, baran, ba, xor, mang, estêre, hewr, behar, hawîn, payiz, zistan
   //  ckb-l5_4  review, all 35
   {
-    id: 'ckb-u5', courseId: 'ckb-c2', title: 'Nature & Animals', titleKu: 'siruşt u canewer',
+    id: 'ckb-u5', courseId: 'ckb-c2', title: 'Nature & Animals', titleKu: 'siruşt u ajell',
     description: 'The land, the sky, the seasons, and the animals that live among them',
     titleTr: 'Doğa & Hayvanlar',
     descriptionTr: 'Kara, gökyüzü, mevsimler ve aralarında yaşayan hayvanlar',
@@ -71,7 +71,8 @@ export const CKB_C2_UNITS: SoraniUnit[] = [
     titleOrigin: 'authored',
     titleNote:
       'Composed for this app from the two theme labels the unit covers, siruşt "nature" (THK06:228, sirusht) ' +
-      'and canewer "animal" (THK06:193, jânawar), joined by u "and" (THK06:234).',
+      'and ajell "animal", joined by u "and" (THK06:234). ajell is not in the glossary; the animals theme in ' +
+      '../vocabulary.ts names the dictionaries it comes from.',
     lessons: [
       {
         id: 'ckb-l5_1', unitId: 'ckb-u5', title: 'Land & Sky', titleKu: 'siruşt',
@@ -79,9 +80,14 @@ export const CKB_C2_UNITS: SoraniUnit[] = [
         titleOrigin: 'cited', src: 'THK06:228', from: 'sirusht',
       },
       {
-        id: 'ckb-l5_2', unitId: 'ckb-u5', title: 'Animals', titleKu: 'canewer',
+        id: 'ckb-l5_2', unitId: 'ckb-u5', title: 'Animals', titleKu: 'ajell',
         titleTr: 'Hayvanlar', type: 'vocab', order: 2, xpReward: 10, exercises: CKB_L5_2,
-        titleOrigin: 'cited', src: 'THK06:193', from: 'jânawar',
+        titleOrigin: 'authored',
+        titleNote:
+          'The word the English-Kurdish dictionaries Kurdistanica and Zhyan and the school books have for an ' +
+          'animal, ئاژەڵ; Wahby and Edmonds, Xall and Henbane Borîne have it only for flocks or livestock. The ' +
+          'glossary has only jânawar (THK06:193), which most dictionaries give as a wild beast. The animals theme in ../vocabulary.ts ' +
+          'names them.',
       },
       {
         id: 'ckb-l5_3', unitId: 'ckb-u5', title: 'Weather & Seasons', titleKu: 'befr u baran',
@@ -102,8 +108,8 @@ export const CKB_C2_UNITS: SoraniUnit[] = [
   // numbers (16) + time (20). 36 words. The days of the week sit with the
   // numbers because five of them are a number and the word for Saturday.
   //  ckb-l6_1  numbers  yek, dû, sê, çwar, pênc, şeş, hewt, heşt, no, de
-  //  ckb-l6_2  numbers + time  bîst, sî, çil, penca, sed, hezar | şemme, yekşemme, dûşemme, sêşemme, çwarşemme, pêncşemme, cume
-  //  ckb-l6_3  time  roj, şew, hefte, sall, seat, beyanî, êware, êsta, imrro, dwênê, zû, direng, hemîşe
+  //  ckb-l6_2  numbers + time  bîst, sî, çil, penca, sed, hezar | şemme, yekşemme, dûşemme, sêşemme, çwarşemme, pêncşemme, heynî
+  //  ckb-l6_3  time  roj, şew, hefte, sall, seat, beyanî, êware, êsta, emrro, dwênê, zû, direng, hemîşe
   //  ckb-l6_4  review, all 36
   {
     id: 'ckb-u6', courseId: 'ckb-c2', title: 'Numbers & Time', titleKu: 'jimare u kat',

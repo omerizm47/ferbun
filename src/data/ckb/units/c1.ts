@@ -12,9 +12,9 @@ import type { SoraniUnit } from '../courses';
 
 export const CKB_C1_UNITS: SoraniUnit[] = [
   // greetings (13) + function (19). 32 words.
-  //  ckb-l1_1  greetings  sllaw, spas, baş, awell, dost, mîwan, xatir, roj baş, êwaret baş, çonî, naw
+  //  ckb-l1_1  greetings  sllaw, supas, baş, awell, dost, mîwan, xatir, roj baş, êwaret baş, çonî, naw
   //  ckb-l1_2  greetings + function  erê, ne | zor, tenha, hemû, u, bellam, min, to, ême, êwe, ewan
-  //  ckb-l1_3  function  eme, ew, çi, kê, bo çi, çon, ke, be, le
+  //  ckb-l1_3  function  eme, ew, çi, kê, boçî, çon, ke, be, le
   //  ckb-l1_4  review, all 32
   {
     id: 'ckb-u1', courseId: 'ckb-c1', title: 'Greetings & Basics', titleKu: 'sllaw',
@@ -56,17 +56,16 @@ export const CKB_C1_UNITS: SoraniUnit[] = [
   },
   // family (16). 16 words.
   //  ckb-l2_1  family  bawk, dayk, bira, xwişk, mam
-  //  ckb-l2_2  family  kurr, kiç, minall, law, newe, pîremêrd
-  //  ckb-l2_3  family  binemalle, jin, kes, xellk, netewe
+  //  ckb-l2_2  family  kurr, kiç, mindall, law, newe, pîremêrd
+  //  ckb-l2_3  family  xêzan, jin, kes, xellk, netewe
   //  ckb-l2_4  review, all 16
   {
-    id: 'ckb-u2', courseId: 'ckb-c1', title: 'People & Family', titleKu: 'binemalle',
+    id: 'ckb-u2', courseId: 'ckb-c1', title: 'People & Family', titleKu: 'xêzan',
     description: 'Family members, the people around them, and the words for a people',
     titleTr: 'İnsanlar & Aile',
     descriptionTr: 'Aile üyeleri, çevrelerindeki insanlar ve bir halkı adlandıran kelimeler',
     icon: 'people-outline', order: 2,
-    titleOrigin: 'cited', src: 'THK06:171', from: 'binamâła',
-    fromNote: 'p. 171 prints this as the tilde sub-entry ~amâł(a) under the headword bin, with the final a optional.',
+    titleOrigin: 'cited', src: 'THK06:197', from: 'khezân',
     lessons: [
       {
         id: 'ckb-l2_1', unitId: 'ckb-u2', title: 'Parents & Siblings', titleKu: 'bawk u dayk',
@@ -78,9 +77,9 @@ export const CKB_C1_UNITS: SoraniUnit[] = [
           'and this title inherits it: the pages read bâwik and dâyik.',
       },
       {
-        id: 'ckb-l2_2', unitId: 'ckb-u2', title: 'Children & Young People', titleKu: 'minall',
+        id: 'ckb-l2_2', unitId: 'ckb-u2', title: 'Children & Young People', titleKu: 'mindall',
         titleTr: 'Çocuklar & Gençler', type: 'vocab', order: 2, xpReward: 10, exercises: CKB_L2_2,
-        titleOrigin: 'cited', src: 'THK06:207', from: 'minâł',
+        titleOrigin: 'cited', src: 'THK06:207', from: 'mindâł',
       },
       {
         id: 'ckb-l2_3', unitId: 'ckb-u2', title: 'People & Nation', titleKu: 'xellk',
@@ -96,8 +95,8 @@ export const CKB_C1_UNITS: SoraniUnit[] = [
   },
   // food (15) + home (20). 35 words, the heaviest unit in the tree.
   //  ckb-l3_1  food  nan, aw, çay, şîr, mast, penîr, xorak, çêşt
-  //  ckb-l3_2  food + home  goşt, hêlke, xwê, ron, hengwîn, mêwe, gull | mêz, kewçik, çeqo, çingall, fincan, lîwan
-  //  ckb-l3_3  home  mall, hode, derga, pencere, dîwar, ban, hewşe, kursî, çira, agir, kitêb, defter, qellem, kaxez
+  //  ckb-l3_2  food + home  goşt, hêlke, xwê, ron, hengwîn, mîwe, gull | mêz, kewçik, çeqo, çingall, fincan, lîwan
+  //  ckb-l3_3  home  mall, jûr, derga, pencere, dîwar, ban, hewşe, kursî, çira, agir, kitêb, defter, qellem, kaxez
   //  ckb-l3_4  review, all 35
   {
     id: 'ckb-u3', courseId: 'ckb-c1', title: 'Everyday Words', titleKu: 'xorak u mall',

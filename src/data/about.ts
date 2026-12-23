@@ -30,15 +30,28 @@ const inReadingOrder = (author: string): string =>
 /**
  * The works the content names as its sources: the Kurmanji glossary in
  * data/vocabulary.ts, the Sorani citations and dictionaries declared in
- * data/sources.ts, and the sites used in data/ckb/arabic-script.ts. A dictionary
- * declared there is credited by itself. Add any other work here when content
- * starts to cite it.
+ * data/sources.ts, the works the notes under data/ckb name, and the sites used in
+ * data/ckb/arabic-script.ts. A dictionary declared there is credited by itself.
+ * The Kurmanji reference works below settled forms the glossary left open. Add
+ * any other work here when content starts to cite it.
  */
 export const CREDITS: Credit[] = [
   {
     title: 'Kurmanji Kurdish: A Reference Grammar with Selected Readings',
     author: 'W. M. Thackston',
     use: { en: 'Kurmanji words and grammar', tr: 'Kurmancca kelimeler ve dil bilgisi' },
+  },
+  { title: 'Kurdish-English Dictionary', author: 'Michael L. Chyet', use: { en: 'Kurmanji words and spelling', tr: 'Kurmancca kelimeler ve yazımları' } },
+  { title: 'Ferhenga Kurdî-Tirkî', author: 'Zana Farqînî', use: { en: 'Kurmanji words and spelling', tr: 'Kurmancca kelimeler ve yazımları' } },
+  {
+    title: 'Learn Kurdish: A Multi-level Course in Kurmanji',
+    author: 'Baran Rizgar',
+    use: { en: 'Kurmanji words and grammar', tr: 'Kurmancca kelimeler ve dil bilgisi' },
+  },
+  {
+    title: 'Kürtçe Dilbilgisi',
+    author: 'C. Bedir Khan, R. Lescot',
+    use: { en: 'Kurmanji grammar', tr: 'Kurmancca dil bilgisi' },
   },
   {
     title: SOURCES.THK06.title,
@@ -51,6 +64,22 @@ export const CREDITS: Credit[] = [
     author: inReadingOrder(d.author),
     use: { en: 'Sorani words and spelling', tr: 'Soranca kelimeler ve yazımları' },
   })),
+  {
+    title: 'A Kurdish Grammar: Descriptive Analysis of the Kurdish of Sulaimaniya',
+    author: 'E. N. McCarus',
+    use: { en: 'Sorani words and spelling', tr: 'Soranca kelimeler ve yazımları' },
+  },
+  { title: 'A Kurdish-English Dictionary: Dialect of Sulaimania, Iraq', author: 'E. N. McCarus', use: { en: 'Sorani words and spelling', tr: 'Soranca kelimeler ve yazımları' } },
+  { title: 'Kurdistanica', author: 'Ali Jawshani', use: { en: 'Sorani words', tr: 'Soranca kelimeler' } },
+  { title: 'Zhyan', author: 'Abdollah AbdollahZadeh', use: { en: 'Sorani words', tr: 'Soranca kelimeler' } },
+  { title: 'Kurdish Basic Course', author: 'J. J. Abdulla, E. N. McCarus', use: { en: 'Sorani grammar', tr: 'Soranca dil bilgisi' } },
+  { title: 'Kurdish Dialect Studies', author: 'D. N. MacKenzie', use: { en: 'Sorani grammar', tr: 'Soranca dil bilgisi' } },
+  { title: 'Zanko Dictionary English-Kurdish', author: 'Khalid Muhammad Omar', use: { en: 'Sorani words and spelling', tr: 'Soranca kelimeler ve yazımları' } },
+  {
+    title: 'Kurdish Textbooks Corpus',
+    author: 'School books of the Ministry of Education, Kurdistan Region',
+    use: { en: 'Sorani words and spelling', tr: 'Soranca kelimeler ve yazımları' },
+  },
   {
     title: 'Wiktionary',
     use: {

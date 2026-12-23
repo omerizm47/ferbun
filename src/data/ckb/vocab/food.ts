@@ -10,16 +10,17 @@
 // rejected for each, so a gap reads as a decision.
 //
 // This is the widest theme in the corpus and the one with the best hit rate:
-// most of the fifteen are bare single-word entries, and eight of them convert
-// to the Kurmanji form letter for letter (nan, aw, çay, goşt, mast, şîr, mêwe,
-// xwê), which is the closest the two dialects come anywhere in this data.
+// most of the fifteen are bare single-word entries, and seven of them convert
+// to the Kurmanji form letter for letter (nan, çay, goşt, penîr, mast, şîr, xwê),
+// which is the closest the two dialects come anywhere in this data.
 //
 // FOUR CHOICES BETWEEN RIVAL HEADWORDS. Thackston glosses more than one word
 // with the sense the slot wants and says nothing about which a beginner should
 // meet first. Each pick is editorial and each needs a speaker's confirmation:
 //  - fruit: mewa (p. 207) over samar (p. 222, "fruit"), barham (p. 169,
 //    "fruit, produce") and the second sense of bar (p. 168, "(2) fruit,
-//    produce"). mewa converts to mêwe, exactly the Kurmanji slot's form.
+//    produce"). The page has mewa; Xall heads میوە and the school books write it, so
+//    the card has mîwe, and mêwe is accepted when typed.
 //  - egg: helka (p. 191, a bare "egg") over khâya (p. 197, "egg; testicle").
 //  - cheese: the paner of p. 212, a bare "cheese", in the spelling the
 //    dictionaries lead with, penîr. hîz (p. 192) mentions cheese but is "skein,
@@ -33,7 +34,7 @@
 //    sugar", where qand is not a headword of its own; the qand- on p. 217 is
 //    qandin, "to uproot, dig up", an unrelated verb. Lifting qand out of
 //    another word's sub-entry would be reading a headword into the page.
-//  - breakfast (Kurmanji taşt): the only breakfast in the volume is inside
+//  - breakfast (Kurmanji taştê): the only breakfast in the volume is inside
 //    teshu's sub-entry at p. 232, "~-kirdin to make a pile; to have breakfast",
 //    where the headword teshu is "pile, heap". The breakfast sense belongs to
 //    the compound verb, not to the noun, and there is no noun to teach.
@@ -53,11 +54,11 @@
 //    alone; the verb is khwârdin, a different headword, and this theme teaches
 //    nouns.
 //
-// ONE WIDENED GLOSS. chesht (p. 175) is "lunch", and so is چێشت in Wiktionary. The
-// Sorani dictionaries have cooked food, any meal of it, so the card says both.
-// It says "food" with the cooking in brackets, not "cooked meal": Word Marathon
-// tells meanings apart by their words, and would offer xorak's "food" as a wrong
-// meaning of çêşt.
+// ONE GLOSS THAT IS NOT THACKSTON'S. chesht (p. 175) is "lunch" with him. Wahby and
+// Edmonds, Xall and Merdox have cooked food, McCarus has "food, viands", and lunch
+// is nanî nîwerro, so the lunch is not taught. The card says "food" with the cooking
+// in brackets, not "cooked meal": Word Marathon tells meanings apart by their words,
+// and would offer xorak's "food" as a wrong meaning of çêşt.
 //
 // ONE TRIMMED GLOSS. shîr (p. 227) is glossed "milk; sword". Only the milk is
 // taught: a card that put a sword on the back of a milk word would teach a
@@ -107,7 +108,13 @@ export const CKB_FOOD: SoraniVocabWord[] = [
   // wordTr trimmed from the Kurmanji 'çiçek; gül': the rose is Thackston's
   // sub-entry ~ a sûr, not the headword this entry cites.
   { id: 'ckb-v152', wordKu: 'gull', wordEn: 'flower', wordTr: 'çiçek', partOfSpeech: 'noun', theme: 'food', src: 'THK06:187', from: 'guł' },
-  { id: 'ckb-v153', wordKu: 'mêwe', wordEn: 'fruit', wordTr: 'meyve', partOfSpeech: 'noun', theme: 'food', src: 'THK06:207', from: 'mewa' },
+  {
+    id: 'ckb-v153', wordKu: 'mîwe', wordEn: 'fruit', wordTr: 'meyve', partOfSpeech: 'noun', theme: 'food', src: 'THK06:207',
+    from: 'mîwa', printed: 'mewa',
+    fromNote: 'p. 207 transcribes the word mewa. Xall heads it میوە, which is mîwe, and the school books write it so.',
+    dict: ['XALL:میوە'],
+    alsoKu: ['mêwe'],
+  },
   // wordTr is the single Turkish yağ, which covers oil, grease and fat alike.
   // The Kurmanji 'tereyağı' is dropped with the butter sense Thackston omits.
   { id: 'ckb-v154', wordKu: 'ron', wordEn: 'oil, grease, fat', wordTr: 'yağ', partOfSpeech: 'noun', theme: 'food', src: 'THK06:221', from: 'ron' },
@@ -124,9 +131,9 @@ export const CKB_FOOD: SoraniVocabWord[] = [
     alsoKu: ['hengwên'],
   },
   {
-    id: 'ckb-v157', wordKu: 'çêşt', wordEn: 'food (cooked), lunch', wordTr: 'yemek (pişmiş), öğle yemeği', partOfSpeech: 'noun', theme: 'food', src: 'THK06:175',
+    id: 'ckb-v157', wordKu: 'çêşt', wordEn: 'food (cooked)', wordTr: 'yemek (pişmiş)', partOfSpeech: 'noun', theme: 'food', src: 'THK06:175',
     from: 'chesht',
-    dict: ['WE66:chêsht', 'XALL:چێشت', 'WIKT:چێشت'],
+    dict: ['WE66:chêsht', 'XALL:چێشت', 'MERD:چێشت'],
   },
   { id: 'ckb-v158', wordKu: 'hêlke', wordEn: 'egg', wordTr: 'yumurta', partOfSpeech: 'noun', theme: 'food', src: 'THK06:191', from: 'helka' },
 ];

@@ -236,7 +236,7 @@ describe('taught interface texts', () => {
 
   it('keep the reviewed Kurmanji wording', () => {
     expect(kurmanji).toMatchObject({
-      homeGreetMorning: 'Sibeh baş',
+      homeGreetMorning: 'Beyanî baş',
       homeGreetAfternoon: 'Rojbaş',
       comboKicker: 'PIRS LI PEY HEV',
       badge_all_lessons: 'Mamoste',

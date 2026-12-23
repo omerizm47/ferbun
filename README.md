@@ -27,7 +27,7 @@ The interface speaks **English or Turkish**, and that choice is separate from th
 
 | Track | Status | Content |
 |---|---|---|
-| **Kurmancî** (Latin script) | Complete | 3 courses, 16 units, 67 lessons, 345 words across 17 themes, 14 interactive stories |
+| **Kurmancî** (Latin script) | Complete | 3 courses, 16 units, 67 lessons, 346 words across 17 themes, 14 interactive stories |
 | **Sorani** (Latin script) | Written, not yet fully checked by a native speaker | 3 courses, 10 units, 40 lessons, 275 words across 17 themes, 1 story |
 
 Lessons come in four shapes: `vocab`, `grammar`, `culture`, `reading`. Stories carry a gloss for every single word, a translation for every sentence and comprehension questions, so tapping an unknown word never breaks the reading.

@@ -181,7 +181,8 @@ describe('evaluateFillBlank', () => {
   });
 
   it('finds the exact answer before one that only lacks accents', () => {
-    const where = exercise('l13_2', 'aq11'); // Kitêb li ____ ye? → kû, ku, kû derê, ku derê
+    // Kitêb li ____ ye?, with the kû forms put first, so that the exact answer is not the first one that fits.
+    const where = { ...exercise('l13_2', 'aq11'), correctAnswer: ['kû', 'ku', 'kû derê', 'ku derê'] };
     expect(check(where, 'Kitêb li ku derê ye?')).toEqual({ correct: true, exact: true, expected: 'Kitêb li ku derê ye?' });
     expect(check(where, 'Kitêb li kuderê ye?')).toEqual({ correct: true, exact: false, expected: 'Kitêb li ku derê ye?', note: 'spacing' });
     expect(check(where, 'Kitêb li ku dere ye?')).toEqual({ correct: true, exact: false, expected: 'Kitêb li ku derê ye?', note: 'accents' });

@@ -139,7 +139,7 @@ describe('their exercises', () => {
   it('accept the forms that dictionaries and grammars give beside the taught one', () => {
     const forms: Record<string, string[]> = {
       mt20: ['Ji kû derê yî?', 'Ji ku derê yî?'],
-      mt33: ['şev xweş', 'şev bixêr'],
+      mt33: ['şev xweş', 'şeva te bi xêr'],
       mt34: ['ji kerema xwe ra'],
       aq28: ['Tu mamosta yî?', 'Gelo tu mamosta yî?'],
       wd7: ['pênşemb', 'pênşembî'],
@@ -243,9 +243,9 @@ describe('their words', () => {
     }
   });
 
-  it('repeat no headword and give an example sentence one meaning', () => {
+  it('repeat no headword but ku, "where?" beside the conjunction, and give an example sentence one meaning', () => {
     const headwords = words.map((w) => w.wordKu.toLowerCase());
-    expect(KMR_VOCABULARY.filter((w) => headwords.filter((h) => h === w.wordKu.toLowerCase()).length > 1).map((w) => w.wordKu)).toEqual([]);
+    expect(KMR_VOCABULARY.filter((w) => headwords.filter((h) => h === w.wordKu.toLowerCase()).length > 1).map((w) => w.wordKu)).toEqual(['ku']);
     const meanings = new Map<string, string>();
     for (const w of words.filter((v) => v.exampleKu)) {
       const both = `${w.exampleEn} / ${w.exampleTr}`;

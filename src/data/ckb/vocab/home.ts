@@ -22,9 +22,11 @@
 // page has is in each entry's `printed`, and where a dictionary carries it as well
 // it is accepted when typed.
 //
-// ELEVEN CHOICES BETWEEN RIVAL HEADWORDS. Thackston glosses more than one word
+// TWELVE CHOICES BETWEEN RIVAL HEADWORDS. Thackston glosses more than one word
 // with the sense the slot wants and says nothing about which a beginner should
 // meet first. Each pick is editorial and each needs a speaker's confirmation:
+//  - room: zhûr (p. 239) over hoda (p. 192). ژوور is the word of the course books and
+//    of the press; hode is in the dictionaries and is accepted when typed.
 //  - door: dargâ (p. 178) over dark on the same page, also "door", and qâpî
 //    (p. 217, "door, gate"). dargâ is the entry the page builds an example on.
 //  - table: mez (p. 207, "table, desk") over khwân (p. 200, "dining table").
@@ -54,16 +56,13 @@
 //    flat; throne, bed" with the bed sense third behind two others, and the
 //    sub-entry ~ga under heshtin (p. 193) is "place, bed".
 //  - letter (name): p. 209 prints the headword as nâm|a, with a vertical bar
-//    marking where the sub-entry ~îlka attaches. The bar is not a letter the
-//    p. 88 table converts, so the printed string cannot go through the
-//    converter, and the bare string nâma is not on the page for
-//    verify-citations to find. Shipping nâma would mean typing a form by hand,
-//    which is the one thing this corpus does not do. pît (p. 216) is "letter of
+//    marking where the sub-entry ~îlka attaches. The slot is still
+//    open. pît (p. 216) is "letter of
 //    the alphabet", a different sense.
 //
 // SENSES THACKSTON GIVES THAT THIS FILE DOES NOT TEACH, listed rather than
 // lost: bân "roof; steppe", and the same headword also carries the month of
-// Taurus. Sub-entries and worked examples are dropped without comment: mâł is
+// Taurus; zhûr "room; upward direction", of which only the room is taught. Sub-entries and worked examples are dropped without comment: mâł is
 // glossed "house, home; ~akî like family, a member of the household; ~ât
 // possessions; ~lakoł nomadic", âgir "fire; ~dân fireplace", dargâ "door; la ~ drân for a knock to come at a
 // door".
@@ -80,7 +79,7 @@ import type { SoraniVocabWord } from '../vocabulary';
 
 export const CKB_HOME: SoraniVocabWord[] = [
   { id: 'ckb-v088', wordKu: 'mall', wordEn: 'house, home', wordTr: 'ev, yuva', partOfSpeech: 'noun', theme: 'home', src: 'THK06:206', from: 'mâł' },
-  { id: 'ckb-v089', wordKu: 'hode', wordEn: 'room', wordTr: 'oda', partOfSpeech: 'noun', theme: 'home', src: 'THK06:192', from: 'hoda', alsoKu: ['jûr'] },
+  { id: 'ckb-v089', wordKu: 'jûr', wordEn: 'room', wordTr: 'oda', partOfSpeech: 'noun', theme: 'home', src: 'THK06:239', from: 'zhûr', dict: ['WE66:jûr', 'XALL:ژوور'], alsoKu: ['hode'] },
   { id: 'ckb-v090', wordKu: 'derga', wordEn: 'door', wordTr: 'kapı', partOfSpeech: 'noun', theme: 'home', src: 'THK06:178', from: 'dargâ' },
   { id: 'ckb-v091', wordKu: 'pencere', wordEn: 'window', wordTr: 'pencere', partOfSpeech: 'noun', theme: 'home', src: 'THK06:212', from: 'panjara' },
   { id: 'ckb-v092', wordKu: 'mêz', wordEn: 'table, desk', wordTr: 'masa, yazı masası', partOfSpeech: 'noun', theme: 'home', src: 'THK06:207', from: 'mez' },

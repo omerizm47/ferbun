@@ -104,6 +104,7 @@ const swipe = async (translationX: number, velocityX = 0) => {
 const faces = () => r.root.findAll((n) => n.type === CardFace);
 const current = (): VocabWord => faces().find((n) => n.props.isAnswer)!.props.word;
 const answerFace = () => faces().find((n) => n.props.isAnswer)!;
+const askingFace = () => faces().find((n) => !n.props.isAnswer && n.props.word === current())!;
 const answer = async (knows: boolean) => {
   await press(en.flashcard.showAnswer);
   await press(knows ? en.flashcard.iKnow : en.flashcard.stillLearning);
@@ -391,6 +392,27 @@ describe('what a card shows', () => {
     // Both "yer": a place, and the ground.
     expect(await also('kmr', 'cih')).toBeUndefined();
     expect(await also('kmr', 'kûçik')).toBe(tr.flashcard.also('se'));
+  });
+
+  it.each([['kmr', kmr], ['ckb', ckb]] as const)('regression: %s words spelled alike do not ask with the same card', async (track, { vocabulary }) => {
+    store().setActiveTrack(track);
+    const alike = vocabulary.filter((w) => vocabulary.some((o) => o !== w && o.wordKu === w.wordKu));
+    const fronts: string[] = [];
+    for (const word of alike) {
+      await act(async () => { r?.unmount(); });
+      await open({ vocabId: word.id });
+      expect(current()).toBe(word);
+      fronts.push(texts(askingFace()).join(' / '));
+    }
+    expect(alike.length).toBeGreaterThan(track === 'kmr' ? 1 : -1);
+    expect(new Set(fronts).size).toBe(fronts.length);
+  });
+
+  it('names the part of speech once on the answer, also where it tells two words apart', async () => {
+    const word = findWord(kmr.vocabulary, (w) => w.wordKu === 'ku' && w.partOfSpeech === 'pron');
+    await open({ vocabId: word.id }, 'tr');
+    expect(texts(askingFace())).toContain('zamir');
+    expect(texts(answerFace()).filter((line) => line === 'zamir')).toHaveLength(1);
   });
 
   it('a Sorani word has its Arabic-script form, and an unconfirmed one says that it is', async () => {
