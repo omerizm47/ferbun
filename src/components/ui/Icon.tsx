@@ -17,6 +17,7 @@ const LINES = {
   swap: 'M4 8.5H19.5L15.5 4.5M20 15.5H4.5L8.5 19.5',
   glosses: 'M3 6H21M6 11H18M3 16H21M6 21H18',
   open: 'M10 5H5V19H19V14M14 4H20V10M20 4L11.5 12.5',
+  listen: 'M3 9.5H7L12 4.5V19.5L7 14.5H3ZM15 8.5L16.8 10.3V13.7L15 15.5M18 5.5L20.8 8.3V15.7L18 18.5',
 } as const;
 
 export type IconName = keyof typeof LINES;

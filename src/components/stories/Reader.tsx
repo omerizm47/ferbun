@@ -11,6 +11,7 @@ import { Story, sentenceAt, sentenceTranslation, storySentences } from '../../da
 import { useProgressStore } from '../../stores/progressStore';
 import { haptics } from '../../utils/haptics';
 import { WordPosition, bare, vocabEntryFor } from '../story/storyWords';
+import ListenButton from '../vocab/ListenButton';
 import Btn from '../ui/Btn';
 import Icon from '../ui/Icon';
 import Ku from '../ui/Ku';
@@ -159,10 +160,14 @@ function Meaning({ story, at }: { story: Story; at: WordPosition }) {
   return (
     <>
       <View style={s.meaning}>
-        <View style={s.word} accessible accessibilityLiveRegion="polite" accessibilityLabel={[`${ku}: ${gloss}`, headword].filter(Boolean).join('. ')}>
-          <Txt v="lead">{ku}</Txt>
-          <Txt>{gloss}</Txt>
-          {headword ? <Txt v="small" color={c.ink2}>{headword}</Txt> : null}
+        <View style={s.heard}>
+          <View style={s.word} accessible accessibilityLiveRegion="polite" accessibilityLabel={[`${ku}: ${gloss}`, headword].filter(Boolean).join('. ')}>
+            <Txt v="lead">{ku}</Txt>
+            <Txt>{gloss}</Txt>
+            {headword ? <Txt v="small" color={c.ink2}>{headword}</Txt> : null}
+          </View>
+          {/* The recording says the dictionary form, so it goes only with that form. */}
+          {entry && !headword ? <ListenButton wordId={entry.id} word={ku} style={s.listen} /> : null}
         </View>
         {added
           ? <Txt v="small" color={c.rightInk} style={s.added}>{t.words.added}</Txt>
@@ -193,7 +198,10 @@ const s = StyleSheet.create({
   bar: { paddingHorizontal: GUTTER, paddingTop: 14, alignItems: 'center', borderTopWidth: 1.5 },
   barText: { width: '100%', maxWidth: MAX_WIDTH, minHeight: 56, justifyContent: 'center' },
   meaning: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, rowGap: 6 },
+  heard: { flexDirection: 'row', flexShrink: 1, gap: 4 },
   word: { flexShrink: 1 },
+  /** In line with the word, which is taller than its letters. */
+  listen: { marginTop: -8 },
   add: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1.5 },
   added: { flexShrink: 1 },
   says: { marginTop: 10, paddingTop: 10, borderTopWidth: 1 },

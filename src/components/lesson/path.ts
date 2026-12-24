@@ -85,6 +85,8 @@ export interface LessonCard extends TrackTeachCard {
   seen: boolean;
   /** A word of the vocabulary, not a phrase or sentence built from words. */
   headword: boolean;
+  /** The vocabulary entry of a headword. Entries spelled alike are read alike, so any of them will do for its recording. */
+  vocabId?: string;
 }
 
 /**
@@ -109,9 +111,13 @@ export function lessonCards(
     if (lesson.id === lessonId ? !learner.completed : !learner.isPassed(lesson.id)) continue;
     for (const card of content.getLessonTeachCards(lesson.id)) keysOf(card).forEach((key) => met.add(key));
   }
-  return cards.map((card) => ({
-    ...card,
-    seen: keysOf(card).some((key) => met.has(key)),
-    headword: idsOf(card).length > 0,
-  }));
+  return cards.map((card) => {
+    const [vocabId] = idsOf(card);
+    return {
+      ...card,
+      seen: keysOf(card).some((key) => met.has(key)),
+      headword: vocabId !== undefined,
+      vocabId,
+    };
+  });
 }

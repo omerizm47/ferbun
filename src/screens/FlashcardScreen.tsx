@@ -15,7 +15,7 @@ import { RootStackParamList } from '../navigation/AppNavigator';
 import { ReviewResult, useProgressStore } from '../stores/progressStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { haptics } from '../utils/haptics';
-import { playSound } from '../utils/sounds';
+import { playSound, stopWord } from '../utils/sounds';
 import { DeckRequest, FlashcardSession, dealDeck, rateCard, reviewWords, startSession } from '../components/flashcards/session';
 import Btn from '../components/ui/Btn';
 import EmptyState from '../components/ui/EmptyState';
@@ -28,6 +28,7 @@ import SystemBar from '../components/ui/SystemBar';
 import Thread from '../components/ui/Thread';
 import TopBar from '../components/ui/TopBar';
 import Txt from '../components/ui/Txt';
+import ListenButton from '../components/vocab/ListenButton';
 import { useWordFacts } from '../components/vocab/useWordFacts';
 import Card, { smallPrint } from '../components/words/Card';
 import SwipeCard from '../components/words/SwipeCard';
@@ -140,6 +141,8 @@ function Deck({ request }: { request: DeckRequest }) {
     const word = session.queue[session.index];
     updateVocabMastery(word.id, knows);
     answered.current.add(word.id);
+    // A word still being read would silence the sound of the answer.
+    stopWord();
     playSound('click');
     if (knows) haptics.success(); else haptics.light();
     const next = rateCard(session, knows);
@@ -262,6 +265,8 @@ function Deck({ request }: { request: DeckRequest }) {
             accessibilityLabel={spoken(word, turned ? 'back' : 'front')}
             accessibilityHint={t.cards.flipHint}
           />
+          {/* Beside the card and not in it, because the card is one thing to a screen reader. Not while the Kurdish word is what is asked. */}
+          {(turned || !reversed) && <ListenButton wordId={word.id} word={word.wordKu} style={s.listen} />}
         </SwipeCard>
       </View>
 
@@ -284,6 +289,7 @@ const s = StyleSheet.create({
   count: { paddingRight: 10, paddingLeft: 12 },
   undo: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
   table: { flex: 1, alignItems: 'center', marginTop: 8 },
+  listen: { position: 'absolute', top: 6, right: 6 },
   foot: { paddingHorizontal: GUTTER, paddingTop: 14, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   buttons: { flexDirection: 'row', gap: 10 },
   ways: { gap: 10 },

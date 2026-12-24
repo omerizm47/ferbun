@@ -10,6 +10,7 @@ import { ThemeMode, useTheme } from '../theme/themeContext';
 import { useLang } from '../i18n/LanguageProvider';
 import type { Lang } from '../i18n/types';
 import { CONTACT_EMAIL, CREDITS, PRIVACY_POLICY_URL, mailtoUrl } from '../data/about';
+import { KMR_RECORDINGS, SPEAKERS, SpeakerId } from '../data/recordings';
 import { TrackId, getTrack } from '../data/tracks';
 import { useChrome } from '../hooks/useChrome';
 import { RootStackParamList } from '../navigation/AppNavigator';
@@ -29,6 +30,7 @@ import Press from '../components/ui/Press';
 import Row from '../components/ui/Row';
 import Sheet from '../components/ui/Sheet';
 import SystemBar from '../components/ui/SystemBar';
+import TextLink from '../components/ui/TextLink';
 import Toggle from '../components/ui/Toggle';
 import TopBar from '../components/ui/TopBar';
 import Txt from '../components/ui/Txt';
@@ -39,6 +41,10 @@ const NISIBIS_URL = Platform.select({ ios: '', android: '', default: '' }).trim(
 
 /** The version from the store: updates in between are only sent to the same one. The config stands in on the web. */
 const APP_VERSION = Updates.runtimeVersion || appConfig.expo.version;
+
+/** Counted by sound file: roj "sun" and roj "day" are one recording. */
+const wordsReadBy = (id: SpeakerId): number =>
+  new Set(Object.values(KMR_RECORDINGS).filter((r) => r.speaker === id).map((r) => r.clip)).size;
 
 type Question = { ask: 'variety'; to: TrackId } | { ask: 'permission' } | { ask: 'erase'; only?: TrackId } | { ask: 'sources' } | { ask: 'notice'; message: string };
 
@@ -195,6 +201,20 @@ export default function SettingsScreen() {
               <Txt v="small" color={c.ink2}>{credit.use[lang]}</Txt>
             </View>
           ))}
+          <Txt v="lead" accessibilityRole="header" style={s.speakers}>{t.settings.speakers}</Txt>
+          <Txt v="small" color={c.ink2} style={s.speakersNote}>{t.settings.speakersNote}</Txt>
+          {(Object.keys(SPEAKERS) as SpeakerId[]).map((id) => {
+            const { name, licence, licenceUrl } = SPEAKERS[id];
+            return (
+              <View key={id} style={[s.credit, s.speaker, { borderTopColor: c.line }]}>
+                <View accessible>
+                  <Txt v="strong">{name}</Txt>
+                  <Txt v="small" color={c.ink2}>{t.settings.speakerWords(wordsReadBy(id))}</Txt>
+                </View>
+                <TextLink label={licence} accessibilityLabel={t.settings.speakerLicenseA11y(name, licence)} onPress={() => open(licenceUrl, t.mail.linkFailed(licenceUrl))} />
+              </View>
+            );
+          })}
         </Sheet>
       )}
       {question?.ask === 'notice' && (
@@ -220,4 +240,7 @@ const s = StyleSheet.create({
   erase: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
   version: { marginTop: 14 },
   credit: { borderTopWidth: 1, paddingVertical: 12, marginTop: 0 },
+  speakers: { marginTop: 20 },
+  speakersNote: { marginTop: 4, marginBottom: 14 },
+  speaker: { paddingBottom: 0 },
 });

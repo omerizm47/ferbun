@@ -22,7 +22,7 @@ import PlacementScreen from '../src/screens/PlacementScreen';
 
 jest.mock('react-native-reanimated', () => jest.requireActual('react-native-reanimated/mock'));
 jest.mock('../src/navigation/AppNavigator', () => ({}));
-jest.mock('../src/utils/sounds', () => ({ playSound: jest.fn() }));
+jest.mock('../src/utils/sounds', () => ({ playSound: jest.fn(), playWord: jest.fn(), stopWord: jest.fn(), recordingNow: () => undefined, watchReading: () => () => {} }));
 jest.mock('../src/utils/haptics', () => ({
   haptics: { light: jest.fn(), medium: jest.fn(), selection: jest.fn(), success: jest.fn(), error: jest.fn() },
 }));
@@ -212,6 +212,25 @@ describe('word cards', () => {
     await press(t.common.close);
     await press(new RegExp(`${t.common.continue}$`));
     expect([has(t.cards.showMeaning), has(t.cards.know)]).toEqual([true, false]);
+  });
+
+  it('can be listened to where the word is recorded, but not while the word is what is asked', async () => {
+    const listen = t.words.listen('heval');
+    const { id: vocabId, theme: about } = content.vocabulary.find((w) => w.wordKu === 'heval')!;
+    await open('Flashcard', { theme: about, vocabId });
+    expect(has(listen)).toBe(true);
+    await close();
+    useSettingsStore.setState({ cardDirection: 'tr_en_to_ku' });
+    await open('Flashcard', { theme: about, vocabId });
+    expect(has(listen)).toBe(false);
+    await wait(310);
+    await press(t.cards.showKurdish);
+    expect(has(listen)).toBe(true);
+    await close();
+    useSettingsStore.setState({ cardDirection: 'ku_to_tr_en' });
+    const silent = content.vocabulary.find((w) => !content.getRecording(w.id))!;
+    await open('Flashcard', { theme: silent.theme, vocabId: silent.id });
+    expect(has(t.words.listen(silent.wordKu))).toBe(false);
   });
 
   it('open at the word that was asked for', async () => {

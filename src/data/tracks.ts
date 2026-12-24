@@ -32,6 +32,7 @@ import {
   getLessonTeachCards,
   getOrderedExercisesForLesson,
 } from './exercises';
+import { KMR_RECORDINGS, Recording } from './recordings';
 import { Story, getStoryById, stories } from './stories';
 import type { Course, Exercise, Lesson, Unit, VocabWord } from './types';
 import { CKB_POLICY, KMR_POLICY, TrackPolicy } from './validate';
@@ -70,6 +71,8 @@ export interface TrackContent {
   getLessonTeachCards: (lessonId: string, lang?: Lang) => TrackTeachCard[];
   /** A vocabulary word in the Arabic-based script, or undefined where the track has no such form. */
   getArabicForm: (vocabId: string) => string | undefined;
+  /** The recording of a vocabulary word by a native speaker, or undefined where there is none. */
+  getRecording: (vocabId: string) => Recording | undefined;
   /** True for a word the dictionaries do not bear out. It is shown with that said, not hidden. */
   isAwaitingReview: (vocabId: string) => boolean;
 }
@@ -103,6 +106,7 @@ export const KMR_CONTENT: TrackContent = {
   getOrderedExercisesForLesson,
   getLessonTeachCards,
   getArabicForm: () => undefined,
+  getRecording: (vocabId) => KMR_RECORDINGS[vocabId],
   isAwaitingReview: () => false,
 };
 
@@ -143,6 +147,8 @@ export const CKB_CONTENT: TrackContent = {
     const word = getCkbVocabById(vocabId);
     return word && arabicForm(word);
   },
+  // Lingua Libre has no Sorani word read by a native speaker of Sorani.
+  getRecording: () => undefined,
   isAwaitingReview: (vocabId) => getCkbVocabById(vocabId)?.awaitingReview !== undefined,
 };
 

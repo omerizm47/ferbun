@@ -10,6 +10,7 @@ import Btn from '../ui/Btn';
 import Ku, { sentence } from '../ui/Ku';
 import TopBar from '../ui/TopBar';
 import Txt from '../ui/Txt';
+import ListenButton from '../vocab/ListenButton';
 import type { LessonCard } from './path';
 
 interface Props {
@@ -40,19 +41,17 @@ export default function TeachCards({ lesson, cards, recall, onExit, onStart }: P
   const row = (card: LessonCard, i: number) => {
     const marks = [markSeen && card.seen && t.lesson.seen, card.awaitingReview && t.words.unconfirmed].filter(Boolean).join(' · ');
     return (
-      <View
-        key={`${card.ku}-${i}`}
-        style={[s.row, { borderTopColor: c.line }]}
-        accessible
-        accessibilityLabel={[`${card.ku}: ${card.en}`, card.note, marks].filter(Boolean).join('. ')}
-      >
-        <View style={s.word}>
-          <Txt v="lead" style={s.shrink}>{card.ku}</Txt>
-          {card.arab ? <Txt v="lead" color={c.ink2} style={s.arab}>{card.arab}</Txt> : null}
+      <View key={`${card.ku}-${i}`} style={[s.row, { borderTopColor: c.line }]}>
+        <View style={s.text} accessible accessibilityLabel={[`${card.ku}: ${card.en}`, card.note, marks].filter(Boolean).join('. ')}>
+          <View style={s.word}>
+            <Txt v="lead" style={s.shrink}>{card.ku}</Txt>
+            {card.arab ? <Txt v="lead" color={c.ink2} style={s.arab}>{card.arab}</Txt> : null}
+          </View>
+          <Txt color={c.ink2}>{card.en}</Txt>
+          {card.note ? <Txt v="small" color={c.ink2} style={s.note}>{card.note}</Txt> : null}
+          {marks ? <Txt v="small" color={c.ink2} style={s.note}>{marks}</Txt> : null}
         </View>
-        <Txt color={c.ink2}>{card.en}</Txt>
-        {card.note ? <Txt v="small" color={c.ink2} style={s.note}>{card.note}</Txt> : null}
-        {marks ? <Txt v="small" color={c.ink2} style={s.note}>{marks}</Txt> : null}
+        {card.vocabId ? <ListenButton wordId={card.vocabId} word={card.ku} style={s.listen} /> : null}
       </View>
     );
   };
@@ -95,7 +94,10 @@ const s = StyleSheet.create({
   intro: { marginTop: 4, marginBottom: 20 },
   heading: { marginTop: 8, marginBottom: 10 },
   show: { marginTop: 8 },
-  row: { borderTopWidth: 1, paddingTop: 12, paddingBottom: 14 },
+  row: { flexDirection: 'row', gap: 8, borderTopWidth: 1, paddingTop: 12, paddingBottom: 14 },
+  text: { flex: 1 },
+  /** In line with the word, and its drawing with the edge of the page. */
+  listen: { marginTop: -8, marginRight: -10 },
   word: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 16 },
   shrink: { flexShrink: 1 },
   arab: { fontSize: 24, lineHeight: 36 },

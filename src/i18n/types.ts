@@ -181,6 +181,10 @@ export interface UiStrings {
     arabicA11y: (word: string) => string;
     /** The dictionaries do not bear the word out yet. */
     unconfirmed: string;
+    /** The button that reads a word aloud, for a screen reader. */
+    listen: (word: string) => string;
+    /** Under a word with a recording, and a link to its page on Wikimedia Commons: who reads the word, and the license. */
+    readBy: (speaker: string, license: string) => string;
     practiceOne: string;
     add: string;
     added: string;
@@ -353,6 +357,12 @@ export interface UiStrings {
     privacyPolicy: string;
     sources: string;
     sourcesSub: string;
+    /** Heading above the people who read the words, in the list of sources. */
+    speakers: string;
+    speakersNote: string;
+    /** How many words one of them reads. */
+    speakerWords: (n: number) => string;
+    speakerLicenseA11y: (speaker: string, license: string) => string;
     version: (version: string) => string;
     privacy: string;
     reset: string;
