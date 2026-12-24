@@ -13,12 +13,17 @@ import { getStoryById, stories, storyText } from '../src/data/stories';
 import { CKB_STORIES } from '../src/data/ckb/stories';
 import { CKB_VOCABULARY } from '../src/data/ckb/vocabulary';
 import { vocabulary } from '../src/data/vocabulary';
+import { getTrack } from '../src/data/tracks';
 import { useProgressStore } from '../src/stores/progressStore';
+import { playWord } from '../src/utils/sounds';
 import StoryScreen from '../src/screens/StoryScreen';
 import { bare, vocabEntryFor } from '../src/components/story/storyWords';
 
 jest.mock('react-native-reanimated', () => jest.requireActual('react-native-reanimated/mock'));
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+jest.mock('../src/utils/sounds', () => ({ playSound: jest.fn(), playWord: jest.fn(), stopWord: jest.fn() }));
+// Every asset is the number 1 here; its name tells one recording from another.
+jest.mock('../src/utils/wordAudioFiles', () => ({ WORD_AUDIO: new Proxy({}, { get: (_, clip) => clip }) }));
 jest.mock('../src/utils/haptics', () => ({
   haptics: { light: jest.fn(), medium: jest.fn(), selection: jest.fn(), success: jest.fn(), error: jest.fn() },
 }));
@@ -192,6 +197,25 @@ describe('reading', () => {
     expect(texts()).not.toContain('Annem ekmek yapar. Ekmeği çok güzeldir.');
     await press(`${tr.story.hideTranslation}. 2. paragraf`);
     expect(texts()).not.toContain(line);
+  });
+});
+
+describe('listening', () => {
+  const at = (storyId: string, ku: string) => getStoryById(storyId)!.paragraphs.flat().findIndex((w) => bare(w.ku) === ku);
+  const kmr = getTrack('kmr').content;
+
+  it('reads a word that stands in the text as the dictionary has it', async () => {
+    await open('s1');
+    await tapWord(at('s1', 'mamoste'));
+    await press(en.vocab.listen('mamoste'));
+    const word = vocabulary.find((w) => w.wordKu === 'mamoste')!;
+    expect(playWord).toHaveBeenCalledWith(kmr.getRecording(word.id)!.clip);
+  });
+
+  it('has no button for another form of the word, which nobody has read', async () => {
+    await open('s1');
+    await tapWord(at('s1', 'dibistanê'));
+    expect(labels().filter((label) => label.startsWith('Listen'))).toEqual([]);
   });
 });
 

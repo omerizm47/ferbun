@@ -6,10 +6,12 @@ import { SPACING, RADIUS, FONT_SIZE, SHADOWS, ThemeColors } from '../../theme';
 import { useColors } from '../../theme/ThemeProvider';
 import { legibleOn } from '../../theme/contrast';
 import { useChrome } from '../../hooks/useChrome';
+import { useTrackContent } from '../../hooks/useTrackContent';
 import { useT } from '../../i18n/LanguageProvider';
 import type { UiStrings } from '../../i18n/types';
 import { KurdishSun, KilimDiamond } from '../ui/KurdishDecorations';
 import UpperText from '../ui/UpperText';
+import { LISTEN_SIZE } from '../vocab/ListenButton';
 import type { WordFacts } from '../vocab/useWordFacts';
 import { LARGE_TEXT, fitWords } from './textFit';
 
@@ -28,6 +30,8 @@ interface Props {
 
 /** The card is as wide as the screen leaves it, up to this. */
 export const MAX_CARD_WIDTH = 480;
+/** How far the listen button on the card stands from its top right corner. */
+export const LISTEN_INSET = SPACING.md;
 /** The word is large already, so it follows the learner's text size only this far. */
 const WORD_SCALE_LIMIT = 1.3;
 
@@ -46,6 +50,10 @@ export default function CardFace({ word, facts, side, isAnswer, accent }: Props)
   // With large text only the first lines are in view, and on the answer face
   // these have to be the answer, not its label and the word that was asked.
   const answerFirst = isAnswer && fontScale > LARGE_TEXT;
+  // At the usual size the text stands clear of the listen button in the corner.
+  // Larger text can fill the card, and then it has to begin below the button.
+  const recorded = useTrackContent().getRecording(word.id) !== undefined;
+  const belowListen = recorded && (taught || isAnswer) && fontScale > 1;
   const asked = isAnswer ? <Text style={s.asked}>{taught ? facts.gloss : word.wordKu}</Text> : null;
 
   return (
@@ -59,7 +67,7 @@ export default function CardFace({ word, facts, side, isAnswer, accent }: Props)
       </View>
 
       {/* Everything fits at normal text sizes; with large text the face scrolls. */}
-      <ScrollView style={s.scroll} contentContainerStyle={s.content} alwaysBounceVertical={false}>
+      <ScrollView style={s.scroll} contentContainerStyle={[s.content, belowListen && s.belowListen]} alwaysBounceVertical={false}>
         {/* The taught label is '' on a track with no authored one: drop the row, don't leave it blank. */}
         {answerFirst ? null
           : !taught ? <UpperText style={[s.label, label]}>{t.flashcard.back}</UpperText>
@@ -135,6 +143,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   corner: { position: 'absolute', right: 14, bottom: 14, opacity: 0.18 },
   scroll: { flex: 1 },
   content: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: SPACING.lg, paddingVertical: SPACING.lg },
+  belowListen: { paddingTop: LISTEN_INSET + LISTEN_SIZE + SPACING.xs },
   label: { fontSize: FONT_SIZE.sm, fontWeight: '700', marginBottom: SPACING.sm, letterSpacing: 1.5, textAlign: 'center' },
   asked: { fontSize: FONT_SIZE.md, fontWeight: '600', color: c.gray[500], textAlign: 'center', marginBottom: 2 },
   taught: { fontWeight: '800', color: c.fireText, textAlign: 'center' },

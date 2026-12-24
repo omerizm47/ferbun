@@ -230,6 +230,10 @@ export interface UiStrings {
     arabicLabel: string;
     exampleLabel: string;
     statusLabel: string;
+    /** The button that reads a word aloud, for a screen reader. */
+    listen: (word: string) => string;
+    /** Under a word with a recording, and a link to it: who reads the word, and the licence. */
+    readBy: (speaker: string, licence: string) => string;
     practiceWord: string;
     statusNotStudied: string;
     reviewNow: string;
@@ -694,6 +698,12 @@ export interface UiStrings {
     privacySub: string;
     sources: string;
     sourcesSub: string;
+    /** Heading above the people who read the words, in the list of sources. */
+    speakers: string;
+    speakersNote: string;
+    /** How many words one of them reads. */
+    speakerWords: (n: number) => string;
+    speakerLicenceA11y: (speaker: string, licence: string) => string;
     version: (version: string) => string;
     /** First line of a report mail, above the space for the learner's own text. */
     mailPrompt: string;

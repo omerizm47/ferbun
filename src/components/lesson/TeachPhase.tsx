@@ -1,11 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SPACING, RADIUS, FONT_SIZE, SHADOWS, TYPOGRAPHY, ThemeColors } from '../../theme';
 import { useColors } from '../../theme/ThemeProvider';
+import { useTrackContent } from '../../hooks/useTrackContent';
 import { useT } from '../../i18n/LanguageProvider';
 import { UiStrings } from '../../i18n/types';
 import Button from '../ui/Button';
+import { fitWords } from '../flashcards/textFit';
+import ListenButton, { LISTEN_SIZE } from '../vocab/ListenButton';
 import LessonHeader from './LessonHeader';
 import type { LessonCard } from './path';
 
@@ -24,6 +27,8 @@ interface Props {
   bottomInset: number;
 }
 
+const WORD_SIZE = 24;
+
 /** What a screen reader says for a card: the word with its meaning, then the small print. */
 const spokenCard = (card: LessonCard, tagged: boolean, t: UiStrings): string =>
   [
@@ -39,6 +44,9 @@ export default function TeachPhase({ title, cards, recall, onStart, onClose, top
   const t = useT();
   const styles = useMemo(() => makeStyles(c), [c]);
   const [revealed, setRevealed] = useState(false);
+  const { getRecording } = useTrackContent();
+  const { width, fontScale } = useWindowDimensions();
+  const cardRoom = width - 4 * SPACING.lg - 2;
 
   const fresh = recall ? cards.filter((card) => card.headword && !card.seen) : cards;
   const held = recall ? cards.filter((card) => !fresh.includes(card)) : [];
@@ -47,22 +55,27 @@ export default function TeachPhase({ title, cards, recall, onStart, onClose, top
 
   const renderCard = (card: LessonCard, i: number) => {
     const tagged = tagSeen && card.seen;
+    const recorded = card.vocabId !== undefined && getRecording(card.vocabId) !== undefined;
+    const wordRoom = cardRoom - (recorded ? LISTEN_SIZE + SPACING.sm : 0);
     return (
       <Animated.View key={`${card.ku}-${i}`} entering={FadeIn.delay(Math.min(i, 8) * 50).duration(260)}>
-        <View style={styles.card} accessible accessibilityLabel={spokenCard(card, tagged, t)}>
-          <View style={styles.words}>
-            <Text style={styles.ku}>{card.ku}</Text>
-            {card.arab ? <Text style={styles.arab}>{card.arab}</Text> : null}
-          </View>
-          <View style={styles.divider} />
-          <Text style={styles.gloss}>{card.en}</Text>
-          {card.note ? <Text style={styles.note}>{card.note}</Text> : null}
-          {tagged || card.awaitingReview ? (
-            <View style={styles.tags}>
-              {tagged ? <Text style={styles.tag}>{t.lesson.seenBefore}</Text> : null}
-              {card.awaitingReview ? <Text style={styles.awaiting}>{t.vocab.awaitingReview}</Text> : null}
+        <View style={styles.card}>
+          <View style={styles.text} accessible accessibilityLabel={spokenCard(card, tagged, t)}>
+            <View style={styles.words}>
+              <Text style={[styles.ku, { fontSize: fitWords(card.ku, WORD_SIZE, wordRoom, fontScale) }]}>{card.ku}</Text>
+              {card.arab ? <Text style={styles.arab}>{card.arab}</Text> : null}
             </View>
-          ) : null}
+            <View style={styles.divider} />
+            <Text style={styles.gloss}>{card.en}</Text>
+            {card.note ? <Text style={styles.note}>{card.note}</Text> : null}
+            {tagged || card.awaitingReview ? (
+              <View style={styles.tags}>
+                {tagged ? <Text style={styles.tag}>{t.lesson.seenBefore}</Text> : null}
+                {card.awaitingReview ? <Text style={styles.awaiting}>{t.vocab.awaitingReview}</Text> : null}
+              </View>
+            ) : null}
+          </View>
+          {card.vocabId ? <ListenButton wordId={card.vocabId} word={card.ku} /> : null}
         </View>
       </Animated.View>
     );
@@ -127,12 +140,14 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   section: { marginBottom: SPACING.sm },
   reveal: { marginTop: SPACING.sm },
   card: {
+    flexDirection: 'row', alignItems: 'flex-start', gap: SPACING.sm,
     backgroundColor: c.white, borderRadius: RADIUS.lg, padding: SPACING.lg, marginBottom: SPACING.sm,
     borderWidth: 1, borderColor: c.gray[100], ...SHADOWS.sm,
   },
+  text: { flex: 1 },
   words: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: SPACING.md },
-  ku: { fontSize: 24, fontWeight: '800', color: c.fireText, flexShrink: 1 },
-  arab: { fontSize: 24, fontWeight: '600', color: c.gray[600], writingDirection: 'rtl', flexShrink: 1 },
+  ku: { fontWeight: '800', color: c.fireText, flexShrink: 1 },
+  arab: { fontSize: WORD_SIZE, fontWeight: '600', color: c.gray[600], writingDirection: 'rtl', flexShrink: 1 },
   divider: { width: 28, height: 2, backgroundColor: c.gray[200], borderRadius: 1, marginVertical: SPACING.sm },
   gloss: { fontSize: FONT_SIZE.md, fontWeight: '500', color: c.gray[700] },
   note: { fontSize: FONT_SIZE.sm, color: c.gray[600], marginTop: SPACING.sm, lineHeight: 20 },

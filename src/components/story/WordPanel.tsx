@@ -13,6 +13,7 @@ import { useProgressStore } from '../../stores/progressStore';
 import { announce } from '../../hooks/useAnnounce';
 import { haptics } from '../../utils/haptics';
 import Button from '../ui/Button';
+import ListenButton from '../vocab/ListenButton';
 import { bare } from './storyWords';
 
 interface Props {
@@ -62,14 +63,19 @@ export default function WordPanel({ word, sentence, entry, bottomInset, onClose 
       onAccessibilityEscape={onClose}
     >
       <ScrollView style={s.scroll} contentContainerStyle={s.scrollContent} alwaysBounceVertical={false}>
-        <View
-          accessible
-          accessibilityRole="header"
-          accessibilityLabel={[spokenPair(ku, gloss), ...(details ?? [])].join('. ')}
-        >
-          <Text style={s.ku} maxFontSizeMultiplier={1.6}>{ku}</Text>
-          <Text style={s.gloss}>{gloss}</Text>
-          {details ? <Text style={s.details}>{details.join(' · ')}</Text> : null}
+        <View style={s.head}>
+          <View
+            style={s.headText}
+            accessible
+            accessibilityRole="header"
+            accessibilityLabel={[spokenPair(ku, gloss), ...(details ?? [])].join('. ')}
+          >
+            <Text style={s.ku} maxFontSizeMultiplier={1.6}>{ku}</Text>
+            <Text style={s.gloss}>{gloss}</Text>
+            {details ? <Text style={s.details}>{details.join(' · ')}</Text> : null}
+          </View>
+          {/* The recording says the dictionary form, so it goes only with that form. */}
+          {entry && !headword ? <ListenButton wordId={entry.id} word={ku} /> : null}
         </View>
         {sentence ? (
           <View
@@ -123,6 +129,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   // The close button floats in the corner; nothing may scroll underneath it.
   scrollContent: { paddingRight: CLOSE_SIZE - SPACING.sm },
   close: { position: 'absolute', top: SPACING.sm, right: SPACING.sm, width: CLOSE_SIZE, height: CLOSE_SIZE, justifyContent: 'center', alignItems: 'center' },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACING.sm },
+  headText: { flex: 1 },
   ku: { fontSize: FONT_SIZE.xl, fontWeight: '800', color: c.fireText },
   gloss: { fontSize: FONT_SIZE.md, fontWeight: '600', color: c.midnight[800], marginTop: 2 },
   details: { fontSize: FONT_SIZE.xs, color: c.gray[500], marginTop: 2 },

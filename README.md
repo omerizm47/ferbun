@@ -30,6 +30,8 @@ The interface speaks **English or Turkish**, and that choice is separate from th
 | **Kurmancî** (Latin script) | Complete | 3 courses, 16 units, 67 lessons, 346 words across 17 themes, 14 interactive stories |
 | **Sorani** (Latin script) | Written, not yet fully checked by a native speaker | 3 courses, 10 units, 40 lessons, 275 words across 17 themes, 1 story |
 
+265 of the Kurmancî words can be heard. Every recording is of a native speaker of Kurdish, never a synthetic voice, and a word nobody has recorded has no listen button. Sorani has no recordings yet.
+
 Lessons come in four shapes: `vocab`, `grammar`, `culture`, `reading`. Stories carry a gloss for every single word, a translation for every sentence and comprehension questions, so tapping an unknown word never breaks the reading.
 
 ## How the learning works
@@ -63,6 +65,8 @@ There is no backend of our own, no account and no analytics. The one network req
 Progress lives on the device in `AsyncStorage` under a versioned schema, with a migration path and a backup key, so an app update cannot quietly eat a 40 day streak. If the saved data cannot be read, the app says so and never saves over it. The phone's own backup (iCloud or Google) includes it, and Profile can save it to a file and restore it.
 
 ## Content provenance
+
+The recordings were made for [Lingua Libre](https://lingualibre.org) and are published on Wikimedia Commons by Ebulfîda ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), Key Mîrza, Dildadil and Mihemed Qers ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). [`src/data/recordings.ts`](src/data/recordings.ts) names the speaker and the original file of every recording. The files in `assets/audio/kmr` were trimmed, levelled and converted to AAC; in Dildadil's and Key Mîrza's recordings the faint high tones were raised as well. They stay under the licence of their original.
 
 Language content is not vibes. Taught Sorani entries cite a source declared in [`src/data/sources.ts`](src/data/sources.ts), currently Thackston's *Sorani Kurdish: A Reference Grammar with Selected Readings* (Harvard). Three checks run over the content:
 

@@ -13,18 +13,19 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptics } from '../utils/haptics';
-import { playSound } from '../utils/sounds';
+import { playSound, stopWord } from '../utils/sounds';
 import AnimatedProgressBar from '../components/ui/AnimatedProgressBar';
 import Button from '../components/ui/Button';
 import CelebrationOverlay, { Celebration, celebrationsFor } from '../components/ui/CelebrationOverlay';
 import EmptyState from '../components/ui/EmptyState';
-import CardFace, { CardSide, MAX_CARD_WIDTH, spokenFace } from '../components/flashcards/CardFace';
+import CardFace, { CardSide, LISTEN_INSET, MAX_CARD_WIDTH, spokenFace } from '../components/flashcards/CardFace';
 import FlipCard from '../components/flashcards/FlipCard';
 import RatingSheet from '../components/flashcards/RatingSheet';
 import ReviewSummary from '../components/flashcards/ReviewSummary';
 import SwipeCard from '../components/flashcards/SwipeCard';
 import { DeckRequest, FlashcardSession, dealDeck, rateCard, reviewWords, startSession } from '../components/flashcards/session';
 import { useSummaryFirst } from '../components/flashcards/useSummaryFirst';
+import ListenButton from '../components/vocab/ListenButton';
 import { useWordFacts } from '../components/vocab/useWordFacts';
 
 type RoutePropType = RouteProp<RootStackParamList, 'Flashcard'>;
@@ -137,6 +138,8 @@ function Deck({ request }: { request: DeckRequest }) {
   const answer = (knows: boolean) => {
     updateVocabMastery(word.id, knows);
     answeredRef.current.add(word.id);
+    // The word just answered would silence the sounds of the answer.
+    stopWord();
     playSound('click');
     if (knows) haptics.success();
     else haptics.light();
@@ -249,6 +252,12 @@ function Deck({ request }: { request: DeckRequest }) {
                 accessibilityLabel={spokenFace(word, facts, turned ? answerSide : askSide, turned, t)}
                 accessibilityHint={t.flashcard.flipHint}
               />
+              {/* Beside the card, not on it: the card is one element to a screen reader. Not while the Kurdish word is what is asked. */}
+              {turned || askSide === 'taught' ? (
+                <View style={styles.listen}>
+                  <ListenButton wordId={word.id} word={word.wordKu} />
+                </View>
+              ) : null}
             </SwipeCard>
           </View>
         </View>
@@ -302,5 +311,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   // As tall as the room between the header and the buttons, up to a card's proportions.
   deck: { flex: 1, width: '100%', maxWidth: MAX_CARD_WIDTH, maxHeight: 440 },
   currentCard: { flex: 1 },
+  listen: { position: 'absolute', top: LISTEN_INSET, right: LISTEN_INSET },
   nextCard: { ...StyleSheet.absoluteFillObject, opacity: 0.88, transform: [{ translateY: 18 }, { scale: 0.95 }] },
 });

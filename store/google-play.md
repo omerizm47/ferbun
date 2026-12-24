@@ -35,7 +35,7 @@ YOURS
 • No account, no ads, no analytics
 • Save your progress to a file and restore it on another phone
 
-There is no pronunciation audio yet.
+Pronunciation: 265 Kurmanji words are read aloud by native speakers of Kurdish, never by a computer voice. Sorani has no recordings yet.
 
 ### Release notes
 • New Kurmanji units: the alphabet, meeting people, asking questions, the days, numbers to 100, a first look at past and future
@@ -79,7 +79,7 @@ SENİN
 • Hesap yok, reklam yok, analiz yok
 • İlerlemeni dosyaya kaydet, başka telefonda geri yükle
 
-Henüz sesli telaffuz yok.
+Telaffuz: 265 Kurmancca kelimeyi ana dili Kürtçe olan kişiler okuyor, bilgisayar sesi yok. Sorancada henüz ses kaydı yok.
 
 ### Release notes
 • Yeni Kurmancca üniteleri: alfabe, tanışma, soru sorma, günler, 100'e kadar sayılar, geçmiş ve gelecek zamana ilk bakış

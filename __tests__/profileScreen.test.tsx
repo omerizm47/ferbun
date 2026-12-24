@@ -19,6 +19,7 @@ import { Lang } from '../src/i18n/types';
 import { CONTACT_EMAIL, CREDITS, PRIVACY_POLICY_URL } from '../src/data/about';
 import { ALL_BADGES } from '../src/data/badges';
 import { CKB_VOCABULARY } from '../src/data/ckb/vocabulary';
+import { SPEAKERS } from '../src/data/recordings';
 import { DICTIONARIES, resolveHeadword } from '../src/data/sources';
 import { getTrack } from '../src/data/tracks';
 import { useProgressStore } from '../src/stores/progressStore';
@@ -26,6 +27,7 @@ import { useSettingsStore } from '../src/stores/settingsStore';
 import { confirmAction, confirmDestructive } from '../src/utils/confirm';
 import { haptics } from '../src/utils/haptics';
 import { requestNotificationPermission } from '../src/utils/notifications';
+import { WORD_AUDIO } from '../src/utils/wordAudioFiles';
 import { featuredBadges } from '../src/components/profile/BadgesSection';
 import { backupFileName } from '../src/components/profile/progressFile';
 import ProfileScreen from '../src/screens/ProfileScreen';
@@ -607,6 +609,20 @@ describe('help and about', () => {
     expect(texts()).not.toContain(CREDITS[0].title);
     await press(new RegExp(en.about.sources));
     expect(texts()).toEqual(expect.arrayContaining(CREDITS.flatMap((c) => [c.title, c.use.en])));
+  });
+
+  it('names everyone who reads the words, with a link to the licence', async () => {
+    await open();
+    await press(new RegExp(en.about.sources));
+    const people = Object.values(SPEAKERS);
+    expect(texts()).toEqual(expect.arrayContaining([en.about.speakers, en.about.speakersNote, ...people.map((p) => p.name)]));
+    for (const { name, licence, licenceUrl } of people) {
+      await press(en.about.speakerLicenceA11y(name, licence));
+      expect(openURL).toHaveBeenLastCalledWith(licenceUrl);
+    }
+    // Together they read every clip once.
+    const counts = texts().map((line) => /^(\d+) Kurmanji words$/.exec(line)).filter(Boolean).map((m) => Number(m![1]));
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(Object.keys(WORD_AUDIO).length);
   });
 
   it('regression: credits every dictionary a taught word is taken from', () => {

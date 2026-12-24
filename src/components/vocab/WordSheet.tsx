@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SPEAKERS, sourceUrl } from '../../data/recordings';
 import type { VocabWord } from '../../data/types';
 import { SPACING, RADIUS, FONT_SIZE, ThemeColors } from '../../theme';
 import { useColors } from '../../theme/ThemeProvider';
@@ -8,12 +9,16 @@ import { useTightText } from '../../theme/useTightText';
 import { announce } from '../../hooks/useAnnounce';
 import { useLang } from '../../i18n/LanguageProvider';
 import { wordStatus } from '../../i18n/content';
+import { useTrackContent } from '../../hooks/useTrackContent';
 import { useProgressStore } from '../../stores/progressStore';
 import { haptics } from '../../utils/haptics';
+import { openPage } from '../../utils/openPage';
 import Button from '../ui/Button';
 import ModalBackdrop from '../ui/ModalBackdrop';
+import TextLink from '../ui/TextLink';
 import UpperText from '../ui/UpperText';
 import { fitWords } from '../flashcards/textFit';
+import ListenButton, { LISTEN_SIZE } from './ListenButton';
 import { stageColor, stageOf } from './stage';
 import { useWordFacts } from './useWordFacts';
 
@@ -55,6 +60,8 @@ function Details({ word, s, onClose, onPractice }: { word: VocabWord; s: Styles 
   const { t } = useLang();
   const facts = useWordFacts()(word);
   const awaiting = facts.awaitingReview ? t.vocab.awaitingReview : undefined;
+  const recording = useTrackContent().getRecording(word.id);
+  const speaker = recording && SPEAKERS[recording.speaker];
   const mastery = useProgressStore((st) => st.vocabMastery[word.id]);
   const addWordToDeck = useProgressStore((st) => st.addWordToDeck);
   const { width, fontScale } = useWindowDimensions();
@@ -70,16 +77,25 @@ function Details({ word, s, onClose, onPractice }: { word: VocabWord; s: Styles 
 
   // The grammar line already has the part of speech.
   const sense = facts.sense === facts.partOfSpeech ? undefined : facts.sense;
+  const wordRoom = width - 2 * SPACING.lg - (recording ? LISTEN_ROOM : 0);
 
   return (
     <>
       {/* The buttons stay in reach below; with large text the rest scrolls. */}
       <ScrollView style={s.scroll} contentContainerStyle={s.content} alwaysBounceVertical={false}>
-        <View accessible accessibilityRole="header" accessibilityLabel={[`${word.wordKu}, ${facts.gloss}`, facts.grammar, sense, awaiting].filter(Boolean).join('. ')}>
-          <Text style={[s.taught, { fontSize: fitWords(word.wordKu, FONT_SIZE.xxl, width - 2 * SPACING.lg, fontScale) }]}>{word.wordKu}</Text>
-          <UpperText style={s.grammar}>{facts.grammar}</UpperText>
-          {sense ? <Text style={s.note}>{sense}</Text> : null}
-          {awaiting ? <Text style={s.awaiting}>{awaiting}</Text> : null}
+        <View style={s.head}>
+          <View
+            style={s.headText}
+            accessible
+            accessibilityRole="header"
+            accessibilityLabel={[`${word.wordKu}, ${facts.gloss}`, facts.grammar, sense, awaiting].filter(Boolean).join('. ')}
+          >
+            <Text style={[s.taught, { fontSize: fitWords(word.wordKu, FONT_SIZE.xxl, wordRoom, fontScale) }]}>{word.wordKu}</Text>
+            <UpperText style={s.grammar}>{facts.grammar}</UpperText>
+            {sense ? <Text style={s.note}>{sense}</Text> : null}
+            {awaiting ? <Text style={s.awaiting}>{awaiting}</Text> : null}
+          </View>
+          <ListenButton wordId={word.id} word={word.wordKu} />
         </View>
 
         <View style={s.divider} />
@@ -112,6 +128,10 @@ function Details({ word, s, onClose, onPractice }: { word: VocabWord; s: Styles 
             <Text style={s.status}>{wordStatus(mastery, t)}</Text>
           </View>
         </View>
+
+        {recording && speaker ? (
+          <TextLink label={t.vocab.readBy(speaker.name, speaker.licence)} onPress={() => openPage(sourceUrl(recording), t)} />
+        ) : null}
       </ScrollView>
 
       <View style={s.actions}>
@@ -123,6 +143,9 @@ function Details({ word, s, onClose, onPractice }: { word: VocabWord; s: Styles 
   );
 }
 
+/** The listen button and the space beside it. */
+const LISTEN_ROOM = LISTEN_SIZE + SPACING.md;
+
 type Styles = ReturnType<typeof makeStyles>;
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
@@ -131,6 +154,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: c.hairline, alignSelf: 'center', marginBottom: SPACING.md },
   scroll: { flexGrow: 0, flexShrink: 1 },
   content: { gap: SPACING.md },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACING.md },
+  headText: { flex: 1 },
   taught: { fontSize: FONT_SIZE.xxl, fontWeight: '800', color: c.midnight[800] },
   grammar: { fontSize: FONT_SIZE.xs, color: c.gray[500], marginTop: 2 },
   awaiting: { alignSelf: 'flex-start', marginTop: SPACING.sm, fontSize: FONT_SIZE.xs, fontWeight: '700', color: c.warningText },

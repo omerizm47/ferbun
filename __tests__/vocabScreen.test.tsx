@@ -1,6 +1,6 @@
 /** Words tab: search, filters, theme progress, and what the detail sheet shows and does. */
 import React from 'react';
-import { AccessibilityInfo, Dimensions, FlatList, KeyboardAvoidingView, Modal, ScrollView, Text, TextInput } from 'react-native';
+import { AccessibilityInfo, Dimensions, FlatList, KeyboardAvoidingView, Linking, Modal, ScrollView, Text, TextInput } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -11,10 +11,13 @@ import { LanguageProvider } from '../src/i18n/LanguageProvider';
 import { STRINGS } from '../src/i18n/strings';
 import { themeLabel, vocabGloss } from '../src/i18n/content';
 import { Lang } from '../src/i18n/types';
+import { SPEAKERS, sourceUrl } from '../src/data/recordings';
 import { VocabWord } from '../src/data/types';
 import { getTrack } from '../src/data/tracks';
 import { useProgressStore } from '../src/stores/progressStore';
+import { playWord } from '../src/utils/sounds';
 import ModalBackdrop from '../src/components/ui/ModalBackdrop';
+import ListenButton from '../src/components/vocab/ListenButton';
 import VocabScreen from '../src/screens/VocabScreen';
 
 let mockRowRenders = 0;
@@ -24,6 +27,9 @@ jest.mock('expo-linear-gradient', () => ({ LinearGradient: jest.requireActual('r
 jest.mock('../src/utils/haptics', () => ({
   haptics: { light: jest.fn(), medium: jest.fn(), selection: jest.fn(), success: jest.fn(), error: jest.fn() },
 }));
+jest.mock('../src/utils/sounds', () => ({ playSound: jest.fn(), playWord: jest.fn(), stopWord: jest.fn() }));
+// Every asset is the number 1 here; its name tells one recording from another.
+jest.mock('../src/utils/wordAudioFiles', () => ({ WORD_AUDIO: new Proxy({}, { get: (_, clip) => clip }) }));
 // Called once for every time a row draws itself.
 jest.mock('../src/components/vocab/stage', () => {
   const actual = jest.requireActual('../src/components/vocab/stage');
@@ -234,6 +240,27 @@ describe('the sheet of a word', () => {
     await openWord(byKu('hesp'));
     await act(async () => { all(ModalBackdrop)[0].props.onPress(); });
     expect(all(Modal)[0].props.visible).toBe(false);
+  });
+
+  it('reads the word aloud, and says who reads it with a link to the recording', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const word = byKu('hesp');
+    const recording = kmr.getRecording(word.id)!;
+    const { name, licence } = SPEAKERS[recording.speaker];
+    await open();
+    await openWord(word);
+    await press(en.vocab.listen('hesp'));
+    expect(playWord).toHaveBeenCalledWith(recording.clip);
+    await press(en.vocab.readBy(name, licence));
+    expect(openURL).toHaveBeenCalledWith(sourceUrl(recording));
+  });
+
+  it('has no listen button for a word nobody has recorded', async () => {
+    const word = kmr.vocabulary.find((w) => !kmr.getRecording(w.id))!;
+    await open();
+    await openWord(word);
+    expect(all(ListenButton)[0].findAll((n) => typeof n.props.onPress === 'function')).toEqual([]);
+    expect(texts().some((line) => /^Read by/.test(line))).toBe(false);
   });
 
   it('a Sorani word shows its Arabic-script form, and says when it is not confirmed', async () => {

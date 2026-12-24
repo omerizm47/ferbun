@@ -16,6 +16,7 @@ import { VocabMastery, VocabWord } from '../src/data/types';
 import { getTrack } from '../src/data/tracks';
 import { useProgressStore } from '../src/stores/progressStore';
 import { useSettingsStore } from '../src/stores/settingsStore';
+import { playSound, playWord, stopWord } from '../src/utils/sounds';
 import CardFace from '../src/components/flashcards/CardFace';
 import RatingSheet from '../src/components/flashcards/RatingSheet';
 import { swipeDirection } from '../src/components/flashcards/SwipeCard';
@@ -25,6 +26,9 @@ import FlashcardScreen from '../src/screens/FlashcardScreen';
 
 jest.mock('react-native-reanimated', () => jest.requireActual('react-native-reanimated/mock'));
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+jest.mock('../src/utils/sounds', () => ({ playSound: jest.fn(), playWord: jest.fn(), stopWord: jest.fn() }));
+// Every asset is the number 1 here; its name tells one recording from another.
+jest.mock('../src/utils/wordAudioFiles', () => ({ WORD_AUDIO: new Proxy({}, { get: (_, clip) => clip }) }));
 jest.mock('../src/utils/haptics', () => ({
   haptics: { light: jest.fn(), medium: jest.fn(), selection: jest.fn(), success: jest.fn(), error: jest.fn() },
 }));
@@ -413,6 +417,59 @@ describe('what a card shows', () => {
     await open({ vocabId: word.id }, 'tr');
     expect(texts(askingFace())).toContain('zamir');
     expect(texts(answerFace()).filter((line) => line === 'zamir')).toHaveLength(1);
+  });
+
+  it('reads the Kurdish word aloud from either face when that is what is asked', async () => {
+    const word = findWord(kmr.vocabulary, (w) => w.wordKu === 'roj');
+    jest.mocked(playWord).mockClear();
+    await open({ vocabId: word.id });
+    await press(en.vocab.listen('roj'));
+    await press(en.flashcard.showAnswer);
+    await press(en.vocab.listen('roj'));
+    expect(jest.mocked(playWord).mock.calls).toEqual(Array(2).fill([kmr.getRecording(word.id)!.clip]));
+    // Listening neither turns the card nor rates it.
+    expect(current()).toBe(word);
+    expect(buttons(en.flashcard.iKnow)).not.toHaveLength(0);
+  });
+
+  it('a word is not heard over the next card', async () => {
+    const word = findWord(kmr.vocabulary, (w) => w.wordKu === 'roj');
+    const { clip } = kmr.getRecording(word.id)!;
+    await open({ vocabId: word.id });
+    await press(en.flashcard.showAnswer);
+    await press(en.vocab.listen('roj'));
+    jest.mocked(stopWord).mockClear();
+    jest.mocked(playSound).mockClear();
+    await press(en.flashcard.stillLearning);
+    expect(stopWord).toHaveBeenCalledWith(clip);
+    // It is over before the sounds of the answer, which it would silence.
+    expect(jest.mocked(stopWord).mock.invocationCallOrder[0]).toBeLessThan(jest.mocked(playSound).mock.invocationCallOrder[0]);
+  });
+
+  it('larger text begins below the listen button, and only where there is one', async () => {
+    const topOf = (face: Node) => StyleSheet.flatten(face.findAll((n) => n.type === ScrollView)[0].props.contentContainerStyle).paddingTop;
+    const [heard, silent] = ['roj', 'kolan'].map((ku) => findWord(kmr.vocabulary, (w) => w.wordKu === ku));
+    screen(375, 667, 1.786);
+    await open({ vocabId: heard.id });
+    expect([topOf(askingFace()), topOf(answerFace())]).toEqual([64, 64]);
+    screen(375, 667, 1);
+    await open({ vocabId: heard.id });
+    expect(topOf(answerFace())).toBeUndefined();
+    screen(375, 667, 1.786);
+    await open({ vocabId: silent.id });
+    expect(topOf(answerFace())).toBeUndefined();
+    useSettingsStore.setState({ cardDirection: 'tr_en_to_ku' });
+    await open({ vocabId: heard.id });
+    expect([topOf(askingFace()), topOf(answerFace())]).toEqual([undefined, 64]);
+  });
+
+  it('does not give the Kurdish word away by its sound before the answer is shown', async () => {
+    useSettingsStore.setState({ cardDirection: 'tr_en_to_ku' });
+    const word = findWord(kmr.vocabulary, (w) => w.wordKu === 'roj');
+    await open({ vocabId: word.id });
+    expect(buttons(en.vocab.listen('roj'))).toHaveLength(0);
+    await press(en.flashcard.showAnswer);
+    expect(buttons(en.vocab.listen('roj'))).not.toHaveLength(0);
   });
 
   it('a Sorani word has its Arabic-script form, and an unconfirmed one says that it is', async () => {

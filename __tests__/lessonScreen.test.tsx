@@ -21,6 +21,8 @@ import { displayAnswer, normalizeAnswer } from '../src/utils/answers';
 import { dayKey } from '../src/utils/dates';
 import { lessonXp, maxLessonXp } from '../src/utils/lessonScoring';
 import { haptics } from '../src/utils/haptics';
+import { playWord } from '../src/utils/sounds';
+import { longestWord } from '../src/components/flashcards/textFit';
 import LessonScreen from '../src/screens/LessonScreen';
 import CelebrationOverlay, { celebrationsFor } from '../src/components/ui/CelebrationOverlay';
 import { restoreRun, toDraft } from '../src/components/lesson/draft';
@@ -35,7 +37,9 @@ jest.mock('../src/components/ui/KurdishDecorations', () => {
   return new Proxy({ __esModule: true }, { get: (target, key) => (key in target ? true : Nothing) });
 });
 jest.mock('../src/navigation/AppNavigator', () => ({}));
-jest.mock('../src/utils/sounds', () => ({ playSound: jest.fn() }));
+jest.mock('../src/utils/sounds', () => ({ playSound: jest.fn(), playWord: jest.fn(), stopWord: jest.fn() }));
+// Every asset is the number 1 here; its name tells one recording from another.
+jest.mock('../src/utils/wordAudioFiles', () => ({ WORD_AUDIO: new Proxy({}, { get: (_, clip) => clip }) }));
 jest.mock('../src/utils/haptics', () => ({
   haptics: { light: jest.fn(), medium: jest.fn(), selection: jest.fn(), success: jest.fn(), error: jest.fn() },
 }));
@@ -226,6 +230,39 @@ beforeEach(async () => {
 afterEach(async () => {
   await close();
   jest.restoreAllMocks();
+});
+
+it('a new word can be heard before the exercises, and a phrase has no button', async () => {
+  await open('l1_1');
+  const cards = content().getLessonTeachCards('l1_1');
+  const recordingOf = (card: (typeof cards)[number]) => {
+    const [id] = vocabIdsForKurdish(card.ku, content().vocabulary, card.en);
+    return id === undefined ? undefined : content().getRecording(id);
+  };
+  const recorded = cards.filter(recordingOf);
+  expect(recorded.length).toBeGreaterThan(0);
+  expect(recorded.length).toBeLessThan(cards.length);
+  expect(cards.filter((card) => has(t().vocab.listen(card.ku)))).toEqual(recorded);
+  await press(t().vocab.listen(recorded[0].ku));
+  expect(playWord).toHaveBeenCalledWith(recordingOf(recorded[0])!.clip);
+  // The text of the card stays one element to a screen reader, with the button beside it.
+  const [spokenText] = root().findAll((n) => n.props.accessible === true && String(n.props.accessibilityLabel).startsWith(`${recorded[0].ku}, `));
+  expect(spokenText.findAll((n) => typeof n.props.onPress === 'function')).toEqual([]);
+});
+
+it('with large text a new word is not split beside its listen button', async () => {
+  const fontScale = 2.143;
+  jest.spyOn(jest.requireActual('react-native'), 'useWindowDimensions').mockReturnValue({ width: 375, height: 667, fontScale, scale: 2 });
+  await open('l1_1');
+  const words = content().getLessonTeachCards('l1_1').map((card) => card.ku).filter((ku) => has(t().vocab.listen(ku)));
+  // The card's inner width without the button and the gap beside it.
+  const room = 375 - 4 * 24 - 2 - 44 - 8;
+  const widths = words.map((ku) => {
+    const [text] = root().findAll((n) => n.type === Text && n.props.children === ku);
+    return longestWord(ku) * StyleSheet.flatten(text.props.style).fontSize * fontScale;
+  });
+  expect(widths.length).toBeGreaterThan(0);
+  expect(widths.filter((width) => width > room)).toEqual([]);
 });
 
 describe('a whole lesson', () => {
