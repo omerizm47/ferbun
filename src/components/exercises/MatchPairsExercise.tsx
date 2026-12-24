@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Exercise } from '../../data/types';
+import { announce } from '../../hooks/useAnnounce';
 import { useChrome } from '../../hooks/useChrome';
 import { useLang } from '../../i18n/LanguageProvider';
+import { exercisePrompt } from '../../i18n/content';
 import { useColors } from '../../theme/themeContext';
 import { haptics } from '../../utils/haptics';
 import { shuffle } from '../../utils/shuffle';
@@ -10,16 +12,19 @@ import Prompt from '../lesson/Prompt';
 import Icon from '../ui/Icon';
 import Press from '../ui/Press';
 import Txt from '../ui/Txt';
+import { AnswerHandler } from './answerTypes';
 import { page } from './page';
 
-interface Props { exercise: Exercise; onAnswer: (correct: boolean) => void; disabled: boolean }
+interface Props { exercise: Exercise; onAnswer: AnswerHandler; disabled: boolean }
 
 type Item = { id: string; pairId: number; text: string };
 type TileState = 'open' | 'picked' | 'matched' | 'wrong';
 
 /**
- * Tap a Kurdish word, then its meaning. A matched pair turns green and steps
- * back; a mismatch flashes and lets go. It cannot be failed, only finished.
+ * Tap a Kurdish word, then its meaning, or the other way round. A matched pair
+ * turns green and steps back; a mismatch flashes and lets go. The board is
+ * always finished. It counts as right only when no pair was mismatched on the
+ * way; otherwise `missedPairs` names the words that were asked about and missed.
  */
 export default function MatchPairsExercise({ exercise, onAnswer, disabled }: Props) {
   const c = useColors();
@@ -48,6 +53,10 @@ export default function MatchPairsExercise({ exercise, onAnswer, disabled }: Pro
   const [matched, setMatched] = useState<Set<number>>(new Set());
   const [wrong, setWrong] = useState(false);
   const answered = useRef(false);
+  // The tile tapped first is the question and the second one the answer, so a
+  // mismatch is a miss of the first tile's pair only.
+  const askedSide = useRef<'L' | 'R'>('L');
+  const missed = useRef<Set<number>>(new Set());
 
   // Evaluate once one tile from each column is picked.
   useEffect(() => {
@@ -58,10 +67,13 @@ export default function MatchPairsExercise({ exercise, onAnswer, disabled }: Pro
     if (lp.pairId === rp.pairId) {
       setMatched((prev) => new Set(prev).add(lp.pairId));
       haptics.success();
+      announce(t.exercises.pairA11y(lp.text, rp.text));
       setSelectedLeft(null);
       setSelectedRight(null);
     } else {
+      missed.current.add(askedSide.current === 'L' ? lp.pairId : rp.pairId);
       haptics.error();
+      announce(t.exercises.pairWrongA11y);
       setWrong(true);
       const timer = setTimeout(() => {
         setWrong(false);
@@ -70,22 +82,27 @@ export default function MatchPairsExercise({ exercise, onAnswer, disabled }: Pro
       }, 650);
       return () => clearTimeout(timer);
     }
-  }, [selectedLeft, selectedRight, leftItems, rightItems]);
+  }, [selectedLeft, selectedRight, leftItems, rightItems, t]);
 
   // Report completion exactly once, when every pair is matched.
   useEffect(() => {
-    if (!answered.current && pairs.length > 0 && matched.size === pairs.length) {
-      answered.current = true;
-      onAnswer(true);
-    }
-  }, [matched, pairs.length, onAnswer]);
+    if (answered.current || pairs.length === 0 || matched.size < pairs.length) return;
+    answered.current = true;
+    const missedPairs = pairs.filter((_, i) => missed.current.has(i));
+    if (missedPairs.length === 0) onAnswer(true);
+    else onAnswer(false, { missedPairs });
+  }, [matched, pairs, onAnswer]);
 
   const stateFor = (item: Item, selectedId: string | null): TileState =>
     matched.has(item.pairId) ? 'matched' : selectedId === item.id ? (wrong ? 'wrong' : 'picked') : 'open';
 
   const press = (item: Item, side: 'L' | 'R') => {
     if (disabled || wrong || matched.has(item.pairId)) return;
-    haptics.light();
+    // The tile that completes a pair brings the vibration of the pair instead.
+    if (!(side === 'L' ? selectedRight : selectedLeft)) {
+      haptics.light();
+      askedSide.current = side;
+    }
     if (side === 'L') setSelectedLeft(item.id);
     else setSelectedRight(item.id);
   };
@@ -123,7 +140,7 @@ export default function MatchPairsExercise({ exercise, onAnswer, disabled }: Pro
 
   return (
     <ScrollView contentContainerStyle={page.scroll} showsVerticalScrollIndicator={false}>
-      <Prompt taskKu={chrome.exMatchKicker} task={t.exercises.match} text={t.exercises.matchHint} />
+      <Prompt taskKu={chrome.exMatchKicker} task={t.exercises.match} text={exercisePrompt(exercise, lang) ?? t.exercises.matchHint} />
       <View style={s.board}>
         {column(leftItems, selectedLeft, 'L')}
         {column(rightItems, selectedRight, 'R')}

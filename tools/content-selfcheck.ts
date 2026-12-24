@@ -30,9 +30,9 @@ import { CKB_COURSES, CKB_TITLES, isCitedTitle } from '../src/data/ckb/courses';
 import { CKB_STORIES, CKB_STORY_DERIVATIONS, CKB_STORY_SECTIONS } from '../src/data/ckb/stories';
 import { REVIEW_TITLE_KU } from '../src/data/ckb/units/review';
 import { CKB_GLOSS_PROVENANCE, CKB_VOCABULARY, CKB_VOCAB_THEMES, isCitedTheme } from '../src/data/ckb/vocabulary';
-import { DIGRAPH_MINIMAL_PAIRS, SORANI_LATIN, checkOrthography, foldDiacritics } from '../src/data/orthography';
+import { DIGRAPH_MINIMAL_PAIRS, SORANI_LATIN, checkOrthography, foldDiacritics, searchFold } from '../src/data/orthography';
 import { ALL_BADGES } from '../src/data/badges';
-import { SOURCES, resolveCitation } from '../src/data/sources';
+import { DICTIONARIES, SOURCES, resolveCitation, resolveHeadword } from '../src/data/sources';
 import { TrackId, getTrack, isTrackId } from '../src/data/tracks';
 import {
   CKB_AUTHORED_LABEL_POLICY,
@@ -45,6 +45,7 @@ import {
   checkExerciseLexicon,
   checkExerciseShapes,
   checkLessonCoverage,
+  checkOptionShapes,
   checkStoryLexicon,
   validateContent,
   validateContentDetailed,
@@ -276,7 +277,7 @@ let ckbEmpty = false;
 let ckbThrew = '';
 const ckbUnits = CKB_COURSES.flatMap((course) => course.units);
 const ckbLessons = ckbUnits.flatMap((unit) => unit.lessons);
-// There is no lesson left without exercises to probe the two exercise
+// There is no lesson left without exercises to probe the three lesson
 // accessors with, so the probe names a lesson the tree does not hold. The id is
 // built off a real one rather than typed out, so it cannot drift away from the
 // shape these ids take, and the assertion under it fails if the tree ever
@@ -294,12 +295,12 @@ try {
     ckbContent.getVocabById('v1') === undefined &&
     ckbContent.getExercisesForLesson(ckbMissingLesson).length === 0 &&
     ckbContent.getOrderedExercisesForLesson(ckbMissingLesson).length === 0 &&
-    ckbContent.getLessonTeachCards(ckbLessons[0].id).length === 0;
+    ckbContent.getLessonTeachCards(ckbMissingLesson).length === 0;
 } catch (err) {
   ckbThrew = err instanceof Error ? err.message : String(err);
 }
 check(
-  'every ckb accessor still unauthored, and every miss path, returns empty or undefined without throwing',
+  'every ckb miss path returns empty or undefined without throwing',
   ckbEmpty && ckbThrew === '',
   ckbThrew || 'an accessor returned a value',
 );
@@ -495,6 +496,7 @@ check(
   'the three v1 maps land under tracks.kmr',
   JSON.stringify(firstLoad.value.tracks.kmr) ===
     JSON.stringify({
+      ...emptyTrackProgress(),
       lessonProgress: V1_PROGRESS.lessonProgress,
       vocabMastery: V1_PROGRESS.vocabMastery,
       completedStories: V1_PROGRESS.completedStories,
@@ -826,7 +828,7 @@ for (const [key, row] of accented) {
 }
 const strippedUntouched = CKB_VOCABULARY.filter((w) => stripStress(w.from) !== w.from).map((w) => w.id);
 check(
-  'and stripStress leaves every one of the 255 vocabulary transcriptions exactly as it found them',
+  `and stripStress leaves every one of the ${CKB_VOCABULARY.length} vocabulary transcriptions exactly as it found them`,
   strippedUntouched.length === 0,
   strippedUntouched.join(',') || 'none',
 );
@@ -1109,23 +1111,25 @@ check(
 
 // The search fold. Search is the second place after the grader where folding ll
 // to l or rr to r would put the wrong word in front of a learner, so the same
-// no-fold property is checked on foldDiacritics itself. The property is that the
+// no-fold property is checked on both folds themselves. The property is that the
 // doubled letter survives, not that the string is untouched: çil holds an
-// accented letter the fold is required to lower, and does lower.
-for (const pair of DIGRAPH_MINIMAL_PAIRS) {
-  const doubled = SORANI_LATIN.digraphs.find((d) => pair.digraph.includes(d)) ?? '';
-  check(
-    `foldDiacritics carries the ${doubled || '(none)'} of ${pair.digraph} through (${pair.gloss})`,
-    doubled !== '' &&
-      foldDiacritics(pair.digraph).includes(doubled) &&
-      !foldDiacritics(pair.plain).includes(doubled),
-    `${foldDiacritics(pair.plain)}/${foldDiacritics(pair.digraph)}`,
-  );
-  check(
-    `folded ${pair.plain} and folded ${pair.digraph} stay distinct`,
-    foldDiacritics(pair.plain) !== foldDiacritics(pair.digraph),
-    `${foldDiacritics(pair.plain)}/${foldDiacritics(pair.digraph)}`,
-  );
+// accented letter the folds are required to lower, and do lower.
+for (const fold of [foldDiacritics, searchFold]) {
+  for (const pair of DIGRAPH_MINIMAL_PAIRS) {
+    const doubled = SORANI_LATIN.digraphs.find((d) => pair.digraph.includes(d)) ?? '';
+    check(
+      `${fold.name} carries the ${doubled || '(none)'} of ${pair.digraph} through (${pair.gloss})`,
+      doubled !== '' &&
+        fold(pair.digraph).includes(doubled) &&
+        !fold(pair.plain).includes(doubled),
+      `${fold(pair.plain)}/${fold(pair.digraph)}`,
+    );
+    check(
+      `${fold.name} keeps ${pair.plain} and ${pair.digraph} distinct`,
+      fold(pair.plain) !== fold(pair.digraph),
+      `${fold(pair.plain)}/${fold(pair.digraph)}`,
+    );
+  }
 }
 
 // The fold that would break it, shown breaking rather than described: add the
@@ -1146,24 +1150,13 @@ check(
   collided.every((pair) => checkOrthography(collidingFold(pair.digraph), SORANI_LATIN).length === 0),
 );
 
-// foldDiacritics replaced an inline normalizer in VocabScreen. That normalizer
-// is kept here verbatim so the swap is shown to be behaviour-preserving over the
-// whole shipped Kurmanji vocabulary, not asserted to be.
-function legacyNormalizeString(str: string): string {
-  if (!str) return '';
-  return str
-    .toLowerCase()
-    .normalize('NFC')
-    .replace(/\u00EA/g, 'e')
-    .replace(/\u00EE/g, 'i')
-    .replace(/\u00FB/g, 'u')
-    .replace(/\u015F/g, 's')
-    .replace(/\u00E7/g, 'c');
-}
+// searchFold goes further than foldDiacritics: it also drops the Turkish letters
+// of the glosses. It must not fall short of it anywhere in the shipped Kurmanji
+// vocabulary, so what the narrower fold brings together stays together.
 const searchFields = vocabulary.flatMap((word) => [word.wordKu, word.wordEn, word.wordTr || '']);
-const foldDrift = searchFields.filter((field) => foldDiacritics(field) !== legacyNormalizeString(field));
+const foldDrift = searchFields.filter((field) => searchFold(foldDiacritics(field)) !== searchFold(field));
 check(
-  `foldDiacritics agrees with the replaced normalizer on all ${searchFields.length} Kurmanji search fields`,
+  `searchFold covers foldDiacritics on all ${searchFields.length} Kurmanji search fields`,
   foldDrift.length === 0,
   foldDrift.slice(0, 3).join(',') || 'none',
 );
@@ -1259,6 +1252,44 @@ check(
   'and "the Turkish gloss carries no locator" holds as a shape: one src per entry, and no second locator field anywhere in the corpus',
   locatorKeys.length === ckbDerived.length && locatorKeys.every((key) => key === 'src'),
   [...new Set(locatorKeys)].join(',') || 'none',
+);
+
+// A dictionary reference is no page of the volume, so SRC-01 and SRC-02 never
+// see it. It is held here to the registry it names, and an entry whose spelling
+// is not the page's has to carry one, or its reader could not check it.
+const ckbDictRefs = CKB_VOCABULARY.flatMap((w) => (w.dict ?? []).map((ref) => ({ id: w.id, ref })));
+const unresolvedDictRefs = ckbDictRefs.filter(({ ref }) => !resolveHeadword(ref).ok);
+check(
+  `all ${ckbDictRefs.length} dictionary references name a headword in one of the ${Object.keys(DICTIONARIES).length} registered dictionaries`,
+  ckbDictRefs.length > 0 && unresolvedDictRefs.length === 0,
+  unresolvedDictRefs.map(({ id, ref }) => `${id} ${ref}`).join(' | ') || 'no references at all',
+);
+check(
+  'and a reference to a dictionary nobody registered, or to no headword, is refused',
+  ['XXXX:kon', 'WE66:', 'kon', 'toString:kon'].every((ref) => !resolveHeadword(ref).ok),
+);
+
+// The other forms a typed answer may take are never shown as taught text, so
+// LEX-01 does not reach them. They still have to be Sorani spelling, and none
+// may be another entry's headword, which would make one word right for two.
+const taughtSpellings = new Set(CKB_VOCABULARY.map((w) => w.wordKu));
+const ckbOtherForms = CKB_VOCABULARY.flatMap((w) => (w.alsoKu ?? []).map((form) => ({ id: w.id, form })));
+const badOtherForms = ckbOtherForms.filter(
+  ({ form }) => taughtSpellings.has(form) || checkOrthography(form, SORANI_LATIN).length > 0,
+);
+check(
+  `the ${ckbOtherForms.length} other accepted forms are legal under the p. 88 alphabet and none is a headword`,
+  ckbOtherForms.length > 0 && badOtherForms.length === 0,
+  badOtherForms.map(({ id, form }) => `${id} ${form}`).join(' | ') || 'no other forms at all',
+);
+
+const ckbOptionShapes = checkOptionShapes(
+  CKB_COURSES.flatMap((c) => c.units.flatMap((u) => u.lessons.flatMap((l) => l.exercises))),
+);
+check(
+  'no Sorani question gives its answer away by being the only option with two meanings',
+  ckbOptionShapes.length === 0,
+  summarise(ckbOptionShapes),
 );
 
 // 18. The one exemption the claim declares, held to the data on both sides.
@@ -1496,10 +1527,9 @@ for (const sample of LEX_SAMPLES) {
 const ckbShippedExercises = ckbLessons.flatMap((lesson) => lesson.exercises);
 const ckbAuthoredLessons = ckbLessons.filter((lesson) => lesson.exercises.length > 0);
 check(
-  'all forty Sorani lessons are authored, and each carries six exercises',
+  'all forty Sorani lessons are authored, and each carries at least six exercises',
   ckbAuthoredLessons.length === 40 &&
-    ckbShippedExercises.length === 240 &&
-    ckbLessons.every((lesson) => lesson.exercises.length === 6 && lesson.id.startsWith('ckb-l')),
+    ckbLessons.every((lesson) => lesson.exercises.length >= 6 && lesson.id.startsWith('ckb-l')),
   `${ckbShippedExercises.length} exercises across ${ckbAuthoredLessons.length} lessons`,
 );
 const ckbShippedShapes = checkExerciseShapes(ckbShippedExercises);
@@ -1543,8 +1573,8 @@ const firstOrdered = ckbContent.getOrderedExercisesForLesson('ckb-l1_1');
 const productionAt = firstOrdered.findIndex((ex) => ex.type === 'writing' || ex.type === 'translation');
 check(
   'the registry serves lesson 1 of unit 1, recognition before production',
-  firstLesson.length === 6 &&
-    firstOrdered.length === 6 &&
+  firstLesson.length >= 6 &&
+    firstOrdered.length === firstLesson.length &&
     productionAt > 0 &&
     firstOrdered.slice(productionAt).every((ex) => ex.type === 'writing' || ex.type === 'translation'),
   firstOrdered.map((ex) => ex.type).join(',') || 'none',
@@ -1554,7 +1584,7 @@ check(
 // exercise with exactly one branch added. The addition is forced, not chosen:
 // § 1 (THK06:8) calls the absolute state the form a word is "given in a
 // vocabulary list or dictionary" with, and every construction that joins two
-// words attaches something to it, so 255 headwords cannot produce one sentence.
+// words attaches something to it, so no list of headwords can produce one sentence.
 // Every run below reads the same fixture text. The only thing that changes is
 // what the story declares about it.
 const storyClean = checkStoryLexicon([STORY_TEXT], LEX_HEADWORDS, STORY_DECLARED, STORY_SECTIONS, SORANI_LATIN);
@@ -1710,7 +1740,7 @@ check(
 );
 const derivationBases = CKB_STORY_DERIVATIONS.filter((d) => !ckbStoryHeadwords.includes(d.base));
 check(
-  'every derivation is built on one of the 255 headwords',
+  `every derivation is built on one of the ${CKB_VOCABULARY.length} headwords`,
   derivationBases.length === 0,
   derivationBases.map((d) => `${d.form}<-${d.base}`).join(' | '),
 );

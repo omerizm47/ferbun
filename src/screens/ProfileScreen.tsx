@@ -15,7 +15,8 @@ import { readLoom, signatureOf } from '../kilim/loom';
 import { AVATAR_MOTIF } from '../kilim/motifs';
 import { signDye, signPalette } from '../kilim/palettes';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import { earnedBadgeSet, useProgressStore } from '../stores/progressStore';
+import { buildSnapshot, earnedBadgeSet, useProgressStore } from '../stores/progressStore';
+import { getBadgeProgress } from '../utils/badges';
 import HangingKilim from '../components/kilim/HangingKilim';
 import Motif from '../components/kilim/Motif';
 import Badges from '../components/profile/Badges';
@@ -36,7 +37,7 @@ export default function ProfileScreen() {
   const chrome = useChrome();
   const { courses, stories, getTotalLessons } = useTrackContent();
   const progress = useProgressStore();
-  const { displayName, avatarIcon, avatarColor, totalXp, currentLevel, streakCount, lessonProgress, vocabMastery, completedStories, getStreakLevel } = progress;
+  const { displayName, avatarIcon, avatarColor, totalXp, currentLevel, streakCount, bestStreak, lessonProgress, vocabMastery, completedStories, getStreakLevel } = progress;
   const [editing, setEditing] = useState(false);
   const now = useNow();
 
@@ -56,7 +57,7 @@ export default function ProfileScreen() {
     { value: t.profile.ofTotal(lessonsDone, getTotalLessons()), label: t.profile.lessons },
     { value: String(Object.keys(vocabMastery).length), label: t.profile.words },
     { value: t.profile.ofTotal(storiesDone, stories.length), label: t.profile.stories },
-    { value: String(streakCount), label: t.profile.streak, note: nextTier ? t.profile.tierLeft(nextTier.min - streakCount, streakTierName(nextTier.label, t)) : t.profile.tierTop },
+    { value: String(streakCount), label: t.profile.streak, note: bestStreak > streakCount ? t.profile.bestStreak(bestStreak) : nextTier ? t.profile.tierLeft(nextTier.min - streakCount, streakTierName(nextTier.label, t)) : t.profile.tierTop },
   ];
 
   return (
@@ -95,7 +96,7 @@ export default function ProfileScreen() {
           <Txt v="lead" accessibilityRole="header">{t.profile.badgesTitle}</Txt>
           <Txt color={c.ink2}>{t.profile.badgesOf(earned.size, ALL_BADGES.length)}</Txt>
         </View>
-        <Badges earned={earned} />
+        <Badges badges={getBadgeProgress(buildSnapshot(progress), earned)} />
       </ScrollView>
       {editing && <EditMark onClose={() => setEditing(false)} />}
     </View>

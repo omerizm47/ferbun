@@ -2,7 +2,7 @@
 // edges only, as a stack of flat shapes from the field up. The figures are the
 // ones weavers across Anatolia and Kurdistan have always used: the hand, hands
 // on hips, the chest, the eye, the tree of life, the hourglass, running water,
-// the earring, the comb and the ram's horn, one for each unit of the course.
+// the earring, the comb and the ram's horn, one for each of the first ten units.
 //
 // A shape names the *slot* it is dyed with, not a colour, so one drawing serves
 // every palette, the bare outline on the loom and the single-colour icon.
@@ -123,8 +123,8 @@ export const MOTIFS: Record<MotifName, Shape[]> = {
   house: inHex(fig(poly([[20, 5.6], [31.8, 16.6], [31.8, 30], [8.2, 30], [8.2, 16.6]])), med(poly([[16.8, 30], [16.8, 23.2], [20, 20], [23.2, 23.2], [23.2, 30]])), eye(lozenge(20, 14.2, 2.8))),
 };
 
-/** One figure per unit, in course order. Both tracks have the same ten units. */
-export const UNIT_MOTIFS: MotifName[] = ['hand', 'hips', 'chest', 'eye', 'tree', 'hourglass', 'water', 'earring', 'comb', 'horn'];
+/** One figure per unit, by the number of the unit: the ten that both tracks have, then those added to Kurmanji. */
+export const UNIT_MOTIFS: MotifName[] = ['hand', 'hips', 'chest', 'eye', 'tree', 'hourglass', 'water', 'earring', 'comb', 'horn', 'book', 'bird', 'tulip', 'sun', 'star', 'wheat'];
 
 export const unitMotif = (index: number): MotifName => UNIT_MOTIFS[((index % UNIT_MOTIFS.length) + UNIT_MOTIFS.length) % UNIT_MOTIFS.length];
 

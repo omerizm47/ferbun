@@ -8,6 +8,7 @@ import { LanguageProvider } from './src/i18n/LanguageProvider';
 import { runContentValidation } from './src/data/validate';
 import AppNavigator from './src/navigation/AppNavigator';
 import BrandSplash from './src/components/ui/BrandSplash';
+import ErrorBoundary from './src/components/ui/ErrorBoundary';
 import { preloadSounds } from './src/utils/sounds';
 
 export default function App() {
@@ -32,7 +33,9 @@ export default function App() {
       <SafeAreaProvider>
         <ThemeProvider>
           <LanguageProvider>
-            <AppNavigator />
+            <ErrorBoundary>
+              <AppNavigator />
+            </ErrorBoundary>
           </LanguageProvider>
         </ThemeProvider>
       </SafeAreaProvider>

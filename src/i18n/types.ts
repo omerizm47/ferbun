@@ -15,9 +15,9 @@ export const LANGS: Lang[] = ['en', 'tr'];
  * is stored in capitals.
  */
 export interface UiStrings {
-  common: { continue: string; cancel: string; skip: string; close: string; done: string; check: string; goBack: string; save: string; on: string; off: string };
+  common: { continue: string; cancel: string; skip: string; close: string; done: string; check: string; goBack: string; save: string; on: string; off: string; retry: string };
   tabs: { learn: string; words: string; stories: string; profile: string; hint: (label: string) => string };
-  /** First run: language, variety, name. */
+  /** First run: language, variety, name, and whether they know some already. */
   setup: {
     /** Each option in its own language, identical in both catalogues. */
     englishName: string;
@@ -30,53 +30,87 @@ export interface UiStrings {
     spokenIn: { kmr: string; ckb: string };
     size: (lessons: number, words: number, stories: number) => string;
     growing: string;
+    /** What a learner should know about the Sorani here before choosing it. */
+    ckbNote: string;
     nameTitle: string;
     nameSub: string;
     namePlaceholder: string;
-    start: string;
+    levelTitle: string;
+    levelNew: string;
+    levelNewSub: string;
+    levelSome: string;
+    levelSomeSub: string;
     stepA11y: (step: number, total: number) => string;
   };
   home: {
-    greeting: { morning: string; afternoon: string; evening: string; night: string };
+    /** hello goes with a taught greeting that fits any hour. */
+    greeting: { morning: string; afternoon: string; evening: string; hello: string };
     streak: (days: number) => string;
     /** Beside the flame. */
     days: (days: number) => string;
     points: (points: number, goal: number) => string;
     goalLeft: (points: number) => string;
     goalMet: string;
+    /** Yesterday was missed, and practising today still saves the streak. */
+    rescue: (days: number) => string;
+    forgiven: string;
     lessonOf: (unit: string, index: number, total: number) => string;
+    halfway: (at: number, of: number) => string;
     start: string;
     review: (count: number) => string;
     /** Said without a full stop; where it stands as a sentence, one is added. */
     reviewWhy: string;
     allDoneTitle: string;
-    allDoneSub: string;
+    /** Every lesson is behind the learner, but some were skipped. */
+    allBehindTitle: string;
+    skippedLesson: string;
+    readStory: string;
     emptyTitle: string;
     emptySub: string;
     unitA11y: (title: string, done: number, total: number) => string;
+    /** A unit that came with an update, to someone who was past its place already. */
+    added: string;
+    skipped: string;
+    placement: string;
+    placementSub: string;
+    plan: string;
+    planSub: string;
   };
-  unit: { locked: string; lockedUnit: string; start: string; again: string };
+  unit: { locked: string; lockedUnit: (unit: string) => string; goTo: (unit: string) => string; start: string; again: string };
   lesson: {
-    quitTitle: string;
-    quitMessage: string;
-    keepGoing: string;
-    quit: string;
+    resumeTitle: string;
+    resumeSub: (at: number, of: number) => string;
+    startOver: string;
     notFoundTitle: string;
     notFoundMessage: string;
     comingSoonTitle: string;
     comingSoonMessage: (title: string) => string;
     newWords: string;
     newWordsSub: string;
+    /** Instead of newWords, when some of them were taught before. */
+    lessonWords: string;
+    seen: string;
+    /** A review lesson or a replay: the words are asked for, not shown. */
+    recallTitle: string;
+    recallSub: string;
+    showWords: string;
     practice: string;
     progressA11y: (right: number, total: number) => string;
     inARow: (count: number) => string;
     spellingHint: string;
+    spacingHint: string;
+    digraphHint: string;
     complete: string;
+    unitComplete: string;
+    unitCompleteSub: (unit: string) => string;
+    courseComplete: string;
+    courseCompleteSub: string;
     /** Instead of the score, when nothing was missed. */
     perfect: string;
     firstTry: (right: number, total: number) => string;
     xp: (amount: number) => string;
     replayHint: string;
+    allEarned: string;
     missedTitle: string;
     more: (count: number) => string;
     nextLesson: string;
@@ -88,11 +122,14 @@ export interface UiStrings {
     fill: string;
     match: string;
     write: string;
+    order: string;
     matchHint: string;
     correctAnswer: string;
     correctSpelling: string;
     answerPlaceholder: string;
     kurdishPlaceholder: string;
+    orderPlaceholder: string;
+    dontKnow: string;
     true: string;
     false: string;
     rightA11y: string;
@@ -100,8 +137,16 @@ export interface UiStrings {
     insertA11y: (char: string) => string;
     capitals: string;
     smallLetters: string;
+    pairA11y: (word: string, meaning: string) => string;
+    pairWrongA11y: string;
+    orderAddHint: string;
+    orderRemoveHint: string;
+    orderPlacedA11y: (word: string, position: number) => string;
+    orderUsedA11y: (word: string) => string;
+    /** The sentence so far; empty while no word is in it. */
+    orderSentenceA11y: (sentence: string) => string;
   };
-  feedback: { correct: string; wrong: string };
+  feedback: { correct: string; wrong: string; gaveUp: string; allMatched: string };
   /** What a session earned, listed on its last screen. */
   rewards: { level: (level: number) => string; tier: (name: string) => string; badge: string };
   words: {
@@ -131,6 +176,14 @@ export interface UiStrings {
     dueNow: string;
     /** 0 is later the same day. */
     dueIn: (days: number) => string;
+    /** Other taught words with the same meaning. */
+    also: (words: string) => string;
+    arabicA11y: (word: string) => string;
+    /** The dictionaries do not bear the word out yet. */
+    unconfirmed: string;
+    practiceOne: string;
+    add: string;
+    added: string;
   };
   cards: {
     showMeaning: string;
@@ -138,6 +191,8 @@ export interface UiStrings {
     flipHint: string;
     still: string;
     know: string;
+    undo: string;
+    undone: (word: string) => string;
     masculine: string;
     feminine: string;
     emptyTitle: string;
@@ -147,27 +202,41 @@ export interface UiStrings {
     weakEmptyTitle: string;
     weakEmptyMessage: string;
     doneTitle: string;
+    /** Left before the end: what was answered is kept. */
+    leftTitle: string;
     summary: (known: number, total: number) => string;
+    more: (count: number) => string;
     cardOf: (index: number, total: number) => string;
   };
   rapid: {
     title: string;
     question: string;
-    rules: string;
+    rules: (seconds: number, limit: number) => string;
+    /** Which words will come up: only met ones, or others too. */
+    askedMet: (met: number) => string;
+    askedMixed: string;
     start: string;
+    startUntimed: string;
     right: string;
     wrong: string;
     best: (score: number) => string;
     timeUp: string;
+    roundDone: string;
     newBest: string;
     again: string;
     seconds: (seconds: number) => string;
     won: string;
     lost: string;
+    /** After a mistake, above what the word does mean. */
+    means: string;
+    paused: string;
+    pausedMessage: string;
     tally: (score: number) => string;
     /** Under the final number, which is set large. */
     answers: (score: number) => string;
     secondsA11y: (seconds: number) => string;
+    notCounted: (min: number) => string;
+    practiceMissed: string;
   };
   stories: {
     title: string;
@@ -184,6 +253,8 @@ export interface UiStrings {
     wordA11y: (word: string) => string;
     showGlosses: string;
     hideGlosses: string;
+    /** What the whole sentence says, not just the word that was tapped. */
+    sentence: string;
     quiz: (count: number) => string;
     notFoundTitle: string;
     notFoundMessage: string;
@@ -191,11 +262,28 @@ export interface UiStrings {
     failed: string;
     score: (right: number, total: number) => string;
     need: (need: number, total: number) => string;
+    best: (percent: string) => string;
     retry: string;
     back: string;
     seeResult: string;
     nextStory: string;
   };
+  placement: {
+    title: string;
+    question: (n: number, total: number) => string;
+    leave: string;
+    resultTitle: string;
+    startAt: (unit: string) => string;
+    skips: (lessons: number) => string;
+    accept: string;
+    decline: string;
+    fromStart: string;
+    startFirst: string;
+    allPassed: string;
+    acceptAll: string;
+  };
+  /** The one time the app asks for a daily goal and a reminder. */
+  plan: { title: string; sub: (points: number) => string; at: (time: string) => string; notNow: string };
   profile: {
     /** Stands in for the learner's name when the taught word for it is unauthored. */
     nameFallback: string;
@@ -206,6 +294,7 @@ export interface UiStrings {
     words: string;
     stories: string;
     streak: string;
+    bestStreak: (days: number) => string;
     ofTotal: (count: number, total: number) => string;
     kilimA11y: (done: number, total: number) => string;
     tiers: { candle: string; spark: string; campfire: string; bonfire: string; newrozFire: string };
@@ -233,15 +322,18 @@ export interface UiStrings {
     dark: string;
     language: string;
     variety: string;
+    /** In the language of the reader, unlike the names the varieties give themselves. */
+    varietyNames: { kmr: string; ckb: string };
     switchTitle: string;
-    switchMessage: (label: string) => string;
+    switchMessage: (name: string) => string;
     switchConfirm: string;
-    varietyA11y: (endonym: string, label: string) => string;
+    varietyA11y: (endonym: string, name: string) => string;
     goal: string;
     goalSub: (points: number) => string;
     goalA11y: (points: number) => string;
     reminder: string;
     reminderSub: string;
+    reminderBlocked: string;
     reminderTime: string;
     permTitle: string;
     permMessage: string;
@@ -254,11 +346,36 @@ export interface UiStrings {
     moreApps: string;
     nisibisTitle: string;
     nisibisSub: string;
+    help: string;
+    report: string;
+    reportSub: string;
+    contact: string;
+    privacyPolicy: string;
+    sources: string;
+    sourcesSub: string;
+    version: (version: string) => string;
     privacy: string;
     reset: string;
     resetTitle: string;
     resetMessage: string;
     resetConfirm: string;
+    resetTrack: (name: string) => string;
+    resetTrackTitle: (name: string) => string;
+    resetTrackMessage: (name: string, other: string) => string;
+    resetFailed: string;
   };
-  notifications: { wordOfDayTitle: string; wordOfDayBody: (word: string, meaning: string) => string };
+  /** A mail to us, started from Settings. */
+  mail: { subject: string; prompt: string; details: (version: string, variety: string, language: string) => string; failed: (address: string) => string; linkFailed: (url: string) => string };
+  /** Something on the device went wrong. Nothing here blames the learner or hides what it means for their progress. */
+  trouble: {
+    loadTitle: string;
+    loadMessage: string;
+    recoveredBackup: string;
+    recoveredEmpty: string;
+    crashTitle: string;
+    crashMessage: string;
+    saveCopy: string;
+    copyFailed: string;
+  };
+  reminders: { channelName: string; wordOfDayTitle: string; wordOfDayBody: (word: string, meaning: string) => string; keepStreak: (days: number) => string; fewMinutes: string };
 }

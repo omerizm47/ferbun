@@ -35,7 +35,9 @@
 //    without cross-referencing any of the three to the others, and over jâda
 //    (p. 193, "road, street"). re converts to rê, the Kurmanji slot's own form.
 //  - street: shaqâm (p. 225, a bare "street") over jâda (p. 193, "road,
-//    street"), whose first sense is the road re already carries above.
+//    street"), whose first sense is the road re already carries above. The
+//    dictionaries have شەقام as the broad main street, which in Turkish is cadde;
+//    the small one, sokak, is kołân, and it has an entry of its own.
 //  - place: je (p. 193, "place") over makân (p. 205, "place") and shwen
 //    (p. 227, "place"). All three are bare, and je is the one the page builds
 //    on: la ~gâ i "instead of", ba ~ mân "to be left behind", ~ga "place, bed",
@@ -51,12 +53,12 @@
 // being adjusted by hand to look right. The alternative was to capitalise it,
 // which is exactly the kind of quiet correction the p. 88 rule exists to stop.
 //
-// TWO SENSES THIS FILE WIDENS INTO THE TURKISH rather than dropping: wiłât is
-// "country, state; homeland", so the Kurmanji ülke, vatan gains devlet, and
-// minâra is "tower, minaret", so kule gains minare.
+// ONE SENSE THIS FILE WIDENS INTO THE TURKISH rather than dropping: wiłât is
+// "country, state; homeland", so the Kurmanji ülke, vatan gains devlet.
 //
 // SENSES THACKSTON GIVES THAT THIS FILE DOES NOT TEACH, listed rather than
-// lost: nothing. Sub-entries and worked examples are dropped without comment:
+// lost: the tower of minâra (p. 207, "tower, minaret"), because every dictionary
+// has the word for the minaret alone. Sub-entries and worked examples are dropped without comment:
 // shâr is glossed "city; ~azâ urbane, citified; ~ângař world traveler; ~badar
 // exiled", gund "village; ~nishîn villager", wiłât "country, state; homeland: ~
 // a yekgirtûakân i Amerikâ the United States of America", re "way, road; ~-dân
@@ -97,11 +99,12 @@ export const CKB_PLACES: SoraniVocabWord[] = [
     from: 'kurdistân',
     fromNote: 'p. 202 prints this as the tilde sub-entry ~istân under the headword kurd, and it is the only ~istân on that page. Headword and sub-entry are both set lower case, so the conversion has no capital to carry and the taught form is kurdistan where the Kurmanji slot has Kurdistan. Thackston does capitalise the proper names he means to, Awrupâ "Europe" at p. 165 and Kaykâwis at p. 195, so the lower case here is his filing and not a house style this entry may correct.',
   },
-  { id: 'ckb-v218', wordKu: 'cê', wordEn: 'place', wordTr: 'yer', partOfSpeech: 'noun', theme: 'places', src: 'THK06:193', from: 'je' },
-  { id: 'ckb-v219', wordKu: 'şeqam', wordEn: 'street', wordTr: 'sokak', partOfSpeech: 'noun', theme: 'places', src: 'THK06:225', from: 'shaqâm' },
+  { id: 'ckb-v218', wordKu: 'cê', wordEn: 'place', wordTr: 'yer, mekân', partOfSpeech: 'noun', theme: 'places', src: 'THK06:193', from: 'je' },
+  { id: 'ckb-v219', wordKu: 'şeqam', wordEn: 'street', wordTr: 'cadde', partOfSpeech: 'noun', theme: 'places', src: 'THK06:225', from: 'shaqâm', dict: ['WE66:sheqam', 'XALL:شەقام', 'HENB:شەقام'] },
+  // Not a glossary headword: p. 63 uses the word in an example, "kołân ba kołân
+  // i shâr", for every street in town, and the gloss is the dictionary's.
+  { id: 'ckb-v275', wordKu: 'kollan', wordEn: 'street, lane', wordTr: 'sokak', partOfSpeech: 'noun', theme: 'places', src: 'THK06:63', from: 'kołân', dict: ['WE66:koḻan', 'XALL:کۆڵان', 'HENB:کۆڵان'] },
   { id: 'ckb-v220', wordKu: 'dûr', wordEn: 'far', wordTr: 'uzak', partOfSpeech: 'adj', theme: 'places', src: 'THK06:182', from: 'dûr' },
   { id: 'ckb-v221', wordKu: 'nizîk', wordEn: 'near', wordTr: 'yakın', partOfSpeech: 'adj', theme: 'places', src: 'THK06:211', from: 'nizîk' },
-  // wordTr widened from the Kurmanji 'kule': Thackston glosses the minaret too,
-  // and Turkish kule does not carry it.
-  { id: 'ckb-v222', wordKu: 'minare', wordEn: 'tower, minaret', wordTr: 'kule, minare', partOfSpeech: 'noun', theme: 'places', src: 'THK06:207', from: 'minâra' },
+  { id: 'ckb-v222', wordKu: 'minare', wordEn: 'minaret', wordTr: 'minare', partOfSpeech: 'noun', theme: 'places', src: 'THK06:207', from: 'minâra', dict: ['WE66:minare', 'XALL:منارە', 'HENB:منارە'] },
 ];

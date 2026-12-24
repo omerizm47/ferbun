@@ -46,7 +46,7 @@ export default function VocabScreen() {
     return { theme, count: holds.length, met: holds.some((h) => h > 0), unseen: holds.includes(0), known: holds.reduce<number>((n, h) => n + h, 0) / (3 * Math.max(1, holds.length)) };
   }), [vocabThemes, getVocabByTheme, mastery]);
 
-  if (finding) return <><FocusAwareStatusBar /><FindWords words={vocabulary} mastery={mastery} now={now} onExit={stopFinding} /></>;
+  if (finding) return <><FocusAwareStatusBar /><FindWords words={vocabulary} mastery={mastery} now={now} onExit={stopFinding} onPractice={(word) => navigation.navigate('Flashcard', { theme: word.theme, vocabId: word.id })} /></>;
 
   const review = () => navigation.navigate('Flashcard', { mode: 'review' });
   const practise = () => navigation.navigate('Flashcard', { mode: 'weak' });

@@ -63,15 +63,18 @@
 //
 // THREE GLOSSES THAT ARE NOT THE KURMANJI SLOT'S, recorded rather than smoothed
 // over:
-//  - nawroz is glossed "the vernal equinox", the astronomical event, where the
-//    Kurmanji slot is "Kurdish New Year (March 21)". It is the same day, and
-//    this card teaches the gloss the page carries, so the Turkish follows the
-//    equinox and not the new year.
+//  - nawroz is glossed "the vernal equinox" at p. 209, the astronomical event,
+//    where the Kurmanji slot is "Kurdish New Year (March 21)". Thackston says the
+//    rest himself at p. 19, where the Kurdish year begins on nawroz, and Henbane
+//    Borîne, Merdox and Blau all gloss it as the new year. The card leads with
+//    that, because it is what people mean by the word, and keeps the equinox.
 //  - gorânî is "Gorani; song". Only the second sense is taught. The first is
 //    the dialect and the division of the Kurds the page names one line above,
 //    in the base entry gorân.
-//  - shorish is "uprising, rebelion", his spelling of rebellion. Only the first
-//    sense is taught, so the Kurmanji şoreş's devrim gives way to ayaklanma.
+//  - shorish is "uprising, rebelion", his spelling of rebellion. The word is
+//    شۆڕش in the dictionaries, with the trilled r. Henbane Borîne and Merdox give
+//    the revolution as well, so the card leads with that, as the Kurmanji şoreş
+//    does, and keeps the uprising.
 //
 // ONE PICK NO SPEAKER WILL LIKE, and it is the same one ./places.ts records for
 // kurdistan: nawroz is taught lower case, because the page sets the headword
@@ -91,9 +94,7 @@
 import type { SoraniVocabWord } from '../vocabulary';
 
 export const CKB_CULTURE: SoraniVocabWord[] = [
-  // wordTr translated from Thackston's gloss, not reused from the Kurmanji
-  // slot: he glosses the day and not the festival.
-  { id: 'ckb-v232', wordKu: 'newroz', wordEn: 'the vernal equinox', wordTr: 'ilkbahar ekinoksu', partOfSpeech: 'noun', theme: 'culture', src: 'THK06:209', from: 'nawroz' },
+  { id: 'ckb-v232', wordKu: 'newroz', wordEn: 'Kurdish New Year; the vernal equinox', wordTr: 'Kürt yeni yılı; ilkbahar ekinoksu', partOfSpeech: 'noun', theme: 'culture', src: 'THK06:209', from: 'nawroz' },
   { id: 'ckb-v233', wordKu: 'hellperrkê', wordEn: 'type of Kurdish dance', wordTr: 'bir Kürt halk dansı türü', partOfSpeech: 'noun', theme: 'culture', src: 'THK06:189', from: 'hałpařke' },
   {
     id: 'ckb-v234', wordKu: 'goranî', wordEn: 'song', wordTr: 'şarkı', partOfSpeech: 'noun', theme: 'culture', src: 'THK06:187',
@@ -105,13 +106,22 @@ export const CKB_CULTURE: SoraniVocabWord[] = [
     from: 'âzâdî',
     fromNote: 'p. 167 prints this as the tilde sub-entry ~î under the headword âzâd, "free". That page prints ~î thirteen times, and the one three lines above this is "bravery" under âzâ, so the count settles nothing: what settles it is the Arabic column of this sub-entry, which sets the word out in full as ئازادى rather than as a tilde.',
   },
-  { id: 'ckb-v236', wordKu: 'çîrrok', wordEn: 'story', wordTr: 'hikaye', partOfSpeech: 'noun', theme: 'culture', src: 'THK06:176', from: 'chîřok' },
-  // wordTr narrowed from the Kurmanji 'devrim': the taught sense is the
-  // uprising, which is the half of his gloss this card keeps.
-  { id: 'ckb-v237', wordKu: 'şoriş', wordEn: 'uprising', wordTr: 'ayaklanma', partOfSpeech: 'noun', theme: 'culture', src: 'THK06:227', from: 'shorish' },
+  {
+    id: 'ckb-v236', wordKu: 'çîrok', wordEn: 'story', wordTr: 'hikâye', partOfSpeech: 'noun', theme: 'culture', src: 'THK06:176',
+    from: 'chîrok', printed: 'chîřok',
+    fromNote: 'p. 176 prints chîřok, with the trilled r. Wahby and Edmonds, Xall and Henbane Borîne have the plain one; Wiktionary lists چیڕۆک as another form.',
+    dict: ['WE66:chîrok', 'XALL:چیرۆک', 'WIKT:چیرۆک'],
+    alsoKu: ['çîrrok'],
+  },
+  {
+    id: 'ckb-v237', wordKu: 'şorriş', wordEn: 'revolution, uprising', wordTr: 'devrim, ayaklanma', partOfSpeech: 'noun', theme: 'culture', src: 'THK06:227',
+    from: 'shořish', printed: 'shorish',
+    fromNote: 'p. 227 prints shorish, with the plain r. Xall, Henbane Borîne and Merdox all have شۆڕش.',
+    dict: ['XALL:شۆڕش', 'HENB:شۆڕش', 'MERD:شۆڕش'],
+  },
   { id: 'ckb-v238', wordKu: 'kurd', wordEn: 'Kurd', wordTr: 'Kürt', partOfSpeech: 'noun', theme: 'culture', src: 'THK06:202', from: 'kurd' },
   {
-    id: 'ckb-v239', wordKu: 'kurdî', wordEn: 'Kurdish', wordTr: 'Kürtçe', partOfSpeech: 'noun', theme: 'culture', src: 'THK06:202',
+    id: 'ckb-v239', wordKu: 'kurdî', wordEn: 'Kurdish (language)', wordTr: 'Kürtçe', partOfSpeech: 'noun', theme: 'culture', src: 'THK06:202',
     from: 'kurdî',
     fromNote: 'p. 202 prints this as the tilde sub-entry ~î under the headword kurd, which this file teaches on the line above. Three more ~î are on that page: "~î student" under ktâw "book", "~î misery" under kor "blind", and the "ba ~î in short" of kurt, "short". The gloss is a bare "Kurdish", which does not say whether the adjective or the name of the language is meant; the Kurmanji slot reads it as the language and the Turkish follows that.',
   },

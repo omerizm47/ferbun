@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Exercise } from '../../data/types';
 import { useChrome } from '../../hooks/useChrome';
@@ -11,22 +11,26 @@ import Icon from '../ui/Icon';
 import { sentence } from '../ui/Ku';
 import Press from '../ui/Press';
 import Txt from '../ui/Txt';
+import { AnswerHandler } from './answerTypes';
 import { page } from './page';
 
-interface Props { exercise: Exercise; onAnswer: (correct: boolean) => void; disabled: boolean }
+interface Props { exercise: Exercise; onAnswer: AnswerHandler; disabled: boolean }
 
 export default function TrueFalseExercise({ exercise, onAnswer, disabled }: Props) {
   const c = useColors();
   const { t, lang } = useLang();
   const chrome = useChrome();
   const [selected, setSelected] = useState<string | null>(null);
+  // Two quick taps can both arrive before `disabled` does; only the first counts.
+  const answered = useRef(false);
   const choices = [
     { key: 'True', ku: chrome.trueLabel, gloss: t.exercises.true, icon: 'check' as const },
     { key: 'False', ku: chrome.falseLabel, gloss: t.exercises.false, icon: 'close' as const },
   ];
 
   const choose = (answer: string) => {
-    if (disabled) return;
+    if (disabled || answered.current) return;
+    answered.current = true;
     setSelected(answer);
     const isCorrect = answer === exercise.correctAnswer;
     if (isCorrect) haptics.success(); else haptics.error();

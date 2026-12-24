@@ -10,16 +10,53 @@
 
 import { TrackId, isTrackId } from '../data/tracks';
 import type { UserProgress, VocabMastery } from '../data/types';
+import type { StreakBefore } from './streak';
 
 export const PROGRESS_STORAGE_KEY = '@ferbun_progress';
-/** The untouched v1 string, written once and never rewritten or deleted. */
+/** The untouched v1 string, written once. Read again only when the live key is damaged. */
 export const PROGRESS_BACKUP_KEY = '@ferbun_progress_v1_backup';
+/** Stored text that could not be read as progress, kept so that starting over does not destroy it. */
+export const PROGRESS_DAMAGED_KEY = '@ferbun_progress_damaged';
 export const PROGRESS_SCHEMA_VERSION = 2;
 
+/** A lesson as it is stored. The added fields are optional: older saves do not have them. */
+export interface LessonRecord extends UserProgress {
+  /** Passed over by the placement test. Opens what comes after it and counts for nothing else. */
+  skipped?: boolean;
+  /** Day key of the last run, because a replay pays its practice XP once a day. */
+  practisedOn?: string;
+}
+
+/** A word as it is stored. The added fields are optional: older saves do not have them. */
+export interface WordRecord extends VocabMastery {
+  /** When the learner last missed the word. Gone once they knew it again. */
+  missedAt?: string;
+  /** When a miss last took a level. One in the Word Marathon takes none. */
+  droppedAt?: string;
+  /** Day key on which the word last used up its review XP for the day. */
+  creditDay?: string;
+}
+
+/** A lesson left halfway: enough to go on with the next question. Meant to be read by restoreRun. */
+export interface LessonDraft {
+  /** Exercise ids in the order they are asked: the first round, then the misses that come again. */
+  queue: string[];
+  /** Place in the queue of the question to ask next. */
+  index: number;
+  /** What was not right at the first try. `pairs` holds the words of a matching board that took more than one. */
+  missed: { id: string; pairs?: string[] }[];
+  combo: number;
+  maxCombo: number;
+}
+
 export interface TrackProgress {
-  lessonProgress: Record<string, UserProgress>;
-  vocabMastery: Record<string, VocabMastery>;
+  lessonProgress: Record<string, LessonRecord>;
+  vocabMastery: Record<string, WordRecord>;
   completedStories: Record<string, boolean>;
+  /** Best quiz result per story, in percent. Older saves have none, not even for a story that was passed. */
+  storyBest: Record<string, number>;
+  /** Lessons left halfway. */
+  lessonDrafts: Record<string, LessonDraft>;
 }
 
 export interface PersistedProgress {
@@ -29,11 +66,19 @@ export interface PersistedProgress {
   avatarColor: string;
   totalXp: number;
   currentLevel: number;
+  /** The run that ended on lastActiveDate, whether or not it is still alive. */
   streakCount: number;
   lastActiveDate: string | null;
+  forgivenDay?: string | null;
+  streakBefore?: StreakBefore | null;
+  bestStreak?: number;
   dailyXp: number;
   dailyXpDate: string | null;
   maxComboEver: number;
+  /** Best Word Marathon score per track. */
+  rapidFireBest?: Partial<Record<TrackId, number>>;
+  /** Day key on which the Word Marathon last paid its XP. */
+  rapidFireXpDate?: string | null;
   /** Absent in saves made before badges were stored; the store adopts what is earned on load. */
   earnedBadgeIds?: string[];
   activeTrack: TrackId;
@@ -46,6 +91,8 @@ export type InactiveTracks = Partial<Record<TrackId, TrackProgress>>;
 export interface MigrationOutcome {
   value: PersistedProgress;
   migrated: boolean;
+  /** Something was stored, but it is not readable as progress. `value` is then the empty default. */
+  damaged: boolean;
 }
 
 // Typed as a total Record, so a track id added to the registry fails to compile
@@ -58,7 +105,7 @@ export const TRACK_IDS = Object.keys(TRACK_SLOTS) as TrackId[];
 const LEGACY_TRACK: TrackId = 'kmr';
 
 export function emptyTrackProgress(): TrackProgress {
-  return { lessonProgress: {}, vocabMastery: {}, completedStories: {} };
+  return { lessonProgress: {}, vocabMastery: {}, completedStories: {}, storyBest: {}, lessonDrafts: {} };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -71,14 +118,60 @@ function ownEntries(value: unknown): Map<string, unknown> {
   return isRecord(value) ? new Map(Object.entries(value)) : new Map<string, unknown>();
 }
 
-// The store indexes into all three maps, so anything that is not an object
-// normalises to {} rather than reaching a reader as undefined.
-function asMap<T>(value: unknown): Record<string, T> {
-  return isRecord(value) ? (value as Record<string, T>) : {};
+// The store indexes into all of these maps and reads fields off every entry, so a
+// map that is not an object becomes {} and an entry that `read` refuses is left
+// out. fromEntries, because assigning a stored '__proto__' key would not store it.
+function readMap<T>(value: unknown, read: (entry: unknown, id: string) => T | undefined): Record<string, T> {
+  const kept: [string, T][] = [];
+  for (const [id, entry] of ownEntries(value)) {
+    const good = read(entry, id);
+    if (good !== undefined) kept.push([id, good]);
+  }
+  return Object.fromEntries(kept);
+}
+
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+
+function readLesson(entry: unknown, lessonId: string): LessonRecord | undefined {
+  if (!isRecord(entry)) return undefined;
+  return { ...entry, lessonId, completed: entry.completed === true, score: clamp(num(entry.score, 0), 0, 100) };
+}
+
+function readWord(entry: unknown, vocabId: string): WordRecord | undefined {
+  if (!isRecord(entry)) return undefined;
+  const word: WordRecord = { ...entry, vocabId, masteryLevel: clamp(Math.floor(num(entry.masteryLevel, 0)), 0, 5) };
+  for (const field of ['nextReviewAt', 'lastReviewedAt', 'missedAt', 'droppedAt'] as const) {
+    if (field in word && (typeof word[field] !== 'string' || isNaN(Date.parse(word[field])))) delete word[field];
+  }
+  return word;
+}
+
+const readFlag = (entry: unknown) => (typeof entry === 'boolean' ? entry : undefined);
+
+const readPercent = (entry: unknown) =>
+  (typeof entry === 'number' && Number.isFinite(entry) ? clamp(Math.round(entry), 0, 100) : undefined);
+
+/** Only the form is checked here. Whether it still fits the lesson is for restoreRun to say. */
+function readDraft(entry: unknown): LessonDraft | undefined {
+  if (!isRecord(entry)) return undefined;
+  const queue = strings(entry.queue) ?? [];
+  const { index } = entry;
+  if (typeof index !== 'number' || !Number.isInteger(index) || index < 1 || index >= queue.length) return undefined;
+  const missed = (Array.isArray(entry.missed) ? entry.missed : []).flatMap((miss: unknown) => {
+    if (!isRecord(miss) || typeof miss.id !== 'string') return [];
+    const pairs = strings(miss.pairs);
+    return [{ id: miss.id, ...(pairs && { pairs }) }];
+  });
+  return { queue, index, missed, combo: tally(entry.combo), maxCombo: tally(entry.maxCombo) };
 }
 
 function str(value: unknown, fallback: string): string {
   return typeof value === 'string' && value !== '' ? value : fallback;
+}
+
+/** Screens append an alpha channel to the colour, so only the plain #RRGGBB form will do. */
+function hexColor(value: unknown, fallback: string): string {
+  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
 }
 
 function nullableStr(value: unknown): string | null {
@@ -89,6 +182,24 @@ function num(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 }
 
+/** A count or a tally: never negative. */
+function tally(value: unknown): number {
+  return Math.max(0, num(value, 0));
+}
+
+function readBefore(value: unknown): StreakBefore | null {
+  if (!isRecord(value)) return null;
+  const lastActiveDate = nullableStr(value.lastActiveDate);
+  if (lastActiveDate === null) return null;
+  return { run: tally(value.run), lastActiveDate, startedFrom: tally(value.startedFrom) };
+}
+
+function readBestScores(value: unknown): Partial<Record<TrackId, number>> {
+  const scores: Partial<Record<TrackId, number>> = {};
+  for (const [id, score] of ownEntries(value)) if (isTrackId(id)) scores[id] = tally(score);
+  return scores;
+}
+
 function strings(value: unknown): string[] | undefined {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : undefined;
 }
@@ -96,9 +207,11 @@ function strings(value: unknown): string[] | undefined {
 function normalizeTrackProgress(value: unknown): TrackProgress {
   const source = isRecord(value) ? value : {};
   return {
-    lessonProgress: asMap<UserProgress>(source.lessonProgress),
-    vocabMastery: asMap<VocabMastery>(source.vocabMastery),
-    completedStories: asMap<boolean>(source.completedStories),
+    lessonProgress: readMap(source.lessonProgress, readLesson),
+    vocabMastery: readMap(source.vocabMastery, readWord),
+    completedStories: readMap(source.completedStories, readFlag),
+    storyBest: readMap(source.storyBest, readPercent),
+    lessonDrafts: readMap(source.lessonDrafts, readDraft),
   };
 }
 
@@ -158,7 +271,7 @@ function parseRaw(raw: unknown): Record<string, unknown> | null {
  */
 export function migrateProgress(raw: unknown): MigrationOutcome {
   const source = parseRaw(raw);
-  if (!source) return { value: defaultProgress(), migrated: false };
+  if (!source) return { value: defaultProgress(), migrated: false, damaged: raw !== null && raw !== undefined };
 
   const version = num(source.schemaVersion, 0);
   const current = version >= PROGRESS_SCHEMA_VERSION;
@@ -171,6 +284,7 @@ export function migrateProgress(raw: unknown): MigrationOutcome {
       current || id !== LEGACY_TRACK
         ? stored
         : {
+            ...stored,
             // A per-track entry already written for a key wins over the flat one.
             lessonProgress: { ...flat.lessonProgress, ...stored.lessonProgress },
             vocabMastery: { ...flat.vocabMastery, ...stored.vocabMastery },
@@ -183,18 +297,24 @@ export function migrateProgress(raw: unknown): MigrationOutcome {
       schemaVersion: PROGRESS_SCHEMA_VERSION,
       displayName: str(source.displayName, ''),
       avatarIcon: str(source.avatarIcon, 'sunny'),
-      avatarColor: str(source.avatarColor, '#E85D00'),
-      totalXp: num(source.totalXp, 0),
+      avatarColor: hexColor(source.avatarColor, '#E85D00'),
+      totalXp: tally(source.totalXp),
       currentLevel: num(source.currentLevel, 1),
-      streakCount: num(source.streakCount, 0),
+      streakCount: tally(source.streakCount),
       lastActiveDate: nullableStr(source.lastActiveDate),
-      dailyXp: num(source.dailyXp, 0),
+      forgivenDay: nullableStr(source.forgivenDay),
+      streakBefore: readBefore(source.streakBefore),
+      bestStreak: tally(source.bestStreak),
+      dailyXp: tally(source.dailyXp),
       dailyXpDate: nullableStr(source.dailyXpDate),
-      maxComboEver: num(source.maxComboEver, 0),
+      maxComboEver: tally(source.maxComboEver),
+      rapidFireBest: readBestScores(source.rapidFireBest),
+      rapidFireXpDate: nullableStr(source.rapidFireXpDate),
       earnedBadgeIds: strings(source.earnedBadgeIds),
       activeTrack: isTrackId(source.activeTrack) ? source.activeTrack : LEGACY_TRACK,
       tracks,
     },
     migrated: !current,
+    damaged: false,
   };
 }

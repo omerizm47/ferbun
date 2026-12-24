@@ -5,10 +5,11 @@ import type { Slot } from './motifs';
 export type Palette = Record<Slot | 'field', Dye>;
 
 /**
- * Ten bands, ordered so that no two neighbours share a ground. Within a band,
- * colours that touch are always clearly lighter or darker than each other: red
- * beside green would shimmer and tire the eyes. The bright orange is only ever a
- * speck here, because on the page around the rug it means "tap here".
+ * One set of dyes per unit, by its number, so that no two bands that hang side
+ * by side share a ground. Within a band, colours that touch are always clearly
+ * lighter or darker than each other: red beside green would shimmer and tire the
+ * eyes. The bright orange is only ever a speck here, because on the page around
+ * the rug it means "tap here".
  */
 export const PALETTES: Palette[] = [
   { field: 'madder', gap: 'saffron', med: 'walnut', fig: 'wool', eye: 'fire' },
@@ -21,6 +22,13 @@ export const PALETTES: Palette[] = [
   { field: 'rust', gap: 'walnut', med: 'saffron', fig: 'madder', eye: 'walnut' },
   { field: 'indigo', gap: 'wool', med: 'walnut', fig: 'wool', eye: 'saffron' },
   { field: 'madder', gap: 'walnut', med: 'saffron', fig: 'green', eye: 'madder' },
+  // The units added later hang between the ones above.
+  { field: 'saffron', gap: 'walnut', med: 'green', fig: 'wool', eye: 'madder' },
+  { field: 'madder', gap: 'walnut', med: 'wool', fig: 'indigo', eye: 'saffron' },
+  { field: 'indigo', gap: 'wool', med: 'saffron', fig: 'madder', eye: 'wool' },
+  { field: 'green', gap: 'saffron', med: 'walnut', fig: 'saffron', eye: 'madder' },
+  { field: 'saffron', gap: 'walnut', med: 'indigo', fig: 'wool', eye: 'saffron' },
+  { field: 'wool', gap: 'walnut', med: 'walnut', fig: 'saffron', eye: 'fire' },
 ];
 
 export const palette = (index: number): Palette => PALETTES[((index % PALETTES.length) + PALETTES.length) % PALETTES.length];

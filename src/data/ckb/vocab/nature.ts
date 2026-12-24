@@ -13,8 +13,8 @@
 // with the sense the slot wants and says nothing about which a beginner should
 // meet first. Each pick is editorial and each needs a speaker's confirmation:
 //  - mountain: chyâ (p. 177) over kew (p. 195, "mountain") and shâkh (p. 226,
-//    "mountain; horn"). chyâ is the single-sense entry and the cognate of the
-//    Kurmanji slot word çiya.
+//    "mountain; horn"). chyâ is the single-sense entry, and with the short i the
+//    dictionaries write it is the Kurmanji slot word çiya.
 //  - river: chom (p. 176) over cham (p. 174, "river, stream") and rûbâr
 //    (p. 222, "river"). chom and rûbâr are both bare one-sense entries; chom
 //    was taken because cham and chom are two spellings a beginner would have to
@@ -33,9 +33,18 @@
 // TWO SLOTS THAT BOTH WANT THE WORD "earth". The Kurmanji theme has erd
 // "earth, ground" (v090) and ax "earth, soil" (v094), and Thackston's two
 // entries are zawî "earth, ground, floor" (p. 238) and khâk "earth, dust"
-// (p. 197). Teaching both by their first gloss would put two cards on one theme
-// asking for the same English word, so zawî is taught as "ground" and khâk as
-// "earth". Both senses are Thackston's own; the split between them is not.
+// (p. 197). Teaching both by their first gloss alone would put two cards on one
+// theme asking for the same English word, so zawî leads with "ground" and khâk
+// is "earth". zawî keeps "earth" as its second gloss, because it is a right
+// meaning: Henbane Borîne and Şêxanî explain زەوی by خاک, and without it Word
+// Marathon would offer "earth" as a wrong one.
+//
+// NORTH AND SOUTH COME FROM THE DICTIONARIES. p. 239 has zhûrû for north and
+// p. 193 jinûb for south. Wahby and Edmonds gloss jûrû "upper", the opposite of
+// xuwarû "lower", and have bakûr for north; Henbane Borîne and Şêxanî define
+// باکوور and باشوور as the pair, and the Kurmanji track teaches the same two
+// words. So bakûr and başûr are taught. cinûb is an Arabic loan that Merdox and
+// Newekan carry, and it is accepted when typed.
 //
 // FOUR SLOTS LEFT EMPTY:
 //  - lake (Kurmanji gol): the nearest entry is gom (p. 187), "deep, stagnant
@@ -50,14 +59,14 @@
 //    sub-entries under khor are compass points, "east, sunrise" and "west,
 //    sunset", not the light itself.
 //
-// ONE SENSE THE KURMANJI THEME FUSES AND SORANI SPLITS. Kurmanji roj (v087) is
-// "sun; day". Thackston has khor "sun" (p. 199) and rozh "day" (p. 221) as two
-// headwords. Only the sun half is taught here, and the Turkish is trimmed to
-// match. rozh belongs to the time theme, which has no Sorani file yet.
+// TWO WORDS FOR THE SUN. Thackston has khor "sun" (p. 199) and rozh "day"
+// (p. 221) as two headwords, and khor fills the slot the Kurmanji theme gives to
+// roj (v087). The dictionaries have the sun under rozh as well, so ./time.ts
+// teaches roj with both meanings.
 //
 // SENSES THACKSTON GIVES THAT THIS FILE DOES NOT TEACH, listed rather than
-// lost: dâr "tree, wood; staff, rod, stick"; mâng "moon, month"; zawî "earth,
-// ground, floor"; khâk "earth, dust". Sub-entries and worked examples are
+// lost: dâr "tree, wood; staff, rod, stick"; the floor of zawî "earth, ground,
+// floor"; the dust of khâk "earth, dust". Sub-entries and worked examples are
 // dropped without comment: bard is glossed "stone: dawr i ~ the Stone Age",
 // bafr "snow; ~-girtin for snow to cover s.th.", khor "sun; ~ałât east,
 // sunrise; ~atâw sun; ~âwâ west, sunset", âsmân "sky; ~ i dûr la zawîawa outer
@@ -73,25 +82,29 @@
 import type { SoraniVocabWord } from '../vocabulary';
 
 export const CKB_NATURE: SoraniVocabWord[] = [
-  { id: 'ckb-v053', wordKu: 'çya', wordEn: 'mountain', wordTr: 'dağ', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:177', from: 'chyâ' },
+  {
+    id: 'ckb-v053', wordKu: 'çiya', wordEn: 'mountain', wordTr: 'dağ', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:177',
+    from: 'chiyâ', printed: 'chyâ',
+    fromNote: 'p. 177 prints chyâ, without the short i that the Arabic script does not write. Wahby and Edmonds and Wiktionary write it.',
+    dict: ['WE66:chiya', 'XALL:چیا', 'WIKT:چیا'],
+    alsoKu: ['çya'],
+  },
   { id: 'ckb-v054', wordKu: 'çom', wordEn: 'river', wordTr: 'nehir', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:176', from: 'chom' },
   { id: 'ckb-v055', wordKu: 'dar', wordEn: 'tree', wordTr: 'ağaç', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:180', from: 'dâr' },
   { id: 'ckb-v056', wordKu: 'befr', wordEn: 'snow', wordTr: 'kar', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:167', from: 'bafr' },
   { id: 'ckb-v057', wordKu: 'baran', wordEn: 'rain', wordTr: 'yağmur', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:170', from: 'bârân' },
   {
-    id: 'ckb-v058', wordKu: 'ba', wordEn: 'wind', wordTr: 'rüzgar', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:169',
+    id: 'ckb-v058', wordKu: 'ba', wordEn: 'wind', wordTr: 'rüzgâr', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:169',
     from: 'bâ',
     fromNote: 'p. 169 prints this as bâ2. bâ1, directly above it, is a hortatory particle.',
   },
-  // wordTr trimmed from the Kurmanji 'güneş; gün': the day half of that pair is
-  // rozh (p. 221), a separate headword this theme has no slot for.
   { id: 'ckb-v059', wordKu: 'xor', wordEn: 'sun', wordTr: 'güneş', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:199', from: 'khor' },
-  // wordTr trimmed from the Kurmanji 'ay; ay (zaman)': mâng carries the month
-  // sense too, but only the moon is taught here.
-  { id: 'ckb-v060', wordKu: 'mang', wordEn: 'moon', wordTr: 'ay', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:206', from: 'mâng' },
+  // One word for both in Sorani and in Turkish, so the Turkish needs no second
+  // gloss.
+  { id: 'ckb-v060', wordKu: 'mang', wordEn: 'moon, month', wordTr: 'ay', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:206', from: 'mâng' },
   { id: 'ckb-v061', wordKu: 'estêre', wordEn: 'star', wordTr: 'yıldız', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:164', from: 'astera' },
   {
-    id: 'ckb-v062', wordKu: 'zewî', wordEn: 'ground', wordTr: 'yer, zemin', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:238',
+    id: 'ckb-v062', wordKu: 'zewî', wordEn: 'ground, earth', wordTr: 'yer, zemin, toprak', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:238',
     from: 'zawî',
     fromNote: 'p. 238 prints the headword as zawî(n), with the final n parenthesised as optional. The taught form is the shorter reading.',
   },
@@ -104,7 +117,18 @@ export const CKB_NATURE: SoraniVocabWord[] = [
   { id: 'ckb-v067', wordKu: 'payiz', wordEn: 'autumn', wordTr: 'sonbahar', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:214', from: 'pâyiz' },
   { id: 'ckb-v068', wordKu: 'zistan', wordEn: 'winter', wordTr: 'kış', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:239', from: 'zistân' },
   { id: 'ckb-v069', wordKu: 'asman', wordEn: 'sky', wordTr: 'gökyüzü', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:166', from: 'âsmân' },
-  { id: 'ckb-v070', wordKu: 'jûrû', wordEn: 'north', wordTr: 'kuzey', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:239', from: 'zhûrû' },
-  { id: 'ckb-v071', wordKu: 'cinûb', wordEn: 'south', wordTr: 'güney', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:193', from: 'jinûb' },
+  {
+    id: 'ckb-v070', wordKu: 'bakûr', wordEn: 'north', wordTr: 'kuzey', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:239',
+    from: 'bâkûr', printed: 'zhûrû',
+    fromNote: 'p. 239 has zhûrû for north. The dictionaries gloss that word "upper, the upper side" and have باکوور for north.',
+    dict: ['WE66:bakûr', 'HENB:باکوور', 'SHEX:باکوور'],
+  },
+  {
+    id: 'ckb-v071', wordKu: 'başûr', wordEn: 'south', wordTr: 'güney', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:193',
+    from: 'bâshûr', printed: 'jinûb',
+    fromNote: 'p. 193 has jinûb, the Arabic word for south. Henbane Borîne and Şêxanî define باشوور as the direction opposite باکوور.',
+    dict: ['HENB:باشوور', 'SHEX:باشوور', 'WIKT:باشوور'],
+    alsoKu: ['cinûb'],
+  },
   { id: 'ckb-v072', wordKu: 'hewr', wordEn: 'cloud', wordTr: 'bulut', partOfSpeech: 'noun', theme: 'nature', src: 'THK06:190', from: 'hawr' },
 ];

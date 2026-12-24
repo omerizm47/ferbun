@@ -4,6 +4,12 @@
 // It does not prove the cited page says what the author claims. To check that,
 // read the page. Only sources actually cited are declared, so an unknown id is
 // a hard error rather than a silent pass.
+//
+// The dictionaries at the foot of the file are a second kind of source, looked
+// up by word and not by page. They decide where the grammar's transcription of a
+// word is not the one the dictionaries write, or its gloss leaves out the usual
+// meaning. An entry still names its page here, so what the grammar prints and
+// what the dictionaries print stand side by side.
 
 export type SourceId = 'THK06';
 
@@ -109,4 +115,64 @@ export function resolveCitation(src: string): CitationResult {
     ok: false,
     reason: `citation "${src}" locator "${locator}" is not a page, a page range or a §section`,
   };
+}
+
+export type DictionaryId = 'WE66' | 'XALL' | 'HENB' | 'MERD' | 'SHEX' | 'WIKT';
+
+export interface Dictionary {
+  id: DictionaryId;
+  author: string;
+  title: string;
+  year?: string;
+  /** Where a headword is found: the headword itself follows, percent-encoded. */
+  url: string;
+}
+
+/** Sorani dictionaries that can be opened and checked word by word. All but Wiktionary are read at lex.vejin.net. */
+export const DICTIONARIES: Record<DictionaryId, Dictionary> = {
+  WE66: {
+    id: 'WE66', author: 'Wahby, Taufiq, and Edmonds, C. J.', title: 'A Kurdish-English Dictionary', year: '1966',
+    url: 'https://lex.vejin.net/en/def/wahby-edmonds/',
+  },
+  XALL: {
+    id: 'XALL', author: 'Khal, Sheykh Muhammad', title: 'Ferhengî Xall', year: '1960-1976',
+    url: 'https://lex.vejin.net/en/def/xall/',
+  },
+  HENB: {
+    id: 'HENB', author: 'Hazhar', title: 'Henbane Borîne', year: '1990',
+    url: 'https://lex.vejin.net/en/def/henbaneborine/',
+  },
+  MERD: {
+    id: 'MERD', author: 'Mardokh, Sheykh Muhammad', title: 'Ferhengî Merdox', year: '1957',
+    url: 'https://lex.vejin.net/en/def/merdox/',
+  },
+  SHEX: {
+    id: 'SHEX', author: 'Shaikhani, Abd Wahab', title: 'Ferhengî Şêxanî', year: '2009',
+    url: 'https://lex.vejin.net/en/def/shexani/',
+  },
+  WIKT: {
+    id: 'WIKT', author: 'Wiktionary contributors', title: 'Wiktionary, Central Kurdish entries',
+    url: 'https://en.wiktionary.org/wiki/',
+  },
+};
+
+export type HeadwordResult =
+  | { ok: true; dictionary: Dictionary; headword: string; url: string }
+  | { ok: false; reason: string };
+
+/** Resolves `'WE66:bakûr'` to the page that carries the headword, or says why it cannot. */
+export function resolveHeadword(ref: string): HeadwordResult {
+  const colon = ref.indexOf(':');
+  const id = colon === -1 ? '' : ref.slice(0, colon);
+  const headword = colon === -1 ? '' : ref.slice(colon + 1).trim();
+  if (id === '' || headword === '') {
+    return { ok: false, reason: `dictionary reference "${ref}" must look like "WE66:bakûr"` };
+  }
+  const dictionary: Dictionary | undefined = Object.prototype.hasOwnProperty.call(DICTIONARIES, id)
+    ? (DICTIONARIES as Record<string, Dictionary>)[id]
+    : undefined;
+  if (!dictionary) {
+    return { ok: false, reason: `dictionary reference "${ref}" names unknown dictionary "${id}" (declare it in src/data/sources.ts)` };
+  }
+  return { ok: true, dictionary, headword, url: dictionary.url + encodeURIComponent(headword) };
 }

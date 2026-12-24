@@ -11,14 +11,14 @@ import { REVIEW_TITLE, REVIEW_TITLE_KU } from './review';
 import type { SoraniUnit } from '../courses';
 
 export const CKB_C3_UNITS: SoraniUnit[] = [
-  // verbs (27). 27 words, the whole theme, split three ways by sense.
-  //  ckb-l7_1  verbs  çûn, hatin, bûn, man, nîştin, kewtin, gerran, jyan, mirdin
-  //  ckb-l7_2  verbs  xwardin, xwardinewe, dîtin, bîstin, girtin, dan, kirdin, kirdinewe, şurdin
-  //  ckb-l7_3  verbs  gotin, qse-kirdin, zanîn, nûsîn, fêr-bûn, twanîn, wîstin, xoş-wîstin, tirsan
-  //  ckb-l7_4  review, all 27
+  // verbs (28). 28 words, the whole theme, split three ways by sense.
+  //  ckb-l7_1  verbs  çûn, hatin, bûn, man, danîştin, kewtin, gerran, jiyan, mirdin
+  //  ckb-l7_2  verbs  xwardin, xwardinewe, dîtin, bîstin, girtin, dan, kirdin, kirdinewe, şitin
+  //  ckb-l7_3  verbs  gutin, qise-kirdin, zanîn, nûsîn, fêr-bûn, twanîn, wîstin, xoş-wîstin, tirsan, xwêndinewe
+  //  ckb-l7_4  review, all 28
   {
     id: 'ckb-u7', courseId: 'ckb-c3', title: 'Common Verbs', titleKu: 'kirdin u bûn',
-    description: 'Going, coming, eating, seeing, saying and knowing, in the infinitive Thackston heads each entry with',
+    description: 'Going, coming, eating, seeing, saying and knowing',
     titleTr: 'Sık Kullanılan Fiiller',
     descriptionTr: 'Gitmek, gelmek, yemek, görmek, söylemek ve bilmek',
     icon: 'walk-outline', order: 7,
@@ -46,11 +46,11 @@ export const CKB_C3_UNITS: SoraniUnit[] = [
           'extension Thackston prints inside the eat entry on the same page.',
       },
       {
-        id: 'ckb-l7_3', unitId: 'ckb-u7', title: 'Say, Know & Want', titleKu: 'gotin u zanîn',
+        id: 'ckb-l7_3', unitId: 'ckb-u7', title: 'Say, Know & Want', titleKu: 'gutin u zanîn',
         titleTr: 'Söylemek, Bilmek & İstemek', type: 'vocab', order: 3, xpReward: 10, exercises: CKB_L7_3,
         titleOrigin: 'authored',
         titleNote:
-          'Composed for this app from gotin "to say" (THK06:187) and zanîn "to know" (THK06:238, zânîn), ' +
+          'Composed for this app from gutin "to say" (THK06:188) and zanîn "to know" (THK06:238, zânîn), ' +
           'joined by u "and" (THK06:234). zanîn is a tilde sub-entry under zân|â and carries its own fromNote ' +
           'in ../vocab/verbs.ts.',
       },
@@ -61,11 +61,11 @@ export const CKB_C3_UNITS: SoraniUnit[] = [
       },
     ],
   },
-  // body (20) + emotions (12). 32 words.
-  //  ckb-l8_1  body  ser, dill, çaw, dest, pê, dem, goh, lût, rû, mil, şan, sik, pişt, leş
+  // body (20) + emotions (13). 33 words.
+  //  ckb-l8_1  body  ser, dill, çaw, dest, pê, dem, gwê, lût, rû, mil, şan, sik, pişt, leş
   //  ckb-l8_2  body  nexoş, sax, êş, birîn, derman, xwên
-  //  ckb-l8_3  emotions  xoşhal, şad, xemgîn, tûrre, mandû, birsî, xamoş, ewîn, tirs, hîwa, derd, çermeserê
-  //  ckb-l8_4  review, all 32
+  //  ckb-l8_3  emotions  xoşhall, şad, xemgîn, tûrre, mandû, birsî, bêdeng, ewîn, tirs, hîwa, derd, çermeserî, tînû
+  //  ckb-l8_4  review, all 33
   {
     id: 'ckb-u8', courseId: 'ckb-c3', title: 'Body & Feelings', titleKu: 'leş u hest',
     description: 'Parts of the body, being ill or well, and saying how you feel',
@@ -75,8 +75,7 @@ export const CKB_C3_UNITS: SoraniUnit[] = [
     titleOrigin: 'authored',
     titleNote:
       'Composed for this app from the two theme labels the unit covers, leş "body" (THK06:203, lash) and ' +
-      'hest "feeling" (THK06:189, hast), joined by u "and" (THK06:234). leş carries the caveat its theme ' +
-      'row states: Thackston\'s lash converts to a string that in Kurmanji means a carcass.',
+      'hest "feeling" (THK06:189, hast), joined by u "and" (THK06:234).',
     lessons: [
       {
         id: 'ckb-l8_1', unitId: 'ckb-u8', title: 'Body Parts', titleKu: 'leş',
@@ -104,16 +103,16 @@ export const CKB_C3_UNITS: SoraniUnit[] = [
       },
     ],
   },
-  // clothing (6) + places (12). 18 words.
-  //  ckb-l9_1  clothing  cil, berg, kiras, demellqopan, kewş, xurî
+  // clothing (7) + places (13). 20 words.
+  //  ckb-l9_1  clothing  cil, berg, kiras, demerqopan, pantoll, pêllaw, xurî
   //  ckb-l9_2  places  şar, gund, willat, kurdistan, cê, minare
-  //  ckb-l9_3  places  rê, şeqam, dukan, qutabxane, dûr, nizîk
-  //  ckb-l9_4  review, all 18
+  //  ckb-l9_3  places  rê, şeqam, kollan, dukan, qutabxane, dûr, nizîk
+  //  ckb-l9_4  review, all 20
   {
     id: 'ckb-u9', courseId: 'ckb-c3', title: 'Clothes & Around Town', titleKu: 'cil u cê',
     description: 'What people wear, and the cities, villages and streets they wear it in',
     titleTr: 'Giysiler & Şehirde',
-    descriptionTr: 'İnsanların giydikleri ve giydikleri şehirler, köyler ve sokaklar',
+    descriptionTr: 'İnsanların giysileri ve bu giysilerle dolaştıkları şehirler, köyler ve sokaklar',
     icon: 'shirt-outline', order: 9,
     titleOrigin: 'authored',
     titleNote:
@@ -150,9 +149,9 @@ export const CKB_C3_UNITS: SoraniUnit[] = [
     ],
   },
   // education (9) + culture (10). 19 words.
-  //  ckb-l10_1  education  mamosta, qutabî, ders, zanistge, kar, xebat
-  //  ckb-l10_2  education + culture  ziman, pertuk, govar | çîrrok, edebiyat, mêjû, goranî
-  //  ckb-l10_3  culture  newroz, hellperrkê, azadî, şoriş, kurd, kurdî
+  //  ckb-l10_1  education  mamosta, qutabî, wane, zanko, kar, xebat
+  //  ckb-l10_2  education + culture  ziman, pertûk, govar | çîrok, edebiyat, mêjû, goranî
+  //  ckb-l10_3  culture  newroz, hellperrkê, azadî, şorriş, kurd, kurdî
   //  ckb-l10_4  review, all 19
   {
     id: 'ckb-u10', courseId: 'ckb-c3', title: 'Language & Culture', titleKu: 'ziman u keltur',
@@ -176,11 +175,11 @@ export const CKB_C3_UNITS: SoraniUnit[] = [
           'line above it is "learned, erudite".',
       },
       {
-        id: 'ckb-l10_2', unitId: 'ckb-u10', title: 'Books & Language', titleKu: 'pertuk u govar',
+        id: 'ckb-l10_2', unitId: 'ckb-u10', title: 'Books & Language', titleKu: 'pertûk u govar',
         titleTr: 'Kitaplar & Dil', type: 'vocab', order: 2, xpReward: 10, exercises: CKB_L10_2,
         titleOrigin: 'authored',
         titleNote:
-          'Composed for this app from pertuk "book" (THK06:213, partuk) and govar "magazine, journal" ' +
+          'Composed for this app from pertûk "book" (THK06:213, printed partuk) and govar "magazine, journal" ' +
           '(THK06:187, govâr), joined by u "and" (THK06:234). ziman, the language half of the English title, ' +
           'is the unit title above and is not repeated here.',
       },

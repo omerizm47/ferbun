@@ -45,3 +45,14 @@ export function calendarDaysSince(fromKey: string | null | undefined, to: Date =
   const toDay = new Date(to.getFullYear(), to.getMonth(), to.getDate());
   return Math.round((toDay.getTime() - from.getTime()) / 86_400_000);
 }
+
+/** The day key `days` calendar days after `key` (before it when negative); null when the key is unreadable. */
+export function shiftDayKey(key: string, days: number): string | null {
+  const from = parseDayKey(key);
+  return from && dayKey(new Date(from.getFullYear(), from.getMonth(), from.getDate() + days));
+}
+
+/** The first moment of the next local day. */
+export function startOfTomorrow(now: Date = new Date()): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+}

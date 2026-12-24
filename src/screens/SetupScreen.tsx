@@ -8,7 +8,7 @@ import { useLang } from '../i18n/LanguageProvider';
 import type { Lang } from '../i18n/types';
 import { TrackId, getTrack } from '../data/tracks';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { unitMotif } from '../kilim/motifs';
+import { MotifName, THEME_MOTIF, unitMotif } from '../kilim/motifs';
 import { palette } from '../kilim/palettes';
 import { TRACK_IDS } from '../stores/progressMigration';
 import { useProgressStore } from '../stores/progressStore';
@@ -26,10 +26,13 @@ import SystemBar from '../components/ui/SystemBar';
 import TopBar from '../components/ui/TopBar';
 import Txt from '../components/ui/Txt';
 
-const STEPS = 3;
+const STEPS = 4;
 
-/** First run: which language to be spoken to in, which Kurdish to learn, and a name for the cloth. */
-export default function SetupScreen({ onComplete }: { onComplete: () => void }) {
+/** Where the last answer leads: into the first lesson, or into the test that finds a later one. */
+export type SetupExit = 'lesson' | 'placement';
+
+/** First run, one question a page: which language to be spoken to in, which Kurdish to learn, a name for the cloth, and how much they know. */
+export default function SetupScreen({ onComplete }: { onComplete: (to: SetupExit) => void }) {
   const { chosen } = useLang();
   const { colors: c } = useTheme();
   const still = useReducedMotion();
@@ -46,7 +49,10 @@ export default function SetupScreen({ onComplete }: { onComplete: () => void }) 
   return (
     <View style={[s.fill, { backgroundColor: step === 0 ? DYE.fire : c.wall }]}>
       <Animated.View key={step} style={s.fill} entering={still ? undefined : FadeIn.duration(220)}>
-        {step === 0 ? <LanguageStep onNext={next} /> : step === 1 ? <VarietyStep onNext={next} onBack={back} /> : <NameStep onNext={onComplete} onBack={back} />}
+        {step === 0 ? <LanguageStep onNext={next} />
+          : step === 1 ? <VarietyStep onNext={next} onBack={back} />
+          : step === 2 ? <NameStep onNext={next} onBack={back} />
+          : <LevelStep onNext={onComplete} onBack={back} />}
       </Animated.View>
     </View>
   );
@@ -96,30 +102,27 @@ function VarietyStep({ onNext, onBack }: { onNext: () => void; onBack: () => voi
     <View style={[s.fill, { backgroundColor: c.wall }]}>
       <SystemBar />
       <TopBar onExit={onBack} exit="back"><Pips filled={2} total={STEPS} color={c.ink} label={t.setup.stepA11y(2, STEPS)} /></TopBar>
-      <ScrollView contentContainerStyle={[s.varieties, { paddingBottom: insets.bottom + 24 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[s.cards, { paddingBottom: insets.bottom + 24 }]} showsVerticalScrollIndicator={false}>
         <Txt v="lead" accessibilityRole="header">{t.setup.varietyTitle}</Txt>
         <Txt color={c.ink2} style={s.hint}>{t.setup.varietySub}</Txt>
         {TRACK_IDS.map((id) => {
-          const { endonym, label, policy, content } = getTrack(id);
+          const { endonym, content } = getTrack(id);
           const place = t.setup.spokenIn[id];
           const size = t.setup.size(content.getTotalLessons(), content.vocabulary.length, content.stories.length);
-          const growing = policy.status === 'in_progress' ? t.setup.growing : '';
+          const note = id === 'ckb' ? t.setup.ckbNote : '';
           return (
-            <Press
+            <OptionCard
               key={id}
+              motif={unitMotif(FIGURE[id])}
+              look={FIGURE[id]}
+              title={endonym}
               onPress={() => { setActiveTrack(id); onNext(); }}
-              feel="medium"
-              style={[s.variety, { backgroundColor: c.raised, borderColor: c.line }]}
-              accessibilityLabel={[label, place.replace(/\.$/, ''), size, growing].filter(Boolean).join('. ')}
+              accessibilityLabel={[t.settings.varietyNames[id], place.replace(/\.$/, ''), size, note].filter(Boolean).join('. ')}
             >
-              <View style={s.varietyName}>
-                <Motif name={unitMotif(FIGURE[id])} palette={palette(FIGURE[id])} width={60} />
-                <Txt v="heading" style={s.fill}>{endonym}</Txt>
-                <Icon name="next" color={c.ink} size={26} />
-              </View>
               <Txt>{place}</Txt>
-              <Txt v="small" color={c.ink2} style={s.sub}>{growing ? `${size} · ${growing}` : size}</Txt>
-            </Press>
+              <Txt v="small" color={c.ink2} style={s.sub}>{size}</Txt>
+              {note ? <Txt v="small" color={c.ink2} style={s.sub}>{note}</Txt> : null}
+            </OptionCard>
           );
         })}
       </ScrollView>
@@ -138,7 +141,7 @@ function NameStep({ onNext, onBack }: { onNext: () => void; onBack: () => void }
   const [focused, setFocused] = useState(false);
   const fontSize = name.length <= 9 ? 38 : name.length <= 14 ? 28 : 20;
 
-  const start = () => {
+  const goOn = () => {
     setDisplayName(name.trim());
     haptics.success();
     onNext();
@@ -147,7 +150,7 @@ function NameStep({ onNext, onBack }: { onNext: () => void; onBack: () => void }
   return (
     <AboveKeyboard style={[s.fill, { backgroundColor: c.wall }]}>
       <SystemBar />
-      <TopBar onExit={onBack} exit="back" right={name.trim() ? undefined : <Press onPress={start} feel="none" style={s.skip}><Txt v="strong">{t.common.skip}</Txt></Press>}>
+      <TopBar onExit={onBack} exit="back" right={name.trim() ? undefined : <Press onPress={goOn} feel="none" style={s.skip}><Txt v="strong">{t.common.skip}</Txt></Press>}>
         <Pips filled={3} total={STEPS} color={c.ink} label={t.setup.stepA11y(3, STEPS)} />
       </TopBar>
       <ScrollView contentContainerStyle={s.nameScroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -174,7 +177,7 @@ function NameStep({ onNext, onBack }: { onNext: () => void; onBack: () => void }
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
               returnKeyType="done"
-              onSubmitEditing={start}
+              onSubmitEditing={goOn}
               accessibilityLabel={t.setup.namePlaceholder}
               maxFontSizeMultiplier={1.1}
             />
@@ -183,9 +186,58 @@ function NameStep({ onNext, onBack }: { onNext: () => void; onBack: () => void }
         </View>
       </ScrollView>
       <View style={[s.foot, { paddingBottom: focused ? 10 : insets.bottom + 14 }]}>
-        <Btn label={t.setup.start} onPress={start} feel="none" />
+        <Btn label={t.common.continue} onPress={goOn} feel="none" />
       </View>
     </AboveKeyboard>
+  );
+}
+
+/** The last answer leads straight on, into a lesson or into the test. */
+function LevelStep({ onNext, onBack }: { onNext: (to: SetupExit) => void; onBack: () => void }) {
+  const { colors: c } = useTheme();
+  const { t } = useLang();
+  const insets = useSafeAreaInsets();
+  const options: { to: SetupExit; motif: MotifName; look: number; title: string; sub: string }[] = [
+    { to: 'lesson', motif: 'wheat', look: 1, title: t.setup.levelNew, sub: t.setup.levelNewSub },
+    { to: 'placement', motif: THEME_MOTIF.places, look: 6, title: t.setup.levelSome, sub: t.setup.levelSomeSub },
+  ];
+  return (
+    <View style={[s.fill, { backgroundColor: c.wall }]}>
+      <SystemBar />
+      <TopBar onExit={onBack} exit="back"><Pips filled={4} total={STEPS} color={c.ink} label={t.setup.stepA11y(4, STEPS)} /></TopBar>
+      <ScrollView contentContainerStyle={[s.cards, { paddingBottom: insets.bottom + 24 }]} showsVerticalScrollIndicator={false}>
+        <Txt v="lead" accessibilityRole="header" style={s.lead}>{t.setup.levelTitle}</Txt>
+        {options.map((o) => (
+          <OptionCard key={o.to} motif={o.motif} look={o.look} title={o.title} plain onPress={() => onNext(o.to)} accessibilityLabel={`${o.title}. ${o.sub}`}>
+            <Txt>{o.sub}</Txt>
+          </OptionCard>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+/** One answer to a question of the first run. A tap on it is the answer; there is nothing to confirm. */
+function OptionCard({ motif, look, title, plain, onPress, accessibilityLabel, children }: {
+  motif: MotifName;
+  look: number;
+  title: string;
+  /** In the learner's own language, so in the face made for reading. */
+  plain?: boolean;
+  onPress: () => void;
+  accessibilityLabel: string;
+  children: React.ReactNode;
+}) {
+  const { colors: c } = useTheme();
+  return (
+    <Press onPress={onPress} feel="medium" style={[s.card, { backgroundColor: c.raised, borderColor: c.line }]} accessibilityLabel={accessibilityLabel}>
+      <View style={s.cardTitle}>
+        <Motif name={motif} palette={palette(look)} width={60} />
+        <Txt v={plain ? 'lead' : 'heading'} style={s.fill}>{title}</Txt>
+        <Icon name="next" color={c.ink} size={26} />
+      </View>
+      {children}
+    </Press>
   );
 }
 
@@ -196,10 +248,11 @@ const s = StyleSheet.create({
   language: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, paddingVertical: 18, backgroundColor: lightColors.wall },
   question: { paddingHorizontal: GUTTER, paddingTop: 6, paddingBottom: 20, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   sub: { marginTop: 4 },
-  varieties: { gap: 14, paddingHorizontal: GUTTER, paddingTop: 6, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
+  cards: { gap: 14, paddingHorizontal: GUTTER, paddingTop: 6, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   hint: { marginTop: -10, marginBottom: 6 },
-  variety: { borderWidth: 1.5, padding: 18 },
-  varietyName: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 12 },
+  lead: { marginBottom: 6 },
+  card: { borderWidth: 1.5, padding: 18 },
+  cardTitle: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 12 },
   nameScroll: { flexGrow: 1, alignItems: 'center' },
   cloth: { backgroundColor: DYE.walnut, paddingHorizontal: GUTTER, paddingVertical: 14 },
   name: { ...FIELD, minHeight: 80, backgroundColor: lightColors.wall, color: DYE.walnut, borderWidth: 3, textAlign: 'center', fontFamily: FONT.kilim, paddingHorizontal: 12, paddingVertical: 8 },

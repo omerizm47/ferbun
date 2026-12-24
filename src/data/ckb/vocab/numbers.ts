@@ -19,7 +19,7 @@
 // a digit, "1 yek", not against an English word, so `wordEn` below is the
 // English name of Thackston's digit and not a string lifted off the page. Eleven
 // of the sixteen are also glossary headwords with an English word attached, and
-// each of those confirms the reading: yek "one" (p. 237), dû "two" (p. 182), se
+// each of those confirms the reading: "one" (p. 237), dû "two" (p. 182), se
 // "three" (p. 225), chwâr "four" (p. 177), penj "five" (p. 215), shash "six"
 // (p. 225), ḥawt "seven" (p. 190), no "nine" (p. 211), bîst "twenty" (p. 173),
 // chil "forty" (p. 176), sad "hundred" (p. 222). The other five, hasht, da, sî,
@@ -42,12 +42,23 @@
 // in the extracted text, which drops italics. The only italics on the page are
 // the three worked examples above, italic end to end as examples.
 //
+// ONE, WHERE THE TWO COLUMNS OF P. 17 DISAGREE. The transcription reads yek,
+// whose e the table turns into ê. The Arabic column beside it reads یەک, which
+// has the short vowel the table writes e, and so does every dictionary checked
+// (Wiktionary, Central Kurdish یەک, yek). The Arabic column is followed: `from`
+// holds the transcription that spelling calls for and `printed` what the page
+// has.
+//
 // No `gender` and no `exampleKu`, for the reasons ./family.ts gives.
 
 import type { SoraniVocabWord } from '../vocabulary';
 
 export const CKB_NUMBERS: SoraniVocabWord[] = [
-  { id: 'ckb-v017', wordKu: 'yêk', wordEn: 'one', wordTr: 'bir', partOfSpeech: 'num', theme: 'numbers', src: 'THK06:17', from: 'yek' },
+  {
+    id: 'ckb-v017', wordKu: 'yek', wordEn: 'one', wordTr: 'bir', partOfSpeech: 'num', theme: 'numbers', src: 'THK06:17',
+    from: 'yak', printed: 'yek',
+    fromNote: 'p. 17 transcribes this yek but sets it یەک in the Arabic column, with the vowel the p. 88 table writes e. The Arabic spelling is the one taught.',
+  },
   { id: 'ckb-v018', wordKu: 'dû', wordEn: 'two', wordTr: 'iki', partOfSpeech: 'num', theme: 'numbers', src: 'THK06:17', from: 'dû' },
   { id: 'ckb-v019', wordKu: 'sê', wordEn: 'three', wordTr: 'üç', partOfSpeech: 'num', theme: 'numbers', src: 'THK06:17', from: 'se' },
   { id: 'ckb-v020', wordKu: 'çwar', wordEn: 'four', wordTr: 'dört', partOfSpeech: 'num', theme: 'numbers', src: 'THK06:17', from: 'chwâr' },
@@ -65,6 +76,6 @@ export const CKB_NUMBERS: SoraniVocabWord[] = [
   { id: 'ckb-v027', wordKu: 'sî', wordEn: 'thirty', wordTr: 'otuz', partOfSpeech: 'num', theme: 'numbers', src: 'THK06:17', from: 'sî' },
   { id: 'ckb-v028', wordKu: 'çil', wordEn: 'forty', wordTr: 'kırk', partOfSpeech: 'num', theme: 'numbers', src: 'THK06:17', from: 'chil' },
   { id: 'ckb-v029', wordKu: 'penca', wordEn: 'fifty', wordTr: 'elli', partOfSpeech: 'num', theme: 'numbers', src: 'THK06:17', from: 'panjâ' },
-  { id: 'ckb-v030', wordKu: 'sed', wordEn: 'hundred', wordTr: 'yüz', partOfSpeech: 'num', theme: 'numbers', src: 'THK06:17', from: 'sad' },
+  { id: 'ckb-v030', wordKu: 'sed', wordEn: 'hundred', wordTr: 'yüz (sayı)', partOfSpeech: 'num', theme: 'numbers', src: 'THK06:17', from: 'sad' },
   { id: 'ckb-v031', wordKu: 'hezar', wordEn: 'thousand', wordTr: 'bin', partOfSpeech: 'num', theme: 'numbers', src: 'THK06:17', from: 'hazâr' },
 ];

@@ -3,28 +3,22 @@
 // in. Adding a variety means adding an entry here, not teaching a screen a new
 // id.
 // This file holds no taught content of its own. Kurmanji binds the shipped data
-// modules straight through, unchanged. Sorani binds the four corpora authored
-// so far, the vocabulary, the course tree and the exercises of its first
-// course, and the first story, and registers empty teach cards and empty
-// exercises for the lessons still unauthored, so an unauthored half reads as a
-// real, empty track instead of a crash; its orthography contract is Thackston's
-// conversion table (THK06:88), carried in SORANI_LATIN. Endonyms are written in the Hawar
-// alphabet with accented letters escaped, so a lookalike cannot be pasted in
-// unnoticed; they are display labels, not speaker-reviewed learner content.
+// modules straight through, unchanged. Sorani binds its own vocabulary, course
+// tree, exercises, teach cards and first story; its orthography contract is
+// Thackston's conversion table (THK06:88), carried in SORANI_LATIN. Endonyms are
+// written in the Hawar alphabet with accented letters escaped, so a lookalike
+// cannot be pasted in unnoticed; they are display labels, not speaker-reviewed
+// learner content.
 // Script is a stored field and is never inferred from the id, so an
 // Arabic-script Sorani is a second script on the same track id.
 
-import { KMR_CHROME, TaughtChrome } from './chrome';
+import { KMR_CHROME, TaughtChrome, withCapital } from './chrome';
+import { arabicForm } from './ckb/arabic-script';
 import { CKB_CHROME } from './ckb/chrome';
-import {
-  CKB_COURSES,
-  getCkbCourseById,
-  getCkbLessonById,
-  getCkbTotalLessons,
-  getCkbUnitById,
-} from './ckb/courses';
+import { CKB_COURSES, getCkbTotalLessons } from './ckb/courses';
 import { getCkbExercisesForLesson, getCkbOrderedExercisesForLesson } from './ckb/exercises';
 import { CKB_STORIES, getCkbStoryById } from './ckb/stories';
+import { getCkbLessonTeachCards } from './ckb/teach';
 import {
   CKB_VOCABULARY,
   CKB_VOCAB_THEMES,
@@ -48,6 +42,16 @@ export type TrackId = 'kmr' | 'ckb';
 
 export type ScriptId = 'latn' | 'arab';
 
+/** A teach card, with what a track may add to the word and its meaning. */
+export interface TrackTeachCard extends TeachCard {
+  /** The word in the script its readers use every day, where the app teaches it in another. */
+  arab?: string;
+  /** A sentence about the letters of the word, in the learner's bridge language. */
+  note?: string;
+  /** The entry still has to be confirmed; see isAwaitingReview. */
+  awaitingReview?: boolean;
+}
+
 /** Everything the screens read from a track's corpus, and nothing more. */
 export interface TrackContent {
   courses: Course[];
@@ -63,7 +67,11 @@ export interface TrackContent {
   getVocabById: (id: string) => VocabWord | undefined;
   getExercisesForLesson: (lessonId: string) => Exercise[];
   getOrderedExercisesForLesson: (lessonId: string) => Exercise[];
-  getLessonTeachCards: (lessonId: string, lang?: Lang) => TeachCard[];
+  getLessonTeachCards: (lessonId: string, lang?: Lang) => TrackTeachCard[];
+  /** A vocabulary word in the Arabic-based script, or undefined where the track has no such form. */
+  getArabicForm: (vocabId: string) => string | undefined;
+  /** True for a word the dictionaries do not bear out. It is shown with that said, not hidden. */
+  isAwaitingReview: (vocabId: string) => boolean;
 }
 
 export interface TrackDef {
@@ -94,30 +102,48 @@ export const KMR_CONTENT: TrackContent = {
   getExercisesForLesson,
   getOrderedExercisesForLesson,
   getLessonTeachCards,
+  getArabicForm: () => undefined,
+  isAwaitingReview: () => false,
 };
 
-// Vocabulary, the course tree, every exercise in it and the first story are
-// authored and bound through. The teach cards are not, so that accessor answers
-// empty rather than throwing and a screen reading it shows its empty state. They
-// are empty for a reason the stories never had: the Kurmanji ones are not
-// authored either, they are pulled out of a lesson's own exercises by matching a
-// quoted gloss in an English prompt, and that is a guess this track has not been
-// shown to be safe for.
+// The Sorani titles are filed in lower case, as the dictionary prints the words
+// they are made of, and the citation checks compare them that way. The screens
+// get them with a capital, like every other title in the app.
+const CKB_SHOWN_COURSES: Course[] = CKB_COURSES.map((course) => ({
+  ...course,
+  titleKu: withCapital(course.titleKu),
+  units: course.units.map((unit) => ({
+    ...unit,
+    titleKu: withCapital(unit.titleKu),
+    lessons: unit.lessons.map((lesson) => ({ ...lesson, titleKu: withCapital(lesson.titleKu) })),
+  })),
+}));
+const CKB_SHOWN_UNITS = CKB_SHOWN_COURSES.flatMap((course) => course.units);
+const CKB_SHOWN_LESSONS = CKB_SHOWN_UNITS.flatMap((unit) => unit.lessons);
+
+// The Sorani teach cards are built from the vocabulary entries a lesson's
+// exercises name, not from the quoted gloss in a prompt as the Kurmanji ones
+// are; ./ckb/teach.ts says why that is safe here.
 export const CKB_CONTENT: TrackContent = {
-  courses: CKB_COURSES,
+  courses: CKB_SHOWN_COURSES,
   stories: CKB_STORIES,
   vocabulary: CKB_VOCABULARY,
   vocabThemes: CKB_VOCAB_THEMES,
-  getCourseById: getCkbCourseById,
-  getUnitById: getCkbUnitById,
-  getLessonById: getCkbLessonById,
+  getCourseById: (id) => CKB_SHOWN_COURSES.find((course) => course.id === id),
+  getUnitById: (id) => CKB_SHOWN_UNITS.find((unit) => unit.id === id),
+  getLessonById: (id) => CKB_SHOWN_LESSONS.find((lesson) => lesson.id === id),
   getTotalLessons: getCkbTotalLessons,
   getStoryById: getCkbStoryById,
   getVocabByTheme: getCkbVocabByTheme,
   getVocabById: getCkbVocabById,
   getExercisesForLesson: getCkbExercisesForLesson,
   getOrderedExercisesForLesson: getCkbOrderedExercisesForLesson,
-  getLessonTeachCards: () => [],
+  getLessonTeachCards: getCkbLessonTeachCards,
+  getArabicForm: (vocabId) => {
+    const word = getCkbVocabById(vocabId);
+    return word && arabicForm(word);
+  },
+  isAwaitingReview: (vocabId) => getCkbVocabById(vocabId)?.awaitingReview !== undefined,
 };
 
 const KMR_TRACK: TrackDef = {

@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { DYE } from '../../theme';
 import { useColors } from '../../theme/themeContext';
-import type { LoomUnit } from '../../kilim/loom';
+import { LoomUnit, hanging } from '../../kilim/loom';
 import { unitMotif } from '../../kilim/motifs';
 import { palette } from '../../kilim/palettes';
 import Txt from '../ui/Txt';
@@ -10,14 +10,14 @@ import Band, { Fringe, Guard, Warp } from './Band';
 
 const INSET = 8;
 
-/** Bands of bare warp below the last one begun. The rug grows with the learner, instead of hanging there mostly empty. */
+/** Bands of bare warp below the woven ones. The rug grows with the learner, instead of hanging there mostly empty. */
 const AHEAD = 2;
 
 /** The course so far as one cloth on its rod. The name at the end is only drawn until the last band is woven. */
 export default function HangingKilim({ loom, width, signature, label }: { loom: LoomUnit[]; width: number; signature: string; label: string }) {
   const c = useColors();
   const cloth = width - INSET * 2;
-  const begun = loom.reduce((n, u, i) => (u.done > 0 ? i + 1 : n), 0);
+  const begun = loom.filter((u) => u.done > 0).length;
   const finished = loom.length > 0 && loom.every((u) => u.done === u.lessons.length);
   // The whole name, however long: a letter takes about two thirds of its size.
   const fontSize = Math.min(17, Math.floor((cloth - 12) / (signature.length * 0.66)));
@@ -29,9 +29,9 @@ export default function HangingKilim({ loom, width, signature, label }: { loom: 
         <View style={[s.knob, { backgroundColor: c.ink }]} />
       </View>
       <View style={s.cloth}>
-        {loom.slice(0, begun + AHEAD).map((u) => (
+        {hanging(loom).slice(0, begun + AHEAD).map((u) => (
           <View key={u.unit.id}>
-            <Band motif={unitMotif(u.index)} palette={palette(u.index)} cells={u.lessons.map((l) => l.state)} width={cloth} plain />
+            <Band motif={unitMotif(u.look)} palette={palette(u.look)} cells={u.lessons.map((l) => l.state)} width={cloth} plain />
             {u.done === u.lessons.length && <Guard width={cloth} height={6} />}
           </View>
         ))}

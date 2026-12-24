@@ -7,10 +7,10 @@ import { GUTTER, MAX_WIDTH } from '../theme';
 import { useColors } from '../theme/themeContext';
 import { useLang } from '../i18n/LanguageProvider';
 import { storyDescription, storyTitleGloss } from '../i18n/content';
-import { Story } from '../data/stories';
+import { Story, storyReadMinutes } from '../data/stories';
 import { useChrome } from '../hooks/useChrome';
 import { useTrackContent } from '../hooks/useTrackContent';
-import { readMinutes, storyCover } from '../kilim/covers';
+import { storyCover } from '../kilim/covers';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { useProgressStore } from '../stores/progressStore';
 import Motif from '../components/kilim/Motif';
@@ -50,7 +50,7 @@ export default function StoriesListScreen() {
           {upNext && (
             <NextStep
               emblem={{ name: upNext.motif, palette: upNext.dyes }}
-              over={`${t.stories.minutes(readMinutes(upNext.story))} · ${t.stories.questions(upNext.story.comprehensionQuestions.length)}`}
+              over={`${t.stories.minutes(storyReadMinutes(upNext.story))} · ${t.stories.questions(upNext.story.comprehensionQuestions.length)}`}
               big={upNext.story.title}
               title={storyTitleGloss(upNext.story, lang)}
               note={storyDescription(upNext.story, lang)}
@@ -66,7 +66,7 @@ export default function StoriesListScreen() {
               <View key={level} style={s.group}>
                 <Txt v="lead" accessibilityRole="header" style={s.heading}>{t.stories.levels[level]}</Txt>
                 {group.map(({ story, motif, dyes }) => {
-                  const done = !!read[story.id], title = storyTitleGloss(story, lang), minutes = t.stories.minutes(readMinutes(story));
+                  const done = !!read[story.id], title = storyTitleGloss(story, lang), minutes = t.stories.minutes(storyReadMinutes(story));
                   return (
                     <Row
                       key={story.id}

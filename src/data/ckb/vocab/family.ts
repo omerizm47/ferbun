@@ -23,16 +23,15 @@
 // ch sh zh kh gh intact, so the shipped spelling is derived and not asserted:
 // the self-check runs toHawar(from) and requires it to equal wordKu, and
 // `npm run verify-citations` requires `from` to appear on the cited page of the
-// PDF. Four entries print differently from their `from` on the page, two for the
-// furtive i and two because they are tilde sub-entries, and each of those says
-// so in `fromNote`.
+// PDF. Where an entry prints differently from its `from` on the page, for the
+// furtive i or because it is a tilde sub-entry, `fromNote` says so.
 //
 // No `gender` on any entry. Sorani has no grammatical gender, so the field the
 // Kurmanji corpus carries would be an invented grammatical claim here. No
 // `exampleKu` either: a sentence is a far larger provenance claim than a
 // headword, and this theme does not need one.
 //
-// SIX CHOICES BETWEEN RIVAL HEADWORDS. Thackston's glossary offers more than one
+// SEVEN CHOICES BETWEEN RIVAL HEADWORDS. Thackston's glossary offers more than one
 // word for each gloss below and says nothing about which one a beginner should
 // meet first. Each pick is editorial, not a fact off the page, and each needs a
 // speaker's confirmation:
@@ -42,8 +41,15 @@
 //    should not meet a second sense.
 //  - person: kes over mirov and âdamî, because it is the clean single sense.
 //    mirov also carries "man" and "one".
-//  - family: binemalle over xizm, xanewade and xêzan. xizm reads closer to
-//    "relative", and xanewade carries a "wealthy" register marker.
+//  - family: xêzan (p. 197) over binemalle (p. 171), xizm and xanewade. xêzan is
+//    the household, wife and children, in Wahby and Edmonds, "family; wife" in
+//    McCarus's dictionary of Sulaimani, and the usual word in the school books. binemalle is as often the wider family or
+//    the lineage; Merdox gives بنەماڵە and خێزان as one sense, so it is accepted when
+//    typed. xizm reads closer to "relative", and xanewade carries a "wealthy"
+//    register marker.
+//  - child: mindall over minall. p. 207 glosses minâł and sends mindâł to it; Xall
+//    heads منداڵ, and the school books write it. minall is closer to speech and is
+//    accepted when typed.
 //  - nation: netewe, because millat and mîllat are two rival spellings of one
 //    word and this pass will not pick between them.
 //  - youth: law, the exact gloss match, over xort.
@@ -82,14 +88,16 @@ export const CKB_FAMILY: SoraniVocabWord[] = [
   { id: 'ckb-v005', wordKu: 'kurr', wordEn: 'boy, son', wordTr: 'oğlan, oğul', partOfSpeech: 'noun', theme: 'family', src: 'THK06:202', from: 'kuř' },
   { id: 'ckb-v006', wordKu: 'kiç', wordEn: 'girl, daughter', wordTr: 'kız, kız evlat', partOfSpeech: 'noun', theme: 'family', src: 'THK06:200', from: 'kich' },
   { id: 'ckb-v007', wordKu: 'jin', wordEn: 'woman, wife', wordTr: 'kadın, eş', partOfSpeech: 'noun', theme: 'family', src: 'THK06:239', from: 'zhin' },
-  { id: 'ckb-v008', wordKu: 'minall', wordEn: 'child', wordTr: 'çocuk', partOfSpeech: 'noun', theme: 'family', src: 'THK06:207', from: 'minâł' },
+  { id: 'ckb-v008', wordKu: 'mindall', wordEn: 'child', wordTr: 'çocuk', partOfSpeech: 'noun', theme: 'family', src: 'THK06:207', from: 'mindâł', alsoKu: ['minall'] },
   // wordTr trimmed from the Kurmanji 'insan, kişi': Thackston glosses kas as
   // "person" alone, so the "human" half of that pair is not his claim to make.
   { id: 'ckb-v009', wordKu: 'kes', wordEn: 'person', wordTr: 'kişi', partOfSpeech: 'noun', theme: 'family', src: 'THK06:194', from: 'kas' },
   {
-    id: 'ckb-v010', wordKu: 'binemalle', wordEn: 'family', wordTr: 'aile', partOfSpeech: 'noun', theme: 'family', src: 'THK06:171',
-    from: 'binamâła',
-    fromNote: 'p. 171 prints this as the tilde sub-entry ~amâł(a) under the headword bin, with the final a optional.',
+    id: 'ckb-v010', wordKu: 'xêzan', wordEn: 'family', wordTr: 'aile', partOfSpeech: 'noun', theme: 'family', src: 'THK06:197',
+    from: 'khezân',
+    fromNote: 'p. 197 glosses it "members of a family, dependents". Wahby and Edmonds have "family (wife and children)".',
+    dict: ['WE66:xêzan', 'MERD:خێزان'],
+    alsoKu: ['binemalle'],
   },
   { id: 'ckb-v011', wordKu: 'mam', wordEn: 'paternal uncle', wordTr: 'amca', partOfSpeech: 'noun', theme: 'family', src: 'THK06:206', from: 'mâm' },
   { id: 'ckb-v012', wordKu: 'law', wordEn: 'youth, young man', wordTr: 'genç, delikanlı', partOfSpeech: 'noun', theme: 'family', src: 'THK06:204', from: 'lâw' },

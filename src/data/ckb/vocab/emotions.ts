@@ -6,9 +6,9 @@
 // Provenance, spelling and review status are exactly as ./family.ts states
 // them, and the claim also ships as CKB_GLOSS_PROVENANCE in ../vocabulary.ts.
 //
-// The Kurmanji emotions theme fills fourteen slots (v195 to v208). Twelve are
-// filled here. The two that are not are listed below with what was rejected for
-// each, so a gap reads as a decision.
+// The Kurmanji emotions theme fills fourteen slots (v195 to v208). Thirteen
+// are filled here. The one that is not is listed below with what was rejected
+// for it, so a gap reads as a decision.
 //
 // This is the theme where a compound is easiest to reach for and hardest to
 // justify. Emotion words are abstract, and Kurdish builds most of them out of a
@@ -17,7 +17,7 @@
 // here is welded. Where the volume prints no single unit for a sense, the slot
 // is left open, on the same rule that kept the phrases out of ./greetings.ts.
 //
-// TWO SLOTS LEFT EMPTY:
+// ONE SLOT LEFT EMPTY:
 //  - glad, happy (Kurmanji dilşa): no headword in the volume is glossed "glad".
 //    The word occurs once in the whole book, inside a worked example under khosh
 //    at p. 199, "pem khosh bû hâtî I'm glad you came", where it translates a
@@ -30,28 +30,14 @@
 //    mood"), pîroz (p. 216, "happy, blessed, auspicious") and poshta (p. 216,
 //    "chic; happy") each open on the word two cards in this file already open
 //    on, and the theme does not need a third.
-//  - thirsty (Kurmanji tî): p. 233 prints the headword as tîn|û, the bar
-//    dividing the word, so no page in the volume prints the string tînû. That is
-//    the khwen|din problem of ./verbs.ts exactly, and neither the verbatim rule
-//    nor the tilde rule in tools/verify-citations.ts can confirm a form the page
-//    breaks in half: the two tildes the entry does print, ~ma and ~wetî, spell
-//    out its inflected forms and not the headword. tîn on its own is a different
-//    headword three lines above, "power, force". The only other thirst in the
-//    book is inside khwenkhwâ at p. 200, "bloodthirsty", which is not the sense.
 //
-// THE SILENT SLOT IS FILLED ON A THIRD SENSE, which is worth saying out loud.
-// bedang is the Kurmanji slot's own word and Thackston does print it, but he
-// prints it as "be~" under dang (p. 177, "sound, voice; vote"), with the tilde
-// standing for the headword after a prefix instead of opening the string. The
-// tilde rule in tools/verify-citations.ts matches only a tilde that opens a
-// sub-entry, so bedang cannot be confirmed, exactly as "to get up" could not be
-// in ./verbs.ts. That leaves khâmosh (p. 197), whose "silent" comes third behind
-// "quiet, peaceful"; kip (p. 201, "deaf; silent"), whose first sense is deafness
-// and whose sub-entry ~ u kař is glossed "deaf" again; and mât (p. 206), an
-// entry that runs "silent; stunned into silence; grief-stricken; shorter than
-// others". khâmosh was taken, and its whole gloss is taught rather than the
-// third of it the slot asked for, which is why its wordEn reads "quiet,
-// peaceful; silent".
+// THE SILENT SLOT IS bedang, the Kurmanji slot's own word, which Thackston prints as
+// "be~" under dang (p. 177, "sound, voice; vote"), the tilde standing for the
+// headword after a prefix. Its `printed` field holds those characters. The others
+// are khâmosh (p. 197, "quiet, peaceful; silent"), a rarer word that is also said
+// of a fire that is out, and is accepted when typed; kip (p. 201, "deaf; silent"),
+// whose first sense is deafness; and mât (p. 206), an entry that runs "silent;
+// stunned into silence; grief-stricken; shorter than others".
 //
 // SIX CHOICES BETWEEN RIVAL HEADWORDS. Thackston glosses more than one word with
 // the sense the slot wants and says nothing about which a beginner should meet
@@ -63,9 +49,8 @@
 //  - sad: khamgîn (p. 196, "sorrowful, sad") over its neighbours khamnâk, a bare
 //    "sad", and khamgirtû, "grieving, sad". All three hang off the same headword
 //    kham, "worry, sorrow". khamnâk has the cleaner gloss and khamgîn has the
-//    form: it converts to xemgîn, exactly the Kurmanji slot's word, which is the
-//    reason ./food.ts took mewa. That is the whole of the argument, and a
-//    speaker may well prefer khamnâk.
+//    form: it converts to xemgîn, exactly the Kurmanji slot's word. That is
+//    the whole of the argument, and a speaker may well prefer khamnâk.
 //  - angry: tûřa (p. 234, "angry, mad") over zawîr (p. 238), zwer (p. 240) and
 //    zîz (p. 239, "unhappy, angry"). The first three are all glossed with the
 //    bare adjective; tûřa was taken because it is the one the page builds on,
@@ -81,12 +66,13 @@
 //    and it was still put down: dard (p. 178) is this file's "pain, trouble",
 //    and a second card opening on "pain" would give one English prompt two right
 //    answers inside one theme. charmasare leads with the sense the slot asks for
-//    and collides with nothing.
+//    and collides with nothing. Şêxanî writes چەرمەسەری, as the language does now,
+//    so the card ends in î and the page's ending is accepted when typed.
 //
-// TWO ENTRIES ARE TILDE SUB-ENTRIES, and each names its base in a `fromNote`:
+// THREE ENTRIES ARE TILDE SUB-ENTRIES, and each names its base in a `fromNote`:
 // the text layer says which characters are printed, never which headword a ~
-// belongs to. Both shapes happen to be unique on their page, and the notes say
-// so, because that is the thing a reader would otherwise have to check.
+// belongs to. The ~gîn and the ~î are unique on their page, and the notes say so,
+// because that is the thing a reader would otherwise have to check.
 //
 // The furtive i is not in play. Every headword and sub-entry below was read span
 // by span off the page rather than out of the extracted text, which drops
@@ -100,7 +86,12 @@ import type { SoraniVocabWord } from '../vocabulary';
 
 export const CKB_EMOTIONS: SoraniVocabWord[] = [
   // wordTr widened from the Kurmanji 'mutlu' for the pleased half of the gloss.
-  { id: 'ckb-v199', wordKu: 'xoşhal', wordEn: 'happy, pleased', wordTr: 'mutlu, memnun', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:199', from: 'khoshḥâl' },
+  {
+    id: 'ckb-v199', wordKu: 'xoşhall', wordEn: 'happy, pleased', wordTr: 'mutlu, memnun', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:199',
+    from: 'khoshḥâł', printed: 'khoshḥâl',
+    fromNote: 'p. 199 prints the plain l, though p. 190 has the word it is built on, ḥâł, with the dark one. The dictionaries write خۆشحاڵ.',
+    dict: ['XALL:خۆشحاڵ', 'HENB:خۆشحاڵ'],
+  },
   // wordTr widened from the Kurmanji 'üzgün' for the sorrowful half.
   {
     id: 'ckb-v200', wordKu: 'xemgîn', wordEn: 'sorrowful, sad', wordTr: 'kederli, üzgün', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:196',
@@ -114,18 +105,33 @@ export const CKB_EMOTIONS: SoraniVocabWord[] = [
   },
   { id: 'ckb-v202', wordKu: 'mandû', wordEn: 'tired', wordTr: 'yorgun', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:206', from: 'mândû' },
   { id: 'ckb-v203', wordKu: 'tûrre', wordEn: 'angry, mad', wordTr: 'kızgın, öfkeli', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:234', from: 'tûřa' },
-  // wordTr translates Thackston rather than reusing the Kurmanji 'sessiz': his
-  // gloss leads with the calm and reaches the silence last, and a card that
-  // dropped the first two senses would teach a narrower word than the page does.
-  { id: 'ckb-v204', wordKu: 'xamoş', wordEn: 'quiet, peaceful; silent', wordTr: 'sakin, huzurlu; sessiz', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:197', from: 'khâmosh' },
+  {
+    id: 'ckb-v204', wordKu: 'bêdeng', wordEn: 'quiet, silent', wordTr: 'sessiz', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:177',
+    from: 'bedang', printed: 'be~',
+    fromNote: 'p. 177 prints this as the sub-entry be~ under dang, "sound, voice; vote", the tilde standing for dang.',
+    dict: ['HENB:بێدەنگ', 'MERD:بێدەنگ'],
+    alsoKu: ['xamoş'],
+  },
   { id: 'ckb-v205', wordKu: 'ewîn', wordEn: 'love', wordTr: 'aşk, sevgi', partOfSpeech: 'noun', theme: 'emotions', src: 'THK06:165', from: 'awîn' },
   { id: 'ckb-v206', wordKu: 'tirs', wordEn: 'fear', wordTr: 'korku', partOfSpeech: 'noun', theme: 'emotions', src: 'THK06:233', from: 'tirs' },
   { id: 'ckb-v207', wordKu: 'hîwa', wordEn: 'hope', wordTr: 'umut', partOfSpeech: 'noun', theme: 'emotions', src: 'THK06:192', from: 'hîwâ' },
   { id: 'ckb-v208', wordKu: 'derd', wordEn: 'pain, trouble', wordTr: 'dert, sıkıntı', partOfSpeech: 'noun', theme: 'emotions', src: 'THK06:178', from: 'dard' },
   // wordTr translates Thackston rather than reusing the Kurmanji 'ıstırap,
   // dert': his second sense is hardship, which dert does not carry.
-  { id: 'ckb-v209', wordKu: 'çermeserê', wordEn: 'suffering, hardship', wordTr: 'ıstırap, zorluk', partOfSpeech: 'noun', theme: 'emotions', src: 'THK06:174', from: 'charmasare' },
+  {
+    id: 'ckb-v209', wordKu: 'çermeserî', wordEn: 'suffering, hardship', wordTr: 'ıstırap, zorluk', partOfSpeech: 'noun', theme: 'emotions', src: 'THK06:174',
+    from: 'charmasarî', printed: 'charmasare',
+    fromNote: 'p. 174 prints charmasare, an older form. Şêxanî heads چەرمەسەری, the form written now.',
+    dict: ['SHEX:چەرمەسەری'],
+    alsoKu: ['çermeserê'],
+  },
   // wordTr trimmed from the Kurmanji 'mutlu, sevinçli': shâd is glossed "happy"
   // alone, and the joy sits on its sub-entry ~î, not here.
   { id: 'ckb-v210', wordKu: 'şad', wordEn: 'happy', wordTr: 'mutlu', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:226', from: 'shâd' },
+  // The Kurmanji slot is tî, which stands beside birçî as this stands beside birsî.
+  {
+    id: 'ckb-v272', wordKu: 'tînû', wordEn: 'thirsty', wordTr: 'susamış', partOfSpeech: 'adj', theme: 'emotions', src: 'THK06:233',
+    from: 'tînû', printed: 'tîn|û',
+    fromNote: 'p. 233 prints this as tîn|û, the bar marking where its sub-entry tildes attach. Wahby and Edmonds print the same word whole, "tînû thirsty".',
+  },
 ];

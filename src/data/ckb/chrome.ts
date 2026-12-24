@@ -11,12 +11,16 @@
 // no word for at all, and a table that could only say "cited" or "authored"
 // would push those into "authored" and invent wording to fill them. So:
 //   cited    the wording is a headword Thackston prints, carrying the page and
-//            his transcription verbatim in `from`. wordKu is derived, never
-//            typed: text is `from` put through the pp. 88 to 89 conversion
-//            table, and the self-check asserts that of every cited slot.
+//            his transcription in `from`. wordKu is derived, never typed: text
+//            is `from` put through the pp. 88 to 89 conversion table, and the
+//            self-check asserts that of every cited slot. Where the vocabulary
+//            follows the dictionaries on a word, the slot does too, and the
+//            characters on the page are in `printed`.
 //   authored the wording is composed or derived for this app out of cited
 //            parts, exactly as a course title is, and `note` says out of what.
-//            It holds no page, because no page prints the string.
+//            It holds no page, because no page of his prints the string. A
+//            fixed phrase he does not have, taken from a dictionary, is
+//            authored too, and its note names the dictionary.
 //   pending  the slot is deliberately empty, and `reason` says what was looked
 //            for and what was rejected. A pending slot resolves to '', so the
 //            bridge word stands alone with no dangling separator.
@@ -44,8 +48,10 @@ export interface CitedChromeSlot {
   text: string;
   /** Page carrying the form and its English gloss, e.g. 'THK06:219'. */
   src: string;
-  /** Thackston's transcription, copied verbatim, acute stress marks included. */
+  /** Thackston's transcription, acute stress marks included. */
   from: string;
+  /** The characters on the page where they are not `from`, as on a SoraniVocabWord. */
+  printed?: string;
   /** Why the cited page prints something other than `from`. */
   fromNote?: string;
   note?: never;
@@ -94,45 +100,47 @@ export const isAuthoredChrome = (slot: SoraniChromeSlot): slot is AuthoredChrome
   slot.origin === 'authored';
 
 // Reused across several slots, so the reasoning is written once. Kurmanji fills
-// each of these with a sentence, and a sentence needs the copula and the
-// izâfa, neither of which this corpus has adopted anywhere.
+// each of these with a sentence.
 const NO_SENTENCE = (what: string, considered: string): string =>
-  `${what} The glossary is a word list: it carries no sentence, and building one here would need the copula ` +
-  `and the izâfa, which no Sorani string this app ships uses. ${considered}`;
+  `${what} The glossary gives no sentence for it, and none is composed for this slot. ${considered}`;
 
 export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
   homeGreetMorning: {
-    origin: 'pending',
-    text: null,
-    reason:
-      'No headword and no example anywhere in the 242 pages is glossed "good morning". bayânî "morning" ' +
-      '(THK06:169) and bâsh "good" (THK06:170) are both cited by this corpus, but p. 170 prints the greeting ' +
-      'pattern for one noun only, "rozh ~ good day", and extending it to bayânî would be this app inventing a ' +
-      'greeting rather than reporting one.',
+    origin: 'authored',
+    text: 'beyan\u00EEt ba\u015F',
+    note:
+      'No headword and no example anywhere in the 242 pages is glossed "good morning". The phrase is ' +
+      'Wiktionary\'s Central Kurdish entry for it, بەیانیت باش, spelled in the p. 88 alphabet. Its parts are ' +
+      'both cited by this corpus, bayânî "morning" (THK06:169) and bâsh "good" (THK06:170), and it is built as ' +
+      'the evening greeting Thackston does print, "~t bâsh good evening" (THK06:183).',
   },
   homeGreetAfternoon: {
-    origin: 'authored',
-    text: 'roj baş',
-    note:
-      'Composed from roj (THK06:221, rozh "day") and baş (THK06:170, bâsh "good"). The pairing is Thackston\'s ' +
-      'own, not this app\'s: p. 170 prints "rozh ~ good day" inside bâsh\'s entry, the tilde standing for the ' +
-      'headword, so both the words and the gloss are his. It is authored rather than cited because no page ' +
-      'prints the two words as one string, which is what a src would have to point at, and ./vocab/greetings.ts ' +
-      'declined the same string for a vocabulary entry on exactly that ground.',
+    origin: 'cited',
+    text: 'roj ba\u015F',
+    src: 'THK06:170',
+    from: 'rozh b\u00E2sh',
+    printed: 'rozh ~',
+    fromNote:
+      'p. 170 prints "rozh ~ good day" inside bâsh\'s entry, the tilde standing for the headword. ' +
+      './vocab/greetings.ts teaches the same greeting.',
   },
   homeGreetEvening: {
-    origin: 'pending',
-    text: null,
-    reason:
-      'Nothing is glossed "good evening". ewâra "evening" (THK06:183) is cited by this corpus, and the "rozh ~ ' +
-      'good day" example at p. 170 is the only greeting of this shape the volume prints.',
+    origin: 'cited',
+    text: '\u00EAwaret ba\u015F',
+    src: 'THK06:183',
+    from: 'ew\u00E2rat b\u00E2sh',
+    printed: '~t b\u00E2sh',
+    fromNote:
+      'p. 183 prints "~t bâsh good evening" inside ewâra\'s entry, the tilde standing for the headword. ' +
+      './vocab/greetings.ts teaches the same greeting.',
   },
   homeGreetNight: {
-    origin: 'pending',
-    text: null,
-    reason:
-      'Nothing is glossed "good night". shaw "night" (THK06:226) is cited by this corpus, and the "rozh ~ good ' +
-      'day" example at p. 170 is the only greeting of this shape the volume prints.',
+    origin: 'authored',
+    text: '\u015Few ba\u015F',
+    note:
+      'Nothing in the volume is glossed "good night". The phrase is Wiktionary\'s Central Kurdish entry for it, ' +
+      'شەو باش, spelled in the p. 88 alphabet: shaw "night" (THK06:226) and bâsh "good" (THK06:170), both ' +
+      'cited by this corpus.',
   },
   homeContinueKicker: {
     origin: 'pending',
@@ -169,7 +177,7 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
       'The bridge half is NO LESSONS YET, which is a claim about a track and not about a container. Three ' +
       'headwords glossed "empty" were weighed and rejected for saying the wrong thing: batâł (THK06:169) is ' +
       '"over, finished; empty; invalid", bosh (THK06:173) and hâłî (THK06:190) are the emptiness of a vessel. ' +
-      'dars "lesson" (THK06:178) is cited by this corpus, but negating it needs a sentence.',
+      'wane "lesson" (وانە; THK06:178 prints dars) is taught by this corpus, but negating it needs a sentence.',
   },
   homeEmptyTitle: {
     origin: 'pending',
@@ -188,8 +196,7 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
     fromNote:
       'p. 182 prints this as the tilde sub-entry ~bâra under the headword dû "two", glossed "again, once ' +
       'more". Two more tildes sit in that entry, ~am "second" and ~dił "hesitant", and ~barakî is a different ' +
-      'sub-entry again. Worth reading beside ./units/review.ts, whose note says nothing in the corpus is ' +
-      'glossed "again"; that was true of the 255 vocabulary entries and is not true of the volume.',
+      'sub-entry again. The review lessons carry the same word as their title; see ./units/review.ts.',
   },
   streakDayNoun: {
     origin: 'cited',
@@ -214,26 +221,26 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
     fromNote:
       'p. 181 glosses it "right, correct", with ~-kirdin "to make, repair" under it. râst (THK06:219) is also ' +
       '"right, correct, true" and is the rival; it went to trueLabel below, where the true/false opposition ' +
-      'against dro needs it, so the two slots do not print the same word.',
+      'against helle needs it, so the two slots do not print the same word.',
   },
   feedbackWrong: {
-    origin: 'cited',
-    text: 'nizîk',
-    src: 'THK06:211',
-    from: 'niz\u00EEk',
-    fromNote:
-      'p. 211 glosses it "near". The bridge half is "Not quite", so the slot wants the near-miss sense; ' +
-      'Thackston gives the spatial one and says nothing about the figurative use, which is a speaker-review ' +
-      'item. hała "error, mistake" (THK06:188) was rejected as too flat a verdict for a first wrong answer.',
+    origin: 'authored',
+    text: 'tewaw rast nîye',
+    note:
+      'The bridge half is "Not quite". Composed from tewaw (THK06:230, tawâw "complete"), rast (THK06:219, râst ' +
+      '"right, correct, true") and nîye "is not". The volume prints the last as níya (THK06:25), with a short i; ' +
+      'Wahby and Edmonds and the school books of the Kurdistan Region write it with the long one, نییە. The school books have ڕاست نییە ' +
+      'for "is not right", said of a statement, and edited articles have تەواو ڕاست نییە for "not quite right". nizîk "near" (THK06:211) ' +
+      'stood here before: every dictionary checked has it for distance only, never for an answer.',
   },
   congratsTitle: {
-    origin: 'cited',
-    text: 'pîroz',
-    src: 'THK06:216',
-    from: 'p\u00EEroz',
-    fromNote:
-      'p. 216 glosses it "happy, blessed, auspicious". No form of "congratulations" appears anywhere in the ' +
-      'volume, so this is the nearest single word and it is an adjective, not the formula a speaker would use.',
+    origin: 'authored',
+    text: 'pîroz bê',
+    note:
+      'pîroz (THK06:216, "happy, blessed, auspicious") is an adjective and no greeting on its own, and no form ' +
+      'of "congratulations" appears anywhere in the volume. The wish is the adjective with bê, "may it be", as ' +
+      'Xall prints it under the same headword: جەژنت پیرۆز بێ. Wahby and Edmonds build "congratulation", ' +
+      'pîrozbayî, on the same phrase.',
   },
   coachKicker: {
     origin: 'cited',
@@ -246,25 +253,30 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
   },
   exChooseKicker: {
     origin: 'authored',
-    text: 'hell-bijêre',
+    text: 'hellbijêre',
     note:
       'The singular imperative of hał-bizhârdin "to select, choose", printed at THK06:173 as the sub-entry ' +
       'hał-~ inside bizhârdin\'s entry, which also gives the present stem, bizher-. § 24 (THK06:38) states the ' +
       'rule: a present stem ending in a consonant takes bí- + stem + -a. § 19 (THK06:30) states the other ' +
       'half: the modal prefix is regularly omitted with close compound verbs with prefixes like war- and hał-, ' +
       'and p. 39 prints the same omission as optional in gwe-(bi)gira and dâ-(bi)nîsha. So hał-bizher- + -a ' +
-      'gives hał-bizhera, which the pp. 88 to 89 table turns into hell-bijêre. Authored, not cited: no page ' +
-      'prints the imperative, only the rule that builds it.',
+      'gives hał-bizhera, which the pp. 88 to 89 table turns into hell-bijêre. The hyphen is his mark for where ' +
+      'the prefix ends and not part of the spelling: he joins the same prefix himself in hałdagirim (THK06:3), ' +
+      'and dictionaries write the verb as one word, هەڵبژاردن. Authored, not cited: no page prints the ' +
+      'imperative, only the rule that builds it.',
   },
   exTranslateKicker: {
     origin: 'authored',
-    text: 'wer-gêrrê',
+    text: 'wergêrre',
     note:
-      'The singular imperative of war-geřân "to translate" (THK06:235), whose present stem geře- is printed in ' +
-      'the geřân entry at THK06:185. § 24 (THK06:38) states that a stem ending in a vowel takes bí- + the stem ' +
-      'and no -a, and § 19 (THK06:30) names war- itself as a prefix whose close compounds drop the modal ' +
-      'prefix. So war-geře, which the pp. 88 to 89 table turns into wer-gêrrê. Authored on the same footing as ' +
-      'the choose kicker above: the rule is printed, the form is not.',
+      'The singular imperative of war-geřân "to translate" (THK06:235). Wahby and Edmonds print the present ' +
+      'stem of the transitive verb as gêṟ, ending in the consonant; the stem in a vowel is the intransitive ' +
+      '"to turn, wander". § 24 (THK06:38) states that a stem ending in a consonant takes bí- + the stem + -a, ' +
+      'and § 19 (THK06:30) names war- itself as a prefix whose close compounds drop the modal prefix. So ' +
+      'war-geř- + -a gives war-geřa, which the pp. 88 to 89 table turns into wer-gêrre, written without the ' +
+      'hyphen for the reason the choose kicker gives: the verb is one word in the dictionaries, وەرگێڕان. The ' +
+      'Sorani Wikipedia has the imperative with the same ending, وەربگێڕە. Authored on the same footing as ' +
+      'that kicker: the rule is printed, the form is not.',
   },
   exMatchKicker: {
     origin: 'pending',
@@ -276,13 +288,11 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
   },
   exTrueFalseKicker: {
     origin: 'authored',
-    text: 'rast yan dro',
+    text: 'rast yan helle',
     note:
-      'Composed from rast (THK06:219, râst "right, correct, true"), yan (THK06:237, yân "or") and dro ' +
-      '(THK06:182, dro "lie"), the same joined-headwords construction the course titles in ./courses.ts use. ' +
-      'The opposition is Thackston\'s own: p. 176 prints "chi râst u chi diro whether right or wrong", and ' +
-      'p. 181 gives "diro = dro". His joiner there is u "and"; yân was taken instead because the bridge half ' +
-      'is TRUE OR FALSE and the two labels below it are alternatives, not a pair.',
+      'Composed from rast (THK06:219, râst "right, correct, true"), yan (THK06:237, yân "or") and helle ' +
+      '(THK06:188, hała "error, mistake"). The school books of the Kurdistan Region head this very kind of ' +
+      'exercise ڕاست یان هەڵە. diro (THK06:181) stood here before, and a diro is a lie, not a wrong answer.',
   },
   exFillKicker: {
     origin: 'pending',
@@ -303,6 +313,13 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
       'off before the pp. 88 to 89 table runs; `from` keeps it, because that is what the page prints. This is ' +
       'the one exercise kicker the book gives outright rather than by rule.',
   },
+  exOrderKicker: {
+    origin: 'pending',
+    text: null,
+    reason:
+      'The other half is Build the sentence. risteyek "a sentence" could rest on rista, but no page checked prints ' +
+      'an imperative for putting one together, and this table does not build an instruction it cannot point at.',
+  },
   trueLabel: {
     origin: 'cited',
     text: 'rast',
@@ -310,26 +327,25 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
     from: 'r\u00E2st',
     fromNote:
       'p. 219 glosses it "right, correct, true", with ~-bûnawa and several compounds under it. Only the bare ' +
-      'adjective is taken. Thackston prints the opposition this button belongs to himself, at p. 176: "chi ' +
-      'râst u chi diro whether right or wrong".',
+      'adjective is taken. It is the first half of the ڕاست / هەڵە pair the school books mark answers with.',
   },
   falseLabel: {
     origin: 'cited',
-    text: 'dro',
-    src: 'THK06:182',
-    from: 'dro',
+    text: 'helle',
+    src: 'THK06:188',
+    from: 'hała',
     fromNote:
-      'p. 182 glosses it "lie", with ~-kirdin "to lie" under it, and p. 181 prints "diro = dro" so the two ' +
-      'spellings are one headword. It is a noun where the bridge half False is an adjective; the reason for ' +
-      'taking it is p. 176, where Thackston sets diro against râst as the two halves of right and wrong.',
+      'p. 188 glosses it "error, mistake". It is an adjective too: the Zanko dictionary has هەڵە for "false" and ' +
+      '"wrong", and the school books of the Kurdistan Region put it beside ڕاست to mark an answer wrong.',
   },
   encourage1: {
-    origin: 'pending',
-    text: null,
-    reason:
+    origin: 'authored',
+    text: 'destxo\u015F',
+    note:
       'The bridge half is "Well done!". âfarîn "bravo" (THK06:165) is the volume\'s one interjection of praise ' +
-      'and it already carries encourage2 and feedbackCorrect; printing it a third time would make two of the ' +
-      'seven combo praises identical, which is the one thing the seven slots exist to avoid.',
+      'and it already carries encourage2 and goalMetPraise, so this is the everyday phrase the dictionaries ' +
+      'have for it: دەستخۆش, "well done" in the Kani dictionary at lex.vejin.net, and دەس خۆش in Wiktionary. ' +
+      'It is dast "hand" (THK06:178) and khosh "pleasant" (THK06:199) in one word.',
   },
   encourage2: {
     origin: 'cited',
@@ -349,12 +365,10 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
       'imperative, so stripStress() takes it off before conversion and `from` keeps it.',
   },
   encourage4: {
-    origin: 'cited',
-    text: 'pîroz',
-    src: 'THK06:216',
-    from: 'p\u00EEroz',
-    fromNote:
-      'The same headword congratsTitle takes, "happy, blessed, auspicious" at p. 216, and for the same reason: ' +
+    origin: 'authored',
+    text: 'pîroz bê',
+    note:
+      'The same wish congratsTitle takes, pîroz (THK06:216) with bê as Xall prints it, and for the same reason: ' +
       'the volume prints no form of "congratulations" at all.',
   },
   encourage5: {
@@ -363,8 +377,8 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
     reason:
       'The bridge half is "You are smart!", a sentence, and the four rival adjectives underneath it are all ' +
       'unranked: zît (THK06:239), wiryâ (THK06:236, "clever; observant"), zorzân (THK06:240) and the "genius, ' +
-      'clever" headword at THK06:171. Thackston gives no basis for choosing among them and the copula that ' +
-      'would turn one into the sentence is not a construction this app ships.',
+      'clever" headword at THK06:171. Thackston gives no basis for choosing among them, and the ' +
+      'sentence would need one of them.',
   },
   encourage6: {
     origin: 'pending',
@@ -386,7 +400,7 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
     text: null,
     reason: NO_SENTENCE(
       'The bridge half is "Lesson not found".',
-      'dars "lesson" (THK06:178) is cited by this corpus and dîtin "to see, find" (THK06:182) is too, but the ' +
+      'wane "lesson" (وانە; THK06:178 prints dars) is taught by this corpus and dîtin "to see, find" (THK06:182) is too, but the ' +
         'title is a negated passive and no page prints one.',
     ),
   },
@@ -410,21 +424,20 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
       'the countable half of it. pirs- on p. 215 is the present stem of pirsîn "to ask" and is not this word.',
   },
   spellingLabel: {
-    origin: 'pending',
-    text: null,
-    reason:
-      'No headword in the volume is glossed "spelling" or "orthography". The word "spelling" occurs twice, ' +
-      'both at THK06:185 and both in Thackston\'s own English prose about how the glossary is alphabetized, ' +
-      'not as a gloss on anything.',
+    origin: 'authored',
+    text: 'r\u00EAn\u00FBs',
+    note:
+      'No headword in the volume is glossed "spelling" or "orthography". The word is ڕێنووس, which Henbane ' +
+      'Borîne glosses as the rules of spelling. Its halves are re "way" (THK06:220) and the nûs- of nûsîn "to ' +
+      'write" (THK06:39).',
   },
   correctAnswerLabel: {
-    origin: 'pending',
-    text: null,
-    reason:
-      'The bridge half is CORRECT ANSWER, two words. wałâm (THK06:235) and jwâb (THK06:193) are both "answer, ' +
-      'response" and either could be cited alone, but alone each says "answer" and not "correct answer", ' +
-      'which is a different label on a screen that also shows the wrong one. Joining either to râst ' +
-      '(THK06:219) needs the izâfa, a construction no Sorani string this app ships uses.',
+    origin: 'authored',
+    text: 'wellam i rast',
+    note:
+      'Composed from wałâm "answer, response" (THK06:235) and râst "right, correct, true" (THK06:219), joined ' +
+      'by the izâfa § 5 (THK06:10) puts between a noun and its adjective, "hotel i bâsh good hotel". The izâfa ' +
+      'is written as a word of its own, as that section transcribes it.',
   },
   continueCta: {
     origin: 'pending',
@@ -435,14 +448,12 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
       'names, and § 19 (THK06:30) does not license dropping the bí- for a compound of this shape.',
   },
   vocabHeader: {
-    origin: 'cited',
-    text: 'wajegel',
-    src: 'THK06:236',
-    from: 'w\u00E2zhagal',
-    fromNote:
-      'p. 236 prints this as the tilde sub-entry ~gal under the headword wâzha "word", glossed "vocabulary", ' +
-      'which is the bridge half of this header exactly. wisha on the same page is also "word" and was ' +
-      'rejected: it is the singular, and the header names the whole list.',
+    origin: 'authored',
+    text: 'wişekan',
+    note:
+      '"The words": wisha "word" (THK06:236) with the definite plural -kân of § 3 (THK06:9), which gives ' +
+      'wishakân. The school books of the Kurdistan Region head their word lists with وشەکان. wâzhagal ' +
+      '"vocabulary", on the same page, is a real word but a rare one, and those books do not use it.',
   },
   reviewDoneTitle: {
     origin: 'cited',
@@ -458,8 +469,8 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
     text: null,
     reason: NO_SENTENCE(
       'The bridge half is "No words yet".',
-      'wâzha and wisha (both THK06:236) are cited for the header above, but negating either into "there are ' +
-        'none" is the sentence, not the noun.',
+      'wisha "word" (THK06:236) is what the header above is built on, but negating it into "there are none" is ' +
+        'the sentence, not the noun.',
     ),
   },
   cardTaughtLabel: {
@@ -507,21 +518,23 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
       'screen without claiming the phrase.',
   },
   timeUpTitle: {
-    origin: 'pending',
-    text: null,
-    reason:
-      'The bridge half is "Time\'s up!". Nothing in the volume is glossed "time is up". tawâw "complete" ' +
-      '(THK06:230) already carries homeAllDoneKicker and says a task finished, not a clock run out, and ' +
-      'sa\u2018ât (THK06:222) is the instrument, "hour, clock".',
+    origin: 'authored',
+    text: 'kat tewaw b\u00FB',
+    note:
+      'The bridge half is "Time\'s up!". Composed from kât "time" (THK06:195) and tawâw-bûn "to be finished" ' +
+      '(THK06:230) in the past, whose third person singular is the bare stem bû (THK06:40). No page prints the ' +
+      'three together.',
   },
   storiesHeader: {
     origin: 'cited',
-    text: 'çîrrok',
+    text: 'çîrok',
     src: 'THK06:176',
-    from: 'ch\u00EE\u0159ok',
+    from: 'ch\u00EErok',
+    printed: 'ch\u00EE\u0159ok',
     fromNote:
-      'p. 176 glosses it "story". The bridge half is the plural Stories; the Sorani plural suffix is not a ' +
-      'construction this app ships, so the header carries the bare noun.',
+      'p. 176 glosses it "story" and prints it with the trilled r, which the dictionaries do not have; see ' +
+      './vocab/culture.ts. The bridge half is the plural Stories; the header carries the ' +
+      'headword as it stands, without a plural ending.',
   },
   levelBeginner: {
     origin: 'cited',
@@ -564,28 +577,27 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
   storyRead: {
     origin: 'pending',
     text: null,
-    reason:
-      'The verb is khwendin "to call; to read", and p. 200 prints its headword broken as khwen|din, the bar ' +
-      'marking where its sub-entry tildes attach. No page carries the string khwendin whole, which is the ' +
-      'same reason ./vocab/verbs.ts leaves its read slot empty; a slot that cannot be verified against a ' +
-      'printed string is not filled here either.',
+    reason: NO_SENTENCE(
+      'The label marks a story as read, and the Kurmanji one is a second-person past, "you read it".',
+      'xwêndinewe "to read" (THK06:200 has the verb without -ewe) is taught as an infinitive, and the infinitive alone would read as a ' +
+        'command or a title and not as something done.',
+    ),
   },
   storyReadCta: {
     origin: 'authored',
-    text: 'bixwêne',
+    text: 'bixwênerewe',
     note:
-      'The singular imperative of khwendin "to read", whose present stem khwen- is printed at THK06:200 in the ' +
-      'khwen|din entry. § 24 (THK06:38) gives the rule for a stem ending in a consonant: bí- + stem + -a, as ' +
-      'p. 39 prints it for nûs- as bínûsa. So bí- + khwen- + -a gives bíkhwena, which stripStress() and the ' +
-      'pp. 88 to 89 table turn into bixwêne. The infinitive cannot be cited because p. 200 breaks it with a ' +
-      'bar, but the stem it is built from is printed whole.',
+      'The singular imperative of xwêndinewe, "to read" a text, which ./vocab/verbs.ts teaches. The stem khwen- ' +
+      'is printed at THK06:200, and § 24 (THK06:38) gives bi- + stem + -a, so bixwêne. The -ewe that follows ' +
+      'takes an r after a vowel: Kurdish Basic Course, pp. 57 to 58, has the rule with "bile" and "bilerewe". ' +
+      'The school books of the Kurdistan Region print بخوێنەرەوە and, shortened, بخوێنەوە.',
   },
   storyNotFoundTitle: {
     origin: 'pending',
     text: null,
     reason: NO_SENTENCE(
       'The bridge half is "Story not found".',
-      'chîřok "story" (THK06:176) carries the header above; the title is the same negated passive that ' +
+      'chîrok "story" (THK06:176) carries the header above; the title is the same negated passive that ' +
         'lessonNotFoundTitle wants and no page prints one.',
     ),
   },
@@ -612,8 +624,7 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
     text: null,
     reason: NO_SENTENCE(
       'The bridge half is a second-person past, "You read it!".',
-      'The verb behind it is the khwendin p. 200 breaks with a bar, so even its infinitive is unciteable, ' +
-        'which is what storyRead above records.',
+      'It is the same sentence storyRead above leaves out.',
     ),
   },
   onbTitle1: {
@@ -635,20 +646,19 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
       'learning, and the sentence needs the copula.',
   },
   onbTitle3: {
-    origin: 'cited',
-    text: 'wajegel',
-    src: 'THK06:236',
-    from: 'w\u00E2zhagal',
-    fromNote:
-      'The same "vocabulary" sub-entry ~gal under wâzha at p. 236 that vocabHeader takes. This slide is the ' +
-      'words slide, so it names what the slide is about.',
+    origin: 'authored',
+    text: 'wişekan',
+    note:
+      'The same "the words" that vocabHeader has, built from wisha (THK06:236) in the same way. This slide is ' +
+      'the words slide, so it names what the slide is about.',
   },
   onbTitle4: {
     origin: 'cited',
-    text: 'çîrrok',
+    text: 'çîrok',
     src: 'THK06:176',
-    from: 'ch\u00EE\u0159ok',
-    fromNote: 'The same "story" headword at p. 176 that storiesHeader takes. This slide is the stories slide.',
+    from: 'ch\u00EErok',
+    printed: 'ch\u00EE\u0159ok',
+    fromNote: 'The same "story" headword at p. 176 that storiesHeader takes, spelled the same way. This slide is the stories slide.',
   },
   onbTitle5: {
     origin: 'cited',
@@ -680,8 +690,8 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
     text: null,
     reason:
       'The first half of the mock-up sentence "Ez li mal im", I am at home. le "in, at, from" (THK06:203) is ' +
-      'cited by this corpus and min "I" is not taught by it at all; the fragment is part of a sentence and ' +
-      'the sentence needs the copula that closes it, which onbStoryAfter records.',
+      'cited by this corpus and so is min "I" (THK06:14); the fragment is part of a sentence and the sentence ' +
+      'needs the copula that closes it, which onbStoryAfter records.',
   },
   onbStoryWord: {
     origin: 'cited',
@@ -709,13 +719,12 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
       'a row"; the mock-up already shows the number, so the noun alone carries the label.',
   },
   onbStartCta: {
-    origin: 'pending',
-    text: null,
-    reason:
-      'The bridge half is "Start learning". dast pe-kirdin "to begin, start" is printed at THK06:178 as ' +
-      '~ pe-kirdin under dast and again at THK06:214 under pe, and its imperative would need kirdin\'s own ' +
-      'imperative bíka plus a decision about where the bí- goes in a two-part compound the § 19 rule ' +
-      '(THK06:30) does not name. Two derivations deep is one more than this table takes.',
+    origin: 'authored',
+    text: 'dest p\u00EA bike',
+    note:
+      'The bridge half is "Start learning". The singular imperative of dast pe-kirdin "to begin, start" ' +
+      '(THK06:178, and again at THK06:214 under pe). § 24 (THK06:38) prints bíka for kirdin and says an open ' +
+      'compound generally keeps the bí-, with tawâw-kirdin as its example. No page prints this verb in it.',
   },
   welcome: {
     origin: 'cited',
@@ -743,9 +752,11 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
   },
   avatarMountain: {
     origin: 'cited',
-    text: 'çya',
+    text: 'çiya',
     src: 'THK06:177',
-    from: 'chy\u00E2',
+    from: 'chiy\u00E2',
+    printed: 'chy\u00E2',
+    fromNote: 'p. 177 prints chyâ. The short i is the dictionaries\', as ./vocab/nature.ts records.',
   },
   avatarWheat: {
     origin: 'cited',
@@ -778,12 +789,13 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
   },
   avatarBook: {
     origin: 'cited',
-    text: 'ktaw',
+    text: 'kitêb',
     src: 'THK06:202',
-    from: 'kt\u00E2w',
+    from: 'kiteb',
+    printed: 'kt\u00E2w',
     fromNote:
-      'p. 202 glosses it "book". partuk (THK06:213) is also "book" and is cited by ./vocab/education.ts; ktâw ' +
-      'is the one ./vocab/home.ts teaches and is on the same page as the kurdî this table cites twice.',
+      'p. 202 has ktâw for "book"; kitêb is the form the dictionaries head and the one ./vocab/home.ts teaches. ' +
+      'partuk (THK06:213) is also "book" and is cited by ./vocab/education.ts.',
   },
   appSystem: {
     origin: 'pending',
@@ -829,12 +841,15 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
       'card-direction control, which is the reading of that bare "Kurdish" this corpus takes.',
   },
   badge_first_lesson: {
-    origin: 'pending',
-    text: null,
-    reason:
-      'The badge is "First Words". yêk "one" (THK06:17) and the wâzha and wisha of THK06:236 are all cited, ' +
-      'but "first" is an ordinal and the ordinal suffix is a construction this app does not ship: p. 182 ' +
-      'prints ~am "second" under dû, and nothing gives the first.',
+    origin: 'cited',
+    text: 'yekem',
+    src: 'THK06:18',
+    from: 'yakam',
+    printed: 'yekam',
+    fromNote:
+      'The first of the ordinals p. 18 lists, "1st". The page transcribes yekam as it does yek "one", and the ' +
+      'taught spelling follows its Arabic column instead, for the reason ./vocab/numbers.ts gives. The badge\'s ' +
+      'English name is First Words; the ordinal is the half a page carries.',
   },
   badge_ten_lessons: {
     origin: 'cited',
@@ -880,15 +895,14 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
     origin: 'pending',
     text: null,
     reason:
-      'The badge is a word-hunter. The hunting words the volume gives are literal, ~chî and ~kar at THK06:220 ' +
-      'and the p. 224 headword, all of them someone who hunts animals. Putting one beside "word" would be a ' +
-      'metaphor this app made up, not one Thackston records.',
+      'The badge is "Word Guardian". The volume has words for a protector and a guard (THK06:214), but no page ' +
+      'puts one beside "word", and doing so would be a phrase this app made up.',
   },
   badge_perfect_lesson: {
     origin: 'pending',
     text: null,
     reason:
-      'The badge is "Perfect Day". The volume\'s only "perfect" is sip at THK06:227, inside an entry about ' +
+      'The badge is "Perfect Lesson". The volume\'s only "perfect" is sip at THK06:227, inside an entry about ' +
       'colour, and kołka at THK06:202 is "imperfect, pseudo-" in a compounding sense. tawâw "complete" ' +
       '(THK06:230) is a task finished rather than one finished without error.',
   },
@@ -896,17 +910,18 @@ export const CKB_CHROME_SLOTS: Record<keyof TaughtChrome, SoraniChromeSlot> = {
     origin: 'pending',
     text: null,
     reason:
-      'The badge name is the Kurmanji coinage "Şer-Komboyê", combo warrior, built on a loanword. There is no ' +
+      'The badge name is the Kurmanji coinage "Şêrê Komboyan", lion of combos, built on a loanword. There is no ' +
       'Sorani headword for a combo, and the master half fails for the same reason badge_vocab_10_mastered ' +
       'does.',
   },
   badge_first_story: {
     origin: 'cited',
-    text: 'çîrrok',
+    text: 'çîrok',
     src: 'THK06:176',
-    from: 'ch\u00EE\u0159ok',
+    from: 'ch\u00EErok',
+    printed: 'ch\u00EE\u0159ok',
     fromNote:
-      'The "story" headword at p. 176. The badge\'s English name is Story Reader; the reader half is the ' +
+      'The "story" headword at p. 176, spelled as storiesHeader spells it. The badge\'s English name is Story Reader; the reader half is the ' +
       'khwendin p. 200 breaks with a bar, so only the story half is cited.',
   },
   badge_all_stories: {

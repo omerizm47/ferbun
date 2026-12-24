@@ -1,11 +1,14 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { readStored } from './storage';
 
 export const ONBOARDING_KEY = '@ferbun_onboarded';
 
 interface OnboardingState {
   /** null: not read from the device yet. true: a new learner, who sees the setup steps. */
   showOnboarding: boolean | null;
+  /** The flag could not be read, so nobody knows yet whether this is a new learner. hydrate tries again. */
+  loadError: boolean;
   hydrate: () => Promise<void>;
   /** Setup is finished; from now on the app opens on the loom. */
   complete: () => Promise<void>;
@@ -13,13 +16,16 @@ interface OnboardingState {
 
 export const useOnboardingStore = create<OnboardingState>((set) => ({
   showOnboarding: null,
+  loadError: false,
 
   hydrate: async () => {
+    set({ loadError: false });
     try {
-      const val = await AsyncStorage.getItem(ONBOARDING_KEY);
+      const val = await readStored(ONBOARDING_KEY);
       set({ showOnboarding: val !== 'true' });
     } catch {
-      set({ showOnboarding: true });
+      // Showing the intro would tell a returning learner that they are new here.
+      set({ loadError: true });
     }
   },
 

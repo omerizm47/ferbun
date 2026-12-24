@@ -6,7 +6,7 @@ import { FIELD, FONT, GUTTER, MAX_WIDTH } from '../../theme';
 import { useTheme } from '../../theme/themeContext';
 import { useLang } from '../../i18n/LanguageProvider';
 import { vocabGloss } from '../../i18n/content';
-import { foldDiacritics } from '../../data/orthography';
+import { searchVocabulary } from '../../data/orthography';
 import type { VocabMastery, VocabWord } from '../../data/types';
 import { Hold, holdOf } from '../../utils/hold';
 import Icon from '../ui/Icon';
@@ -22,10 +22,12 @@ interface Props {
   mastery: Record<string, VocabMastery>;
   now: number;
   onExit: () => void;
+  /** Opens the cards of its theme at this word. */
+  onPractice: (word: VocabWord) => void;
 }
 
 /** Search and filter the whole dictionary. Accents may be left out: "ciya" finds çiya. */
-export default function FindWords({ words, mastery, now, onExit }: Props) {
+export default function FindWords({ words, mastery, now, onExit, onPractice }: Props) {
   const { colors: c, scheme } = useTheme();
   const { t, lang } = useLang();
   const insets = useSafeAreaInsets();
@@ -41,17 +43,14 @@ export default function FindWords({ words, mastery, now, onExit }: Props) {
     return () => sub.remove();
   }, [onExit]));
 
-  const index = useMemo(() => words.map((w) => ({
-    word: w,
-    text: [w.wordKu, w.wordEn, w.wordTr ?? ''].map(foldDiacritics).join('\n'),
-    hold: holdOf(mastery[w.id]?.masteryLevel),
-  })), [words, mastery]);
-  const wanted = foldDiacritics(query.trim());
-  // Somebody typing a word wants that word, whatever the filter was left on.
-  const results = useMemo(
-    () => index.filter((x) => (wanted ? x.text.includes(wanted) : filter === 'all' || x.hold === filter)),
-    [index, wanted, filter],
-  );
+  const index = useMemo(() => words.map((word) => ({ word, hold: holdOf(mastery[word.id]?.masteryLevel) })), [words, mastery]);
+  const wanted = query.trim();
+  // Somebody typing a word wants that word, whatever the filter was left on. The best match comes first.
+  const results = useMemo(() => {
+    if (!wanted) return index.filter((x) => filter === 'all' || x.hold === filter);
+    const byId = new Map(index.map((x) => [x.word.id, x]));
+    return searchVocabulary(words, wanted, lang).map((w) => byId.get(w.id)!);
+  }, [index, words, wanted, filter, lang]);
 
   const filters: { id: Filter; label: string }[] = [
     { id: 'all', label: t.words.all },
@@ -116,9 +115,9 @@ export default function FindWords({ words, mastery, now, onExit }: Props) {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         initialNumToRender={12}
-        ListEmptyComponent={<Txt color={c.ink2} style={s.none}>{query.trim() ? t.words.noMatch(query.trim()) : t.words.noneHere}</Txt>}
+        ListEmptyComponent={<Txt color={c.ink2} style={s.none}>{wanted ? t.words.noMatch(wanted) : t.words.noneHere}</Txt>}
       />
-      <WordSheet word={open} mastery={open ? mastery[open.id] : undefined} now={now} onClose={() => setOpen(null)} />
+      {open && <WordSheet word={open} mastery={mastery[open.id]} now={now} onClose={() => setOpen(null)} onPractice={(word) => { setOpen(null); onPractice(word); }} />}
     </View>
   );
 }

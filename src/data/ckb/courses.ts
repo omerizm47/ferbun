@@ -1,7 +1,7 @@
 // Fêrbûn: the Sorani course structure, the tree the Learn tab renders. Three
 // courses, ten units, forty lessons, the same shape and the same
 // beginner-to-advanced arc as the Kurmanji tree in ../courses.ts, resting on the
-// 255 words the seventeen ./vocab themes teach.
+// words the seventeen ./vocab themes teach.
 // The forty lessons all carry their exercises, authored in
 // ./units/c1-exercises.ts, ./units/c2-exercises.ts and ./units/c3-exercises.ts
 // and attached in the unit file beside each of them. The TRACK-01 note
@@ -11,7 +11,7 @@
 //
 // WHY A TITLE CARRIES A PROVENANCE FIELD. A course, unit or lesson title is
 // authored navigation copy, not taught vocabulary, and most of them name a class
-// no glossary has a headword for: "Yes, No & Common Words" is not a word. The
+// no glossary has a headword for: "Yes, No, I & You" is not a word. The
 // vocab theme labels met this first and the answer is reused here rather than
 // invented a second time. ./vocabulary.ts splits its labels into
 // CitedVocabTheme and AuthoredVocabTheme on a `labelOrigin` discriminant; the
@@ -31,7 +31,7 @@
 // joined by u "and" (THK06:234), so no part of one is an invention even though
 // the phrase is. One authored title is a single word rather than a phrase, and
 // it is the one to read closely: dûbare, carried by all ten review lessons.
-// Its note says what it is and what it is not.
+// Its note says where it comes from.
 // No native speaker has reviewed any of it.
 
 import { CKB_C1_UNITS } from './units/c1';
@@ -82,25 +82,25 @@ export const CKB_COURSES: SoraniCourse[] = [
   {
     id: 'ckb-c1',
     title: 'First Words',
-    titleKu: 'sllaw u binemalle',
-    description: 'Essential words and phrases to start speaking Sorani',
+    titleKu: 'sllaw u xêzan',
+    description: 'Greetings, family, food and home',
     titleTr: 'İlk Kelimeler',
-    descriptionTr: 'Soranice konuşmaya başlamak için temel kelimeler ve ifadeler',
+    descriptionTr: 'Selamlaşma, aile, yiyecekler ve ev',
     icon: 'book-outline',
     titleOrigin: 'authored',
     titleNote:
       'Composed for this app from the two headwords the course opens on: sllaw "greetings" (THK06:228, słâw) ' +
-      'and binemalle "family" (THK06:171, binamâła), joined by u "and" (THK06:234). Nothing in the glossary ' +
+      'and xêzan "family" (THK06:197, khezân, "members of a family, dependents"), joined by u "and" (THK06:234). Nothing in the glossary ' +
       'names the class the English title names, and a phrase is authored however well each of its parts is cited.',
     units: CKB_C1_UNITS,
   },
   {
     id: 'ckb-c2',
-    title: 'Building Sentences',
+    title: 'Describing Things',
     titleKu: 'reng u jimare',
-    description: 'Describe the world and form sentences',
-    titleTr: 'Cümle Kurma',
-    descriptionTr: 'Dünyayı betimle ve cümleler kur',
+    description: 'Colors, sizes, nature, animals, numbers and time',
+    titleTr: 'Betimleme',
+    descriptionTr: 'Renkler, boyutlar, doğa, hayvanlar, sayılar ve zaman',
     icon: 'construct-outline',
     titleOrigin: 'authored',
     titleNote:
@@ -113,9 +113,9 @@ export const CKB_COURSES: SoraniCourse[] = [
     id: 'ckb-c3',
     title: 'Actions & Verbs',
     titleKu: 'kirdar',
-    description: 'Express what you do, want, and can do',
+    description: 'Verbs, the body, feelings, clothes, town and culture',
     titleTr: 'Eylemler & Fiiller',
-    descriptionTr: 'Ne yaptığını, istediğini ve yapabildiğini ifade et',
+    descriptionTr: 'Fiiller, vücut, duygular, giysiler, şehir ve kültür',
     icon: 'flash-outline',
     titleOrigin: 'authored',
     titleNote:

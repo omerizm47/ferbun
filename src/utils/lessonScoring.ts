@@ -12,7 +12,7 @@ export function lessonScore(totalExercises: number, uniqueMistakes: number): num
   return Math.round(((totalExercises - missed) / totalExercises) * 100);
 }
 
-/** Bonus for a streak of right answers in one lesson (lessons hold 4 to 7 exercises). */
+/** Bonus for a perfect lesson, by how many right answers in a row it took (lessons hold 4 to 7 exercises). */
 export function comboBonusXp(maxCombo: number): number {
   if (maxCombo >= 7) return 5;
   if (maxCombo >= 5) return 3;
@@ -29,7 +29,16 @@ export function storyPassed(correct: number, totalQuestions: number): boolean {
   return totalQuestions <= 0 || correct >= storyPassMark(totalQuestions);
 }
 
-/** XP a lesson run is worth (before subtracting what earlier runs already earned). */
+/**
+ * XP a lesson run is worth (before subtracting what earlier runs already earned).
+ * Fewer mistakes never pay less: with a mistake it runs from half to all of
+ * XP_PER_LESSON by score, and the combo bonus belongs to perfect runs alone. A
+ * combo in any other run says where the mistakes fell, not how many there were.
+ */
 export function lessonXp(score: number, maxCombo: number): number {
-  return (score >= 100 ? XP_PER_PERFECT_LESSON : XP_PER_LESSON) + comboBonusXp(maxCombo);
+  if (score >= 100) return XP_PER_PERFECT_LESSON + comboBonusXp(maxCombo);
+  return Math.round(XP_PER_LESSON * (0.5 + Math.max(0, score) / 200));
 }
+
+/** The most a lesson of this length can ever pay as a best score. */
+export const maxLessonXp = (totalExercises: number): number => lessonXp(100, totalExercises);

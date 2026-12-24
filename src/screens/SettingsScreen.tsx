@@ -1,20 +1,23 @@
 import React, { useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import * as Updates from 'expo-updates';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import appConfig from '../../app.json';
 import { DAILY_GOAL_OPTIONS, GUTTER, MAX_WIDTH, REMINDER_TIME_OPTIONS, XP_PER_LESSON } from '../theme';
 import { ThemeMode, useTheme } from '../theme/themeContext';
 import { useLang } from '../i18n/LanguageProvider';
 import type { Lang } from '../i18n/types';
+import { CONTACT_EMAIL, CREDITS, PRIVACY_POLICY_URL, mailtoUrl } from '../data/about';
 import { TrackId, getTrack } from '../data/tracks';
 import { useChrome } from '../hooks/useChrome';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { TRACK_IDS } from '../stores/progressMigration';
-import { useProgressStore } from '../stores/progressStore';
+import { hasTrackProgress, useProgressStore } from '../stores/progressStore';
+import { changeReminderHour, turnRemindersOff, turnRemindersOn } from '../stores/reminderSync';
 import { useSettingsStore } from '../stores/settingsStore';
 import { haptics } from '../utils/haptics';
-import { cancelDailyReminder, requestNotificationPermission, scheduleDailyReminder } from '../utils/notifications';
 import AskSheet from '../components/ui/AskSheet';
 import Btn from '../components/ui/Btn';
 import Choice from '../components/ui/Choice';
@@ -22,6 +25,8 @@ import Icon from '../components/ui/Icon';
 import { sentence } from '../components/ui/Ku';
 import { Lozenge } from '../components/ui/Lozenges';
 import Press from '../components/ui/Press';
+import Row from '../components/ui/Row';
+import Sheet from '../components/ui/Sheet';
 import SystemBar from '../components/ui/SystemBar';
 import Toggle from '../components/ui/Toggle';
 import TopBar from '../components/ui/TopBar';
@@ -31,7 +36,10 @@ import Txt from '../components/ui/Txt';
 // TODO(nisibis): paste the live store URLs below to switch the row on.
 const NISIBIS_URL = Platform.select({ ios: '', android: '', default: '' }).trim();
 
-type Question = { ask: 'variety'; to: TrackId } | { ask: 'permission' } | { ask: 'erase' };
+/** The version from the store: updates in between are only sent to the same one. The config stands in on the web. */
+const APP_VERSION = Updates.runtimeVersion || appConfig.expo.version;
+
+type Question = { ask: 'variety'; to: TrackId } | { ask: 'permission' } | { ask: 'erase'; only?: TrackId } | { ask: 'sources' } | { ask: 'notice'; message: string };
 
 export default function SettingsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Settings'>>();
@@ -39,29 +47,18 @@ export default function SettingsScreen() {
   const { colors: c, mode, setMode } = useTheme();
   const { t, lang, setLang } = useLang();
   const chrome = useChrome();
-  const { activeTrack, setActiveTrack, resetProgress } = useProgressStore();
+  const progress = useProgressStore();
+  const { activeTrack, setActiveTrack, resetProgress, resetTrack } = progress;
   const settings = useSettingsStore();
   const [question, setQuestion] = useState<Question | null>(null);
   const close = () => setQuestion(null);
+  const nameOf = (id: TrackId) => t.settings.varietyNames[id];
 
   // The switch only moves once the phone has allowed it. iOS never asks twice,
   // so after a refusal the way back is through the phone's own settings.
   const setReminders = async (on: boolean) => {
-    if (!on) {
-      settings.setNotificationsEnabled(false);
-      await cancelDailyReminder();
-      return;
-    }
-    if (!(await requestNotificationPermission())) {
-      setQuestion({ ask: 'permission' });
-      return;
-    }
-    settings.setNotificationsEnabled(true);
-    await scheduleDailyReminder(settings.reminderHour, lang);
-  };
-  const setHour = async (hour: number) => {
-    settings.setReminderHour(hour);
-    if (settings.notificationsEnabled) await scheduleDailyReminder(hour, lang);
+    if (!on) await turnRemindersOff();
+    else if ((await turnRemindersOn(lang)) === 'denied') setQuestion({ ask: 'permission' });
   };
 
   const pickVariety = (id: TrackId) => {
@@ -75,16 +72,24 @@ export default function SettingsScreen() {
     close();
   };
 
-  const erase = async () => {
+  const erase = async (only?: TrackId) => {
     close();
-    try {
-      await resetProgress();
-      haptics.success();
-      navigation.popTo('MainTabs', { screen: 'Home' });
-    } catch {
+    if (!(await (only ? resetTrack(only) : resetProgress()))) {
       haptics.error();
+      setQuestion({ ask: 'notice', message: t.settings.resetFailed });
+      return;
     }
+    haptics.success();
+    navigation.popTo('MainTabs', { screen: 'Home' });
   };
+
+  const open = (url: string, failed: string) => { Linking.openURL(url).catch(() => setQuestion({ ask: 'notice', message: failed })); };
+  // What is needed to find the mistake, and nothing about who found it.
+  const report = () => {
+    const details = t.mail.details(APP_VERSION, nameOf(activeTrack), t.settings.bridgeName);
+    open(mailtoUrl(t.mail.subject, `${t.mail.prompt}\n\n\n\n${details}`), t.mail.failed(CONTACT_EMAIL));
+  };
+  const write = () => open(mailtoUrl('Fêrbûn', `\n\n\n${t.mail.details(APP_VERSION, nameOf(activeTrack), t.settings.bridgeName)}`), t.mail.failed(CONTACT_EMAIL));
 
   return (
     <View style={[s.fill, { backgroundColor: c.wall }]}>
@@ -99,10 +104,10 @@ export default function SettingsScreen() {
             const track = getTrack(id);
             const on = id === activeTrack;
             return (
-              <Press key={id} onPress={() => pickVariety(id)} style={[s.variety, { borderTopColor: c.line }]} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t.settings.varietyA11y(track.endonym, track.label)}>
+              <Press key={id} onPress={() => pickVariety(id)} style={[s.variety, { borderTopColor: c.line }]} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t.settings.varietyA11y(track.endonym, nameOf(id))}>
                 <View style={s.fill}>
                   <Txt v="lead">{track.endonym}</Txt>
-                  <Txt v="small" color={c.ink2}>{track.policy.status === 'in_progress' ? `${track.label} · ${t.setup.growing}` : track.label}</Txt>
+                  <Txt v="small" color={c.ink2}>{track.policy.status === 'in_progress' ? `${nameOf(id)} · ${t.setup.growing}` : nameOf(id)}</Txt>
                 </View>
                 <Lozenge size={26} on={on} />
               </Press>
@@ -112,8 +117,8 @@ export default function SettingsScreen() {
 
         <View style={[s.group, { borderTopColor: c.line }]}>
           <Choice label={t.settings.goal} sub={t.settings.goalSub(XP_PER_LESSON)} value={settings.dailyGoalXp} onChange={settings.setDailyGoalXp} options={DAILY_GOAL_OPTIONS.map((xp) => ({ value: xp, label: String(xp), a11y: t.settings.goalA11y(xp) }))} />
-          <Toggle label={t.settings.reminder} sub={t.settings.reminderSub} value={settings.notificationsEnabled} onChange={setReminders} />
-          {settings.notificationsEnabled && <Choice label={t.settings.reminderTime} value={settings.reminderHour} onChange={setHour} options={REMINDER_TIME_OPTIONS.map((o) => ({ value: o.hour, label: o.label }))} />}
+          {Platform.OS !== 'web' && <Toggle label={t.settings.reminder} sub={settings.remindersWanted ? t.settings.reminderBlocked : t.settings.reminderSub} value={settings.notificationsEnabled} onChange={setReminders} />}
+          {settings.notificationsEnabled && <Choice label={t.settings.reminderTime} value={settings.reminderHour} onChange={(hour) => changeReminderHour(hour, lang)} options={REMINDER_TIME_OPTIONS.map((o) => ({ value: o.hour, label: o.label }))} />}
           <Choice
             label={t.settings.cardsFirst}
             value={settings.cardDirection}
@@ -130,8 +135,13 @@ export default function SettingsScreen() {
         </View>
 
         <View style={[s.group, { borderTopColor: c.line }]}>
+          <Txt v="strong" accessibilityRole="header" style={s.help}>{t.settings.help}</Txt>
+          <Row title={t.settings.report} sub={t.settings.reportSub} onPress={report} accessibilityLabel={`${t.settings.report}. ${t.settings.reportSub}`} />
+          <Row title={t.settings.contact} sub={CONTACT_EMAIL} onPress={write} accessibilityLabel={`${t.settings.contact}. ${CONTACT_EMAIL}`} />
+          <Row title={t.settings.sources} sub={t.settings.sourcesSub} onPress={() => setQuestion({ ask: 'sources' })} accessibilityLabel={`${t.settings.sources}. ${t.settings.sourcesSub}`} />
+          <Row title={t.settings.privacyPolicy} onPress={() => open(PRIVACY_POLICY_URL, t.mail.linkFailed(PRIVACY_POLICY_URL))} accessibilityLabel={t.settings.privacyPolicy} />
           {NISIBIS_URL ? (
-            <Press onPress={() => Linking.openURL(NISIBIS_URL).catch(() => {})} style={s.link} accessibilityRole="link" accessibilityLabel={`${t.settings.moreApps}: ${t.settings.nisibisTitle}`} accessibilityHint={t.settings.nisibisSub}>
+            <Press onPress={() => Linking.openURL(NISIBIS_URL).catch(() => {})} style={[s.link, { borderTopColor: c.line }]} accessibilityRole="link" accessibilityLabel={`${t.settings.moreApps}: ${t.settings.nisibisTitle}`} accessibilityHint={t.settings.nisibisSub}>
               <View style={s.fill}>
                 <Txt v="strong">{t.settings.nisibisTitle}</Txt>
                 <Txt v="small" color={c.ink2}>{t.settings.nisibisSub}</Txt>
@@ -139,13 +149,20 @@ export default function SettingsScreen() {
               <Icon name="open" color={c.ink} size={20} />
             </Press>
           ) : null}
+        </View>
+
+        <View style={[s.group, { borderTopColor: c.line }]}>
           <Txt color={c.ink2} style={s.privacy}>{t.settings.privacy}</Txt>
+          {TRACK_IDS.filter((id) => hasTrackProgress(progress, id)).map((id) => (
+            <Press key={id} onPress={() => setQuestion({ ask: 'erase', only: id })} style={s.erase}><Txt v="strong" color={c.wrongInk}>{t.settings.resetTrack(nameOf(id))}</Txt></Press>
+          ))}
           <Press onPress={() => setQuestion({ ask: 'erase' })} style={s.erase}><Txt v="strong" color={c.wrongInk}>{t.settings.reset}</Txt></Press>
+          <Txt v="small" color={c.ink2} style={s.version}>{t.settings.version(APP_VERSION)}</Txt>
         </View>
       </ScrollView>
 
       {question?.ask === 'variety' && (
-        <AskSheet title={t.settings.switchTitle} message={t.settings.switchMessage(getTrack(question.to).label)} onClose={close}>
+        <AskSheet title={t.settings.switchTitle} message={`${t.settings.switchMessage(nameOf(question.to))}${question.to === 'ckb' ? ` ${t.setup.ckbNote}` : ''}`} onClose={close}>
           <Btn label={t.settings.switchConfirm} onPress={() => switchVariety(question.to)} feel="none" />
           <Btn label={t.common.cancel} kind="outline" onPress={close} />
         </AskSheet>
@@ -157,10 +174,31 @@ export default function SettingsScreen() {
         </AskSheet>
       )}
       {question?.ask === 'erase' && (
-        <AskSheet title={t.settings.resetTitle} message={t.settings.resetMessage} onClose={close}>
-          <Btn label={t.settings.resetConfirm} kind="solid" color={c.wrong} textColor={c.onVerdict} onPress={erase} feel="none" />
+        <AskSheet
+          title={question.only ? t.settings.resetTrackTitle(nameOf(question.only)) : t.settings.resetTitle}
+          message={question.only ? t.settings.resetTrackMessage(nameOf(question.only), nameOf(TRACK_IDS.find((id) => id !== question.only)!)) : t.settings.resetMessage}
+          onClose={close}
+        >
+          <Btn label={t.settings.resetConfirm} kind="solid" color={c.wrong} textColor={c.onVerdict} onPress={() => erase(question.only)} feel="none" />
           <Btn label={t.common.cancel} kind="outline" onPress={close} />
         </AskSheet>
+      )}
+      {question?.ask === 'sources' && (
+        <Sheet open onClose={close} footer={<Btn label={t.common.close} kind="outline" onPress={close} />}>
+          <Txt v="lead" accessibilityRole="header">{t.settings.sources}</Txt>
+          {CREDITS.map((credit) => (
+            <View key={credit.title} style={[s.credit, { borderTopColor: c.line }]} accessible>
+              <Txt v="strong">{credit.title}</Txt>
+              {credit.author ? <Txt>{credit.author}</Txt> : null}
+              <Txt v="small" color={c.ink2}>{credit.use[lang]}</Txt>
+            </View>
+          ))}
+        </Sheet>
+      )}
+      {question?.ask === 'notice' && (
+        <Sheet open onClose={close} footer={<Btn label={t.common.close} kind="outline" onPress={close} />}>
+          <Txt v="strong" selectable>{question.message}</Txt>
+        </Sheet>
       )}
     </View>
   );
@@ -174,7 +212,10 @@ const s = StyleSheet.create({
   label: { marginBottom: 8 },
   group: { borderTopWidth: 1.5, paddingVertical: 10 },
   variety: { flexDirection: 'row', alignItems: 'center', gap: 16, borderTopWidth: 1.5, paddingVertical: 12 },
-  link: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 56, paddingVertical: 8 },
+  help: { marginTop: 8, marginBottom: 10 },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 68, paddingVertical: 8, borderTopWidth: 1 },
   privacy: { marginTop: 12, marginBottom: 8 },
   erase: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
+  version: { marginTop: 14 },
+  credit: { borderTopWidth: 1, paddingVertical: 12, marginTop: 0 },
 });

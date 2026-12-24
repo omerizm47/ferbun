@@ -92,6 +92,10 @@ export function resolveStoryQuestion(
   return { question: q.question, options: q.options, correct: q.correctAnswer };
 }
 
+// --- Numbers -----------------------------------------------------------------
+/** A percentage as the bridge language writes it: 80% in English, %80 in Turkish. */
+export const formatPercent = (value: number, lang: Lang): string => (lang === 'tr' ? `%${value}` : `${value}%`);
+
 // --- Streak tiers ------------------------------------------------------------
 /** Localized name of a streak tier (STREAK_LEVELS[*].label is the stable English key). */
 export function streakTierName(label: string, t: UiStrings): string {

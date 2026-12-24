@@ -7,15 +7,18 @@ import { useColors } from '../../theme/themeContext';
 import { useLang } from '../../i18n/LanguageProvider';
 import { unitTitle } from '../../i18n/content';
 import { useChrome } from '../../hooks/useChrome';
+import type { LessonResult } from '../../stores/progressStore';
 import type { LoomUnit } from '../../kilim/loom';
 import { unitMotif } from '../../kilim/motifs';
 import { onDye, palette } from '../../kilim/palettes';
 import WeaveIn from '../kilim/WeaveIn';
 import Btn from '../ui/Btn';
 import { sentence } from '../ui/Ku';
-import Rewards, { Reward } from '../ui/Rewards';
+import Rewards, { rewardsOf } from '../ui/Rewards';
 import SystemBar from '../ui/SystemBar';
 import Txt from '../ui/Txt';
+import type { Meaning } from './missed';
+import { Ending, RETRY_BELOW } from './path';
 
 interface Props {
   unit: LoomUnit;
@@ -26,24 +29,31 @@ interface Props {
   score: number;
   right: number;
   total: number;
-  xp: number;
-  rewards: Reward[];
-  missed: { ku: string; gloss: string }[];
+  result: LessonResult;
+  missed: Meaning[];
+  /** What this run brought to its end, besides the lesson. */
+  ending: Ending | null;
   next: { title: string; start: () => void } | null;
+  onRetry: () => void;
   onDone: () => void;
 }
 
 const SHOWN = 5;
 
 /** The lesson becomes cloth, then the score, then the next one. All on one page. */
-export default function LessonFinish({ unit, at, fresh, score, right, total, xp, rewards, missed, next, onDone }: Props) {
+export default function LessonFinish({ unit, at, fresh, score, right, total, result, missed, ending, next, onRetry, onDone }: Props) {
   const c = useColors();
   const { t, lang } = useLang();
   const chrome = useChrome();
   const insets = useSafeAreaInsets();
   const width = Math.min(useWindowDimensions().width, MAX_WIDTH);
-  const dyes = palette(unit.index);
+  const dyes = palette(unit.look);
   const ink = onDye(dyes.field);
+  // More missed than known: the best next step is this lesson, and it is no moment for congratulations.
+  const again = score < RETRY_BELOW;
+  const praise = again ? '' : chrome.congratsTitle;
+  const done = ending === 'courseDone' ? t.lesson.courseComplete : ending === 'unit' ? t.lesson.unitComplete : t.lesson.complete;
+  const xp = result.xpAwarded;
 
   return (
     <View style={[s.page, { backgroundColor: c.wall }]}>
@@ -56,22 +66,23 @@ export default function LessonFinish({ unit, at, fresh, score, right, total, xp,
           </View>
         </View>
         <View style={{ width, alignSelf: 'center' }}>
-          <WeaveIn motif={unitMotif(unit.index)} palette={dyes} cells={unit.lessons.map((l) => l.state)} at={at} width={width} animate={fresh} />
+          <WeaveIn motif={unitMotif(unit.look)} palette={dyes} cells={unit.lessons.map((l) => l.state)} at={at} width={width} animate={fresh} />
         </View>
 
         <View style={s.words}>
-          <Txt v="title" accessibilityRole="header">{chrome.congratsTitle ? sentence(chrome.congratsTitle) : t.lesson.complete}</Txt>
-          {chrome.congratsTitle ? <Txt v="strong">{t.lesson.complete}</Txt> : null}
+          <Txt v="title" accessibilityRole="header">{praise ? sentence(praise) : done}</Txt>
+          {praise ? <Txt v="strong">{done}</Txt> : null}
+          {ending && <Txt style={s.line}>{ending === 'unit' ? t.lesson.unitCompleteSub(unitTitle(unit.unit, lang)) : t.lesson.courseCompleteSub}</Txt>}
           <Txt color={c.ink2} style={s.line}>{score >= 100 ? t.lesson.perfect : t.lesson.firstTry(right, total)}</Txt>
-          {xp > 0 ? <Txt v="strong">{t.lesson.xp(xp)}</Txt> : score < 100 ? <Txt color={c.ink2}>{t.lesson.replayHint}</Txt> : null}
+          {xp > 0 ? <Txt v="strong">{t.lesson.xp(xp)}</Txt> : <Txt color={c.ink2}>{result.xpLeft > 0 ? t.lesson.replayHint : t.lesson.allEarned}</Txt>}
 
-          <View style={s.rewards}><Rewards rewards={rewards} delay={fresh ? 2300 : 0} /></View>
+          <View style={s.rewards}><Rewards rewards={rewardsOf(result)} delay={fresh ? 2300 : 0} /></View>
 
           {missed.length > 0 && (
             <Animated.View entering={FadeIn.delay(200)} style={s.missed}>
               <Txt v="strong">{t.lesson.missedTitle}</Txt>
-              {missed.slice(0, SHOWN).map((m, i) => (
-                <View key={i} style={[s.miss, { borderTopColor: c.line }]} accessible>
+              {missed.slice(0, SHOWN).map((m) => (
+                <View key={`${m.ku}\n${m.gloss}`} style={[s.miss, { borderTopColor: c.line }]} accessible>
                   <Txt v="strong" style={s.half}>{m.ku}</Txt>
                   <Txt color={c.ink2} style={s.half}>{m.gloss}</Txt>
                 </View>
@@ -83,8 +94,8 @@ export default function LessonFinish({ unit, at, fresh, score, right, total, xp,
       </ScrollView>
 
       <View style={[s.foot, { paddingBottom: insets.bottom + 14 }]}>
-        {next && <Btn over={next.title} label={t.lesson.nextLesson} onPress={next.start} />}
-        <Btn label={t.common.done} kind={next ? 'outline' : 'action'} onPress={onDone} />
+        {again ? <Btn label={t.common.retry} onPress={onRetry} /> : next ? <Btn over={next.title} label={t.lesson.nextLesson} onPress={next.start} /> : null}
+        <Btn label={t.common.done} kind={again || next ? 'outline' : 'action'} onPress={onDone} />
       </View>
     </View>
   );

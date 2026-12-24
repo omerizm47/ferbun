@@ -23,5 +23,6 @@ interface Props extends Omit<TxtProps, 'v' | 'children'> {
 export default function Ku({ children, max = 'title', ...rest }: Props) {
   const longest = Math.max(...children.split(/\s+/).map((w) => w.length));
   const size: TypeName = children.length > 24 ? 'lead' : children.length > 14 || longest > 8 ? 'heading' : 'title';
-  return <Txt v={SIZES[Math.max(SIZES.indexOf(size), SIZES.indexOf(max))]} {...rest}>{children}</Txt>;
+  // A short last word stays with the one before it: "Azad / Nexweş e", never an "e" on a line of its own.
+  return <Txt v={SIZES[Math.max(SIZES.indexOf(size), SIZES.indexOf(max))]} {...rest}>{children.replace(/ (\S{1,3})$/, '\u00A0$1')}</Txt>;
 }

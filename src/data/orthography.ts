@@ -7,6 +7,10 @@
 // characters this alphabet has. Meaning, idiom and register still need a native
 // speaker.
 
+import type { VocabWord } from './types';
+import type { Lang } from '../i18n/types';
+import { vocabGloss } from '../i18n/content';
+
 export interface OrthographySpec {
   id: string;
   label: string;
@@ -115,7 +119,7 @@ export function checkOrthography(
   return issues;
 }
 
-/** The search fold, and the only definition of it: lowercase, NFC, then the five accented letters to their bases. It never touches ll or rr, which are separate phonemes (THK06:88), not decorated l and r. */
+/** The Kurdish letter fold: lowercase, NFC, then the five accented letters to their bases. It never touches ll or rr, which are separate phonemes (THK06:88), not decorated l and r. */
 export function foldDiacritics(text: string): string {
   return text
     .toLowerCase()
@@ -125,4 +129,67 @@ export function foldDiacritics(text: string): string {
     .replace(/\u00FB/g, 'u')
     .replace(/\u015F/g, 's')
     .replace(/\u00E7/g, 'c');
+}
+
+/**
+ * The search fold: what is left of a text once a keyboard without the Kurdish
+ * and Turkish letters has typed it. İ, I and ı all become i, and every accent
+ * goes (ê î û ç ş, and ğ ö ü of the Turkish meanings). ll and rr stay as they
+ * are, for the same reason as in foldDiacritics.
+ */
+export function searchFold(text: string): string {
+  return lowercase(text).replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+/** Lowercase with the letters kept. JavaScript turns İ into i plus a combining dot, which no gloss contains. */
+const lowercase = (text: string) => text.normalize('NFC').replace(/İ/g, 'i').toLowerCase();
+
+/** Spaces, hyphens and apostrophes dropped, so "roj baş" finds rojbaş and "fêrbûn" finds "fêr bûn". */
+const joined = (text: string) => text.replace(/[\s\-'’]/g, '');
+
+const EXACT = 0;
+const PREFIX = 1;
+const CONTAINS = 2;
+const NO_MATCH = 3;
+
+/** How well one field of a word (its headword or its gloss) answers the query. Both arrive in the same letter form. */
+function matchRank(field: string, query: string): number {
+  const wanted = joined(query);
+  // Each sense of a gloss counts as a whole answer: "house, home" is exact for
+  // "home", "hair (on the head)" for "hair" and "to go" for "go".
+  const senses = field.split(/[,;/]/).flatMap((sense) => {
+    const bare = sense.replace(/\([^)]*\)/g, '').trim();
+    return [sense.trim(), bare, bare.replace(/^to /, '')];
+  }).concat(field).map(joined);
+  if (senses.includes(wanted)) return EXACT;
+  if (senses.some((sense) => sense.startsWith(wanted))) return PREFIX;
+  // From a word start the spacing may differ; inside a word the text has to be
+  // there as typed, or "ose" would find "to see".
+  const words = field.split(/\s+/);
+  const fromWordStart = words.some((_, i) => joined(words.slice(i).join('')).startsWith(wanted));
+  return fromWordStart || field.includes(query) ? CONTAINS : NO_MATCH;
+}
+
+/**
+ * Vocabulary search over the Kurdish word and its meaning in the learner's
+ * bridge language, best match first: exact, then prefix, then contains, and
+ * words the learner's own letters match before words that match only without
+ * accents ("sê" lists sê before se). Equal matches keep the list's order. An
+ * empty query returns every word.
+ */
+export function searchVocabulary(words: VocabWord[], query: string, lang: Lang): VocabWord[] {
+  const typed = lowercase(query).replace(/\s+/g, ' ').trim();
+  if (!joined(typed)) return words;
+  const folded = searchFold(typed);
+
+  return words
+    .map((word) => {
+      const fields = [word.wordKu, vocabGloss(word, lang)];
+      const rank = Math.min(...fields.map((f) => matchRank(searchFold(f), folded)));
+      const sameLetters = Math.min(...fields.map((f) => matchRank(lowercase(f), typed))) === rank;
+      return { word, rank, score: rank * 2 + (sameLetters ? 0 : 1) };
+    })
+    .filter((m) => m.rank !== NO_MATCH)
+    .sort((a, b) => a.score - b.score)
+    .map((m) => m.word);
 }

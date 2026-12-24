@@ -117,13 +117,24 @@ export const STREAK_LEVELS = {
   NEWROZ: { min: 30, max: Infinity, label: 'Newroz Fire' },
 };
 
+// What practice pays, in points.
 export const XP_PER_LESSON = 10;
 export const XP_PER_PERFECT_LESSON = 15;
 export const XP_PER_LEVEL = 100;
+/** A word that was new or due and got an answer. */
+export const XP_PER_REVIEWED_WORD = 1;
+/** Doing a finished lesson again, once a day. */
+export const XP_PER_LESSON_REPLAY = 5;
+/** The first word marathon of a day that counts. */
+export const XP_PER_RAPID_FIRE = 5;
+/** Right answers a word marathon takes to count as practice. */
+export const RAPID_FIRE_MIN_RIGHT = 5;
+/** Cards in one sitting of a review. A longer pile is offered in turns. */
+export const REVIEW_SESSION_SIZE = 20;
 
-// Daily XP goals to choose from. A lesson awards ~10 XP, so 50 is a
-// gentle "five lessons" default and 200 is a committed pace.
-export const DAILY_GOAL_OPTIONS = [50, 100, 150, 200] as const;
+// Daily goals to choose from. A lesson pays about 10, so 20 is a couple of
+// lessons, 50 the default and 200 a committed pace.
+export const DAILY_GOAL_OPTIONS = [20, 50, 100, 150, 200] as const;
 export const DEFAULT_DAILY_GOAL_XP = 50;
 
 // Reminder times to choose from (local hour, 24h). A short list needs no date

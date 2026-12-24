@@ -6,30 +6,30 @@
 //
 // WHY THIS FILE NEEDED A NEW RULE. An exercise answers to LEX-01: every taught
 // token in one is a headword ../vocabulary.ts already cites. A story cannot,
-// and the reason is grammatical rather than editorial. The 255 headwords are
-// the lexical form of each word, "the form in which a noun is given in a
+// and the reason is grammatical rather than editorial. The headwords are the
+// lexical form of each word, "the form in which a noun is given in a
 // vocabulary list or dictionary" (§ 1, THK06:8). Every construction that turns
 // words into a sentence attaches something to that form: the copula is a set of
 // enclitics (§ 15, THK06:25), the present tense is a prefix and a suffix on a
-// stem (§ 17, THK06:26), the attributive adjective needs the izâfa vowel
-// (§ 5, THK06:10). None of those affixed forms is a headword, and no glossary
-// could list them. Under LEX-01 read literally, 255 headwords cannot produce
-// one sentence.
+// stem (§ 17, THK06:26), "the" is a suffix on the noun (§ 3, THK06:9), and the
+// attributive adjective needs a linking vowel (§ 7, THK06:11). None of those
+// affixed forms is a headword, and no glossary could list them. Under LEX-01
+// read literally, no list of headwords can produce one sentence.
 //
 // SO A STORY TOKEN IS ONE OF TWO THINGS, AND NEVER A THIRD.
-//   (a) one of the 255 cited headwords, exactly as an exercise token is; or
+//   (a) a headword of ./vocabulary.ts, exactly as an exercise token is; or
 //   (b) a declared derivation: an inflected form recorded in DERIVATIONS below
 //       with the headword it is built on, the section that forms it, and
 //       Thackston's transcription it converts from.
 // An inflected form that appears in the prose without a declaration fails
 // LEX-02 exactly as an untaught word fails LEX-01. That is the whole point of
 // the list: it is a declaration, not an escape hatch. A declaration naming a
-// base outside the 255 fails (DRV-01), naming a section this story does not
+// base that is no headword fails (DRV-01), naming a section this story does not
 // declare fails (DRV-02), and one that no sentence actually uses fails (DRV-03),
 // so the list cannot quietly pre-authorise forms.
 //
-// The mechanism is the one ./chrome.ts already set for hell-bijêre and
-// wer-gêrrê: an authored arm carrying a note that names the section for the rule
+// The mechanism is the one ./chrome.ts already set for hellbijêre and
+// wergêrre: an authored arm carrying a note that names the section for the rule
 // and the page for the stem. This extends it rather than opening a second way
 // past the citation rule.
 //
@@ -66,7 +66,7 @@ export interface GrammarSection {
 export interface StoryDerivation {
   /** The taught form exactly as the prose spells it, in the THK06:88 alphabet. */
   form: string;
-  /** The headword it is built on. Must be one of the 255. */
+  /** The headword it is built on. Must be one of ./vocabulary.ts. */
   base: string;
   /** The section forming it. Must be one of this story's declared sections. */
   section: string;
@@ -96,7 +96,7 @@ export interface SoraniStory extends Story {
   note: string;
 }
 
-// Five sections, and no more. Every extra construction is another claim about a
+// These sections, and no more. Every extra construction is another claim about a
 // language no one here speaks, so the prose uses the fewest that produce
 // readable sentences.
 export const CKB_STORY_SECTIONS: GrammarSection[] = [
@@ -113,15 +113,24 @@ export const CKB_STORY_SECTIONS: GrammarSection[] = [
     ],
   },
   {
-    id: '\u00A7 5',
-    title: 'Attributive Adjectives: The Open Adjectival Iz\u00E2fa',
+    id: '\u00A7 3',
+    title: 'The Definite State',
     quotes: [
       {
-        src: 'THK06:10',
+        src: 'THK06:9',
         text:
-          'The attributive adjective following a noun that is (1) absolute singular, (2) indefinite ' +
-          'singular, or (3) indefinite plural is linked to the noun by the unstressed vowel i (called ' +
-          'the iz\u00E2fa vowel).',
+          'Singular nouns are made definite (\u2018the\u2019) by adding the suffix -(a)k\u00E1 (i.e. -ak\u00E1 after ' +
+          'consonants, u, e, and \u00EE, and -k\u00E1 after the vowels a, \u00E2, and o).',
+      },
+    ],
+  },
+  {
+    id: '\u00A7 7',
+    title: 'Attributive Adjectives with Demonstratives and Definites: The Close Iz\u00E2fa Construction',
+    quotes: [
+      {
+        src: 'THK06:11',
+        text: 'the linking vowel changes to a',
       },
     ],
   },
@@ -146,6 +155,12 @@ export const CKB_STORY_SECTIONS: GrammarSection[] = [
         text:
           'The postpositional element does not usually, in and of itself, add anything substantial to ' +
           'the meaning of the prepositional phrase',
+      },
+      {
+        src: 'THK06:20',
+        text:
+          'with the important exception of la\u2026d\u00E2 \u2018in, at\u2019 and la\u2026awa \u2018from,\u2019 where the ' +
+          'postpositions define the meaning of la',
       },
     ],
   },
@@ -193,6 +208,15 @@ const COPULA = (base: string, gloss: string, shape: 'postconsonantal' | 'postvoc
   `\u00A7 15 table (THK06:25), attached to ${base} "${gloss}" in the absolute state (\u00A7 1, THK06:8). ` +
   `${UNSTRESSED}`;
 
+// p. 9 prints the suffix with its own stress, py\u00E2wak\u00E1, so these rows can carry it.
+const DEFINITE = (base: string, gloss: string, after: 'consonant' | 'vowel'): string =>
+  `The definite singular of \u00A7 3 (THK06:9): -${after === 'vowel' ? 'k\u00E1' : 'ak\u00E1'} after a ${after}, on ` +
+  `${base} "${gloss}".`;
+
+const DEFINITE_COPULA = (base: string, gloss: string, after: 'consonant' | 'vowel'): string =>
+  `The 3rd-person singular present copula, the postvocalic -ya of the \u00A7 15 table (THK06:25), on the definite ` +
+  `form of ${base} "${gloss}", which \u00A7 3 (THK06:9) ends in -${after === 'vowel' ? 'k\u00E1' : 'ak\u00E1'}. ${UNSTRESSED}`;
+
 // The present stem is the one fact about a Sorani verb that the infinitive does
 // not give and the glossary does not print beside every entry. Both verbs used
 // here are the two \u00A7 17 conjugates in full at THK06:27, "examples are -ch- 'go'
@@ -205,32 +229,93 @@ const PRESENT = (infinitive: string, stem: string, gloss: string): string =>
   `"characteristic of literary Kurdish and seldom appears in the more informal spoken language" is not written. ` +
   `${UNSTRESSED}`;
 
-const IZAFA =
-  'The iz\u00E2fa vowel of \u00A7 5 (THK06:10), linking the absolute singular noun to the adjective after it. ' +
-  'Thackston\'s transcription sets it off with a space, "hotel i b\u00E2sh" for "good hotel", so the declared ' +
-  'form is two words wide and the check matches it as one phrase. In the Arabic script of the same example ' +
-  'the vowel is written onto the noun, which is why it is declared as a form of the noun and not as a word.';
+const LINKED = (base: string, gloss: string): string =>
+  `${base} "${gloss}" with the linking vowel a of \u00A7 7 (THK06:11), which joins a noun to its adjective when the two ` +
+  'together are definite; the definite suffix then stands on the adjective. THK06:14 prints both this order and the ' +
+  'one with the suffix on the noun. This is the usual one: MacKenzie calls it essential in a definite phrase ' +
+  '(Kurdish Dialect Studies I, \u00A7 185), Abdulla and McCarus teach it (Kurdish Basic Course, p. 121), and the school ' +
+  'books of the Kurdistan Region write it. Thackston sets the vowel off with a space; the Arabic script writes it ' +
+  'onto the noun, and so does this file.';
 
 export const CKB_STORY_DERIVATIONS: StoryDerivation[] = [
+  {
+    form: 'gundeke', base: 'gund', section: '\u00A7 3', from: 'gundak\u00E1',
+    gloss: 'the village', note: DEFINITE('gund', 'village', 'consonant'),
+    witness: {
+      src: 'THK06:9', from: 'py\u00E2wak\u00E1',
+      note: 'THK06:9 prints the suffix after a consonant in py\u00E2wak\u00E1 "the man".',
+    },
+  },
+  {
+    form: 'ki\u00E7eke', base: 'ki\u00E7', section: '\u00A7 3', from: 'kichak\u00E1',
+    gloss: 'the girl', note: DEFINITE('kich', 'girl, daughter', 'consonant'),
+  },
+  {
+    form: 'qutabxaneke', base: 'qutabxane', section: '\u00A7 3', from: 'qut\u00E2bkh\u00E2nak\u00E1',
+    gloss: 'the school', note: DEFINITE('qut\u00E2bkh\u00E2na', 'school', 'vowel'),
+    witness: {
+      src: 'THK06:9', from: 'n\u00E2mak\u00E1',
+      note: 'THK06:9 prints the suffix after a final -a in n\u00E2mak\u00E1 "the letter".',
+    },
+  },
+  {
+    form: 'mamostake', base: 'mamosta', section: '\u00A7 3', from: 'm\u00E2most\u00E2k\u00E1',
+    gloss: 'the teacher', note: DEFINITE('m\u00E2most\u00E2', 'teacher', 'vowel'),
+    witness: {
+      src: 'THK06:9', from: 'darg\u00E2k\u00E1',
+      note: 'THK06:9 prints the suffix after a final -\u00E2 in darg\u00E2k\u00E1 "the door".',
+    },
+  },
+  {
+    form: 'malle', base: 'mall', section: '\u00A7 7', from: 'm\u00E2\u0142a',
+    gloss: 'the house (linked to its adjective)', note: LINKED('m\u00E2\u0142', 'house, home'),
+    witness: {
+      src: 'THK06:14', from: 'kt\u00E2w a gawrak\u00E1',
+      note: 'THK06:14 prints the same construction with the same adjective, kt\u00E2w a gawrak\u00E1 "the big book".',
+    },
+  },
+  {
+    form: 'gewreke', base: 'gewre', section: '\u00A7 3', from: 'gawrak\u00E1',
+    gloss: 'big, with the definite suffix', note: DEFINITE('gawra', 'large, big, great', 'vowel') + ' It stands on the adjective and makes the whole phrase definite (\u00A7 7, THK06:11).',
+    witness: {
+      src: 'THK06:14', from: 'gawrak\u00E1',
+      note: 'THK06:14 prints this form itself, in kt\u00E2w a gawrak\u00E1 "the big book".',
+    },
+  },
+  {
+    form: 'kit\u00EAbe', base: 'kit\u00EAb', section: '\u00A7 7', from: 'kiteba',
+    gloss: 'the book (linked to its adjective)', note: LINKED('kiteb', 'book'),
+    witness: {
+      src: 'THK06:14', from: 'kt\u00E2w a gawrak\u00E1',
+      note: 'THK06:14 prints the same construction on its own form of the word, kt\u00E2w a gawrak\u00E1 "the big book".',
+    },
+  },
+  {
+    form: 'nw\u00EAyeke', base: 'nw\u00EA', section: '\u00A7 3', from: 'nweyak\u00E1',
+    gloss: 'new, with the definite suffix',
+    note:
+      'The definite singular of \u00A7 3 (THK06:9), -ak\u00E1 after e, on nwe "new", standing on the adjective as in ' +
+      'gewreke above. The y between the two vowels is not in \u00A7 3: it is how the school books of the Kurdistan Region ' +
+      'write the word, \u0646\u0648\u06CE\u06CC\u06D5\u06A9\u06D5, and the usual form in print. The form without it also occurs.',
+  },
   {
     form: 'bi\u00E7\u00FBke', base: 'bi\u00E7\u00FBk', section: '\u00A7 15', from: 'bich\u00FBka',
     gloss: 'is small', note: COPULA('bich\u00FBk', 'small, little', 'postconsonantal'),
   },
   {
-    form: 'gunde', base: 'gund', section: '\u00A7 15', from: 'gunda',
-    gloss: 'is (the) village', note: COPULA('gund', 'village', 'postconsonantal'),
+    form: 'gundekeye', base: 'gund', section: '\u00A7 15', from: 'gundakaya',
+    gloss: 'is the village', note: DEFINITE_COPULA('gund', 'village', 'consonant'),
   },
   {
-    form: 'malle', base: 'mall', section: '\u00A7 15', from: 'm\u00E2\u0142a',
-    gloss: 'is (the) house', note: COPULA('m\u00E2\u0142', 'house, home', 'postconsonantal'),
+    form: 'mallekeye', base: 'mall', section: '\u00A7 15', from: 'm\u00E2\u0142akaya',
+    gloss: 'is the house', note: DEFINITE_COPULA('m\u00E2\u0142', 'house, home', 'consonant'),
   },
   {
-    form: 'qutabxaneye', base: 'qutabxane', section: '\u00A7 15', from: 'qut\u00E2bkh\u00E2naya',
-    gloss: 'is (the) school',
+    form: 'qutabxanekeye', base: 'qutabxane', section: '\u00A7 15', from: 'qut\u00E2bkh\u00E2nakaya',
+    gloss: 'is the school',
     note:
-      COPULA('qut\u00E2bkh\u00E2na', 'school', 'postvocalic') +
-      ' The postvocalic column is the one that applies, because the noun ends in -a; Thackston\'s own ' +
-      'postvocalic example is l\u2019er\u00E1ya "s/he is here" (THK06:25).',
+      DEFINITE_COPULA('qut\u00E2bkh\u00E2na', 'school', 'vowel') +
+      ' Thackston\'s own postvocalic example is l\u2019er\u00E1ya "s/he is here" (THK06:25).',
   },
   {
     form: 'kurde', base: 'kurd', section: '\u00A7 15', from: 'kurda',
@@ -249,8 +334,8 @@ export const CKB_STORY_DERIVATIONS: StoryDerivation[] = [
     gloss: 'is good', note: COPULA('b\u00E2sh', 'good', 'postconsonantal'),
   },
   {
-    form: 'xo\u015Fhale', base: 'xo\u015Fhal', section: '\u00A7 15', from: 'khosh\u1E25\u00E2la',
-    gloss: 'is happy', note: COPULA('khosh\u1E25\u00E2l', 'happy, pleased', 'postconsonantal'),
+    form: 'xo\u015Fhalle', base: 'xo\u015Fhall', section: '\u00A7 15', from: 'khosh\u1E25\u00E2\u0142a',
+    gloss: 'is happy', note: COPULA('khosh\u1E25\u00E2\u0142', 'happy, pleased', 'postconsonantal'),
   },
   {
     form: 'de\u00E7\u00EA', base: '\u00E7\u00FBn', section: '\u00A7 17', from: 'dache',
@@ -271,20 +356,18 @@ export const CKB_STORY_DERIVATIONS: StoryDerivation[] = [
         'against a glyph the extractor reads as a letter, so the form with the t is what this check can look for.',
     },
   },
-  { form: 'mall i', base: 'mall', section: '\u00A7 5', from: 'm\u00E2\u0142 i', gloss: 'house (linked to what follows)', note: IZAFA },
-  { form: 'ktaw i', base: 'ktaw', section: '\u00A7 5', from: 'kt\u00E2w i', gloss: 'book (linked to what follows)', note: IZAFA },
 ];
 
 const STORY_NOTE =
   'The prose is composed for this app. No page of Thackston prints it, no other source prints it, and no ' +
-  'native speaker has read it. What is checked is that every taught token is one of the 255 cited headwords ' +
+  'native speaker has read it. What is checked is that every taught token is a headword of the vocabulary ' +
   'or a form declared in `derivations` with its base, its section and the transcription it converts from; ' +
   'that each section quoted says on its page what this file claims it says; and that every shipped spelling ' +
   'is the THK06:88 conversion table\u2019s output on that transcription rather than typed by hand. ' +
   'FOUR THINGS A READER SHOULD WEIGH THAT NO CHECK HERE SETTLES. ' +
-  '(1) The absolute state marks neither "a" nor "the" (\u00A7 1, THK06:8), so the English and Turkish glosses ' +
-  'supply an article the Sorani does not carry; a speaker narrating this would more likely reach for the ' +
-  'definite -ak\u00E1 of \u00A7 3 (THK06:9), which this story does not use. ' +
+  '(1) "The" is the suffix -(a)k\u00E1 of \u00A7 3 (THK06:9), put on each noun by rule. Beside an adjective it stands on ' +
+  'the adjective, and the noun takes the linking vowel of \u00A7 7 (THK06:11): the usual order, though the table at ' +
+  'THK06:14 prints the other one too. ' +
   '(2) A bare le is left open by \u00A7 14 (THK06:20): it is the postposition that fixes the sense between ' +
   '"in" and "from", and there is none here, so each le is read from context. ' +
   '(3) The word order, subject then prepositional phrase then verb, is copied from a printed example ' +
@@ -293,64 +376,91 @@ const STORY_NOTE =
   '(THK06:239), but the ordering is copied from that example, not stated anywhere.';
 
 // One story, deliberately the shape of the easiest Kurmanji one: ten sentences,
-// none longer than five words, all third person. Two constraints on the content
-// came out of the corpus rather than out of taste. Only ew of the six personal
-// pronouns is among the 255, so a first or second person story is not
-// available. And the indefinite enclitic -(y)\u00E8k (\u00A7 2, THK06:8) carries a vowel
-// with no row in the THK06:88 conversion table, so it cannot be spelled in this
-// alphabet at all: there is no "a house" in this file, only the absolute state.
+// none longer than four words, all third person. One constraint on the content
+// came out of the corpus rather than out of taste. The indefinite enclitic -(y)èk
+// (§ 2, THK06:8) carries a vowel with no row in the THK06:88 conversion table, so
+// it cannot be spelled in this alphabet at all: there is no "a house" in this
+// file, only the definite and the absolute state.
 const CKB_STORY_1: SoraniStory = {
   id: 'ckb-s1',
-  title: 'Ki\u00E7 u Qutabxane',
+  title: 'Ki\u00E7eke u Qutabxaneke',
   titleEn: 'The Girl and the School',
   titleTr: 'K\u0131z ve Okul',
   level: 'beginner',
-  description: 'A village, a house, a school and a girl who goes and writes. Ten sentences, none longer than five words.',
-  descriptionTr: 'Bir k\u00F6y, bir ev, bir okul ve giden, yazan bir k\u0131z. On c\u00FCmle, hi\u00E7biri be\u015F kelimeden uzun de\u011Fil.',
+  description: 'A village, a house, a school and a girl who goes and writes. Ten sentences, none longer than four words.',
+  descriptionTr: 'Bir k\u00F6y, bir ev, bir okul ve giden, yazan bir k\u0131z. On c\u00FCmle, hi\u00E7biri d\u00F6rt kelimeden uzun de\u011Fil.',
   icon: 'school',
   accent: '#3F6F5B',
   paragraphs: [
     [
-      { ku: 'Gund', en: 'village', tr: 'k\u00F6y' },
-      { ku: 'bi\u00E7\u00FBke.', en: 'small + is.', tr: 'k\u00FC\u00E7\u00FCk + \u2026dir.' },
-      { ku: 'Mall', en: 'house', tr: 'ev' },
-      { ku: 'i', en: '(links it to the adjective)', tr: '(s\u0131fata ba\u011Flar)' },
-      { ku: 'gewre', en: 'big', tr: 'b\u00FCy\u00FCk' },
+      { ku: 'Gundeke', en: 'the village', tr: 'k\u00F6y' },
+      {
+        ku: 'bi\u00E7\u00FBke.', en: 'small + is.', tr: 'k\u00FC\u00E7\u00FCk + \u2026t\u00FCr.',
+        sentence: { en: 'The village is small.', tr: 'K\u00F6y k\u00FC\u00E7\u00FCk.' },
+      },
+      { ku: 'Malle', en: 'house (linked to the adjective)', tr: 'ev (s\u0131fata ba\u011Fl\u0131)' },
+      { ku: 'gewreke', en: 'big + the', tr: 'b\u00FCy\u00FCk + belirli eki' },
       { ku: 'le', en: 'in', tr: '\u2026de' },
-      { ku: 'gunde.', en: 'village + is.', tr: 'k\u00F6y + \u2026dir.' },
+      {
+        ku: 'gundekeye.', en: 'the village + is.', tr: 'k\u00F6y + \u2026d\u00FCr.',
+        sentence: { en: 'The big house is in the village.', tr: 'B\u00FCy\u00FCk ev k\u00F6yde.' },
+      },
     ],
     [
-      { ku: 'Ki\u00E7', en: 'girl', tr: 'k\u0131z' },
+      { ku: 'Ki\u00E7eke', en: 'the girl', tr: 'k\u0131z' },
       { ku: 'le', en: 'in', tr: '\u2026de' },
-      { ku: 'malle.', en: 'house + is.', tr: 'ev + \u2026dir.' },
+      {
+        ku: 'mallekeye.', en: 'the house + is.', tr: 'ev + \u2026dir.',
+        sentence: { en: 'The girl is in the house.', tr: 'K\u0131z evde.' },
+      },
       { ku: 'Ew', en: 'she', tr: 'o' },
-      { ku: 'kurde.', en: 'Kurdish + is.', tr: 'K\u00FCrt + \u2026t\u00FCr.' },
+      {
+        ku: 'kurde.', en: 'Kurdish + is.', tr: 'K\u00FCrt + \u2026t\u00FCr.',
+        sentence: { en: 'She is Kurdish.', tr: 'O K\u00FCrt.' },
+      },
     ],
     [
-      { ku: 'Qutabxane', en: 'school', tr: 'okul' },
+      { ku: 'Qutabxaneke', en: 'the school', tr: 'okul' },
       { ku: 'le', en: 'in', tr: '\u2026de' },
-      { ku: 'gunde.', en: 'village + is.', tr: 'k\u00F6y + \u2026dir.' },
-      { ku: 'Mamosta', en: 'teacher', tr: '\u00F6\u011Fretmen' },
+      {
+        ku: 'gundekeye.', en: 'the village + is.', tr: 'k\u00F6y + \u2026d\u00FCr.',
+        sentence: { en: 'The school is in the village.', tr: 'Okul k\u00F6yde.' },
+      },
+      { ku: 'Mamostake', en: 'the teacher', tr: '\u00F6\u011Fretmen' },
       { ku: 'le', en: 'at', tr: '\u2026de' },
-      { ku: 'qutabxaneye.', en: 'school + is.', tr: 'okul + \u2026dur.' },
+      {
+        ku: 'qutabxanekeye.', en: 'the school + is.', tr: 'okul + \u2026dur.',
+        sentence: { en: 'The teacher is at the school.', tr: '\u00D6\u011Fretmen okulda.' },
+      },
     ],
     [
       { ku: 'Hefte', en: 'week', tr: 'hafta' },
       { ku: 'hewt', en: 'seven', tr: 'yedi' },
-      { ku: 'roje.', en: 'day + is.', tr: 'g\u00FCn + \u2026d\u00FCr.' },
-      { ku: 'Ki\u00E7', en: 'girl', tr: 'k\u0131z' },
+      {
+        ku: 'roje.', en: 'day + is.', tr: 'g\u00FCn + \u2026d\u00FCr.',
+        sentence: { en: 'A week is seven days.', tr: 'Bir hafta yedi g\u00FCnd\u00FCr.' },
+      },
+      { ku: 'Ki\u00E7eke', en: 'the girl', tr: 'k\u0131z' },
       { ku: 'de\u00E7\u00EA', en: 'goes', tr: 'gider' },
       { ku: 'u', en: 'and', tr: 've' },
-      { ku: 'den\u00FBs\u00EA.', en: 'writes.', tr: 'yazar.' },
+      {
+        ku: 'den\u00FBs\u00EA.', en: 'writes.', tr: 'yazar.',
+        sentence: { en: 'The girl goes and writes.', tr: 'K\u0131z gider ve yazar.' },
+      },
     ],
     [
-      { ku: 'Ktaw', en: 'book', tr: 'kitap' },
-      { ku: 'i', en: '(links it to the adjective)', tr: '(s\u0131fata ba\u011Flar)' },
-      { ku: 'nw\u00EA', en: 'new', tr: 'yeni' },
+      { ku: 'Kit\u00EAbe', en: 'book (linked to the adjective)', tr: 'kitap (s\u0131fata ba\u011Fl\u0131)' },
+      { ku: 'nw\u00EAyeke', en: 'new + the', tr: 'yeni + belirli eki' },
       { ku: 'zor', en: 'very', tr: '\u00E7ok' },
-      { ku: 'ba\u015Fe.', en: 'good + is.', tr: 'iyi + \u2026dir.' },
-      { ku: 'Ki\u00E7', en: 'girl', tr: 'k\u0131z' },
-      { ku: 'xo\u015Fhale.', en: 'happy + is.', tr: 'mutlu + \u2026dur.' },
+      {
+        ku: 'ba\u015Fe.', en: 'good + is.', tr: 'iyi + \u2026dir.',
+        sentence: { en: 'The new book is very good.', tr: 'Yeni kitap \u00E7ok iyi.' },
+      },
+      { ku: 'Ki\u00E7eke', en: 'the girl', tr: 'k\u0131z' },
+      {
+        ku: 'xo\u015Fhalle.', en: 'happy + is.', tr: 'mutlu + \u2026dur.',
+        sentence: { en: 'The girl is happy.', tr: 'K\u0131z mutlu.' },
+      },
     ],
   ] as StoryWord[][],
   comprehensionQuestions: [
@@ -374,7 +484,7 @@ const CKB_STORY_1: SoraniStory = {
       question: 'How many days does the story say a week has?',
       options: ['Seven', 'Two', 'Ten', 'Twenty'],
       correctAnswer: 'Seven',
-      questionTr: 'Hikayeye g\u00F6re bir haftada ka\u00E7 g\u00FCn var?',
+      questionTr: 'Hik\u00E2yeye g\u00F6re bir haftada ka\u00E7 g\u00FCn var?',
       optionsTr: ['Yedi', '\u0130ki', 'On', 'Yirmi'],
       correctAnswerTr: 'Yedi',
     },

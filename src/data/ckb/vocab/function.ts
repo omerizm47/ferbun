@@ -84,10 +84,10 @@
 // and not a collision this file may fix by hand. A speaker should say whether
 // two cards this close belong in one theme.
 //
-// ONE ENTRY IS A PHRASE. bo chi is two words, and it is here because bo alone
-// (p. 173) is glossed "to, for; why?, what for?", which leads with the
-// preposition, while the sub-entry ~ chi means only the question. The Kurmanji
-// theme has a multi-word slot of its own, di … de, so a phrase is not new to it.
+// WHY IS ONE WORD. p. 173 prints bo chi as two, under bo, "to, for; why?, what
+// for?". Xall heads بۆچی and Wahby and Edmonds have bochî, with the long î, and the
+// school books write it joined, so the card does. The two-word form is accepted when
+// typed.
 //
 // GLOSSES TRIMMED, recorded rather than smoothed over. Thackston's part-of-
 // speech parentheticals are dropped from every card in this file, because that
@@ -117,6 +117,12 @@
 // words are mostly too short to hide one; bałâm, tanhâ and hamû were the ones
 // worth checking.
 //
+// THE PRONOUNS COME FROM THE GRAMMAR. The Kurmanji track teaches ez, tu, em and
+// the rest in a grammar lesson, and this one has no such lesson, so they are
+// cards here. § 10 (p. 14) prints the six together with their English, aw among
+// them, which is already above. ême "we" and eme "this" are one circumflex
+// apart, so no exercise asks a learner to type either where the other would do.
+//
 // No `gender` and no `exampleKu`, for the reasons ./family.ts gives.
 
 import type { SoraniVocabWord } from '../vocabulary';
@@ -135,9 +141,11 @@ export const CKB_FUNCTION: SoraniVocabWord[] = [
   },
   { id: 'ckb-v245', wordKu: 'kê', wordEn: 'who?', wordTr: 'kim?', partOfSpeech: 'pron', theme: 'function', src: 'THK06:195', from: 'ke' },
   {
-    id: 'ckb-v246', wordKu: 'bo çi', wordEn: 'why?, what for?', wordTr: 'neden?, ne için?', partOfSpeech: 'adv', theme: 'function', src: 'THK06:173',
-    from: 'bo chi',
-    fromNote: 'p. 173 prints this as the tilde sub-entry "~ chi" under the headword bo, "to, for; why?, what for?", and it is the only tilde in that entry apart from "~ awaî (+ subj.) in order that".',
+    id: 'ckb-v246', wordKu: 'boçî', wordEn: 'why?, what for?', wordTr: 'neden?, ne için?', partOfSpeech: 'adv', theme: 'function', src: 'THK06:173',
+    from: 'bochî', printed: '~ chi',
+    fromNote: 'p. 173 prints this in two words, as the tilde sub-entry "~ chi" under the headword bo, "to, for; why?, what for?". Xall heads بۆچی as one word, and Wahby and Edmonds write bochî.',
+    dict: ['WE66:bochî', 'XALL:بۆچی'],
+    alsoKu: ['bo çi'],
   },
   { id: 'ckb-v247', wordKu: 'çon', wordEn: 'how?', wordTr: 'nasıl?', partOfSpeech: 'adv', theme: 'function', src: 'THK06:176', from: 'chon' },
   {
@@ -163,5 +171,10 @@ export const CKB_FUNCTION: SoraniVocabWord[] = [
     fromNote: 'p. 239 prints this as zor2. zor1, six lines above it, is "force".',
   },
   { id: 'ckb-v254', wordKu: 'tenha', wordEn: 'only; alone', wordTr: 'yalnız, sadece', partOfSpeech: 'adv', theme: 'function', src: 'THK06:229', from: 'tanhâ' },
-  { id: 'ckb-v255', wordKu: 'hemû', wordEn: 'all, every', wordTr: 'hep, bütün', partOfSpeech: 'adj', theme: 'function', src: 'THK06:189', from: 'hamû' },
+  { id: 'ckb-v255', wordKu: 'hemû', wordEn: 'all, every', wordTr: 'bütün, her', partOfSpeech: 'adj', theme: 'function', src: 'THK06:189', from: 'hamû', dict: ['WE66:hemû', 'HENB:هەموو'] },
+  { id: 'ckb-v260', wordKu: 'min', wordEn: 'I', wordTr: 'ben', partOfSpeech: 'pron', theme: 'function', src: 'THK06:14', from: 'min' },
+  { id: 'ckb-v261', wordKu: 'to', wordEn: 'you (one person)', wordTr: 'sen', partOfSpeech: 'pron', theme: 'function', src: 'THK06:14', from: 'to' },
+  { id: 'ckb-v262', wordKu: 'ême', wordEn: 'we', wordTr: 'biz', partOfSpeech: 'pron', theme: 'function', src: 'THK06:14', from: 'ema' },
+  { id: 'ckb-v263', wordKu: 'êwe', wordEn: 'you (more than one person)', wordTr: 'siz', partOfSpeech: 'pron', theme: 'function', src: 'THK06:14', from: 'ewa' },
+  { id: 'ckb-v264', wordKu: 'ewan', wordEn: 'they', wordTr: 'onlar', partOfSpeech: 'pron', theme: 'function', src: 'THK06:14', from: 'awân' },
 ];

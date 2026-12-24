@@ -3,14 +3,16 @@ import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GUTTER, MAX_WIDTH } from '../../theme';
 import { useColors } from '../../theme/themeContext';
-import { useT } from '../../i18n/LanguageProvider';
+import { useLang } from '../../i18n/LanguageProvider';
+import { formatPercent } from '../../i18n/content';
 import { useChrome } from '../../hooks/useChrome';
 import { MotifName } from '../../kilim/motifs';
 import { Palette } from '../../kilim/palettes';
+import type { StoryResult } from '../../stores/progressStore';
 import WeaveIn from '../kilim/WeaveIn';
 import Btn from '../ui/Btn';
 import { sentence } from '../ui/Ku';
-import Rewards, { Reward } from '../ui/Rewards';
+import Rewards, { rewardsOf } from '../ui/Rewards';
 import TopBar from '../ui/TopBar';
 import Txt from '../ui/Txt';
 
@@ -19,8 +21,9 @@ interface Props {
   right: number;
   total: number;
   need: number;
-  xp: number;
-  rewards: Reward[];
+  /** This run, in percent, to compare with the best one before it. */
+  percent: number;
+  result: StoryResult;
   cover: { motif: MotifName; dyes: Palette };
   next: { title: string; open: () => void } | null;
   onRetry: () => void;
@@ -29,9 +32,9 @@ interface Props {
 }
 
 /** One motif for each question, woven where the answer was right. */
-export default function QuizResult({ passed, right, total, need, xp, rewards, cover, next, onRetry, onBack, onExit }: Props) {
+export default function QuizResult({ passed, right, total, need, percent, result, cover, next, onRetry, onBack, onExit }: Props) {
   const c = useColors();
-  const t = useT();
+  const { t, lang } = useLang();
   const chrome = useChrome();
   const insets = useSafeAreaInsets();
   const width = Math.min(useWindowDimensions().width, MAX_WIDTH);
@@ -45,9 +48,10 @@ export default function QuizResult({ passed, right, total, need, xp, rewards, co
           {ku ? <Txt v="title" accessibilityRole="header">{sentence(ku)}</Txt> : null}
           <Txt v={ku ? 'strong' : 'lead'}>{passed ? t.reader.passed : t.reader.failed}</Txt>
           <Txt color={c.ink2} style={s.line}>{t.reader.score(right, total)}</Txt>
+          {result.bestBefore !== null && result.bestBefore > percent && <Txt color={c.ink2}>{t.reader.best(formatPercent(result.bestBefore, lang))}</Txt>}
           {!passed && <Txt color={c.ink2}>{t.reader.need(need, total)}</Txt>}
-          {xp > 0 && <Txt v="strong">{t.lesson.xp(xp)}</Txt>}
-          <View style={s.rewards}><Rewards rewards={rewards} delay={passed ? 2300 : 0} /></View>
+          {result.xpAwarded > 0 && <Txt v="strong">{t.lesson.xp(result.xpAwarded)}</Txt>}
+          <View style={s.rewards}><Rewards rewards={rewardsOf(result)} delay={passed ? 2300 : 0} /></View>
         </View>
       </ScrollView>
       <View style={[s.foot, { paddingBottom: insets.bottom + 14 }]}>
