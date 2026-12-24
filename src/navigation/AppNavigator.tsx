@@ -85,10 +85,11 @@ function openReminderWord({ vocabId, trackId }: ReminderWord) {
     return;
   }
   // The open pages belong to the variety being left, so they close. That would
-  // break off a lesson and lose a test, and both are worth more than the word.
-  if (current === 'Lesson' || current === 'Placement') return;
-  // The pages close first: a round that is running is saved as it closes, and
-  // that has to happen under its own variety.
+  // break off a lesson, lose a test and book a marathon under the wrong variety,
+  // and all of them are worth more than the word.
+  if (current === 'Lesson' || current === 'Placement' || current === 'RapidFire') return;
+  // The pages close first: a round of cards is saved as it closes, and that has
+  // to happen under its own variety.
   navigationRef.dispatch(CommonActions.reset({ index: 1, routes: [{ name: 'MainTabs' }, { name: 'Flashcard', params }] }));
   setActiveTrack(trackId);
 }

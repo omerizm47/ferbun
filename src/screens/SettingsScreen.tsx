@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import * as Updates from 'expo-updates';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import appConfig from '../../app.json';
-import { DAILY_GOAL_OPTIONS, GUTTER, MAX_WIDTH, REMINDER_TIME_OPTIONS, XP_PER_LESSON } from '../theme';
+import { DAILY_GOAL_OPTIONS, GUTTER, MAX_WIDTH, REMINDER_TIME_OPTIONS } from '../theme';
 import { ThemeMode, useTheme } from '../theme/themeContext';
 import { useLang } from '../i18n/LanguageProvider';
 import type { Lang } from '../i18n/types';
@@ -18,6 +18,7 @@ import { hasTrackProgress, useProgressStore } from '../stores/progressStore';
 import { changeReminderHour, turnRemindersOff, turnRemindersOn } from '../stores/reminderSync';
 import { useSettingsStore } from '../stores/settingsStore';
 import { haptics } from '../utils/haptics';
+import { smallestPerfectLesson } from '../utils/lessonScoring';
 import AskSheet from '../components/ui/AskSheet';
 import Btn from '../components/ui/Btn';
 import Choice from '../components/ui/Choice';
@@ -53,6 +54,7 @@ export default function SettingsScreen() {
   const [question, setQuestion] = useState<Question | null>(null);
   const close = () => setQuestion(null);
   const nameOf = (id: TrackId) => t.settings.varietyNames[id];
+  const lessonXp = useMemo(() => smallestPerfectLesson(getTrack(activeTrack).content), [activeTrack]);
 
   // The switch only moves once the phone has allowed it. iOS never asks twice,
   // so after a refusal the way back is through the phone's own settings.
@@ -116,7 +118,7 @@ export default function SettingsScreen() {
         </View>
 
         <View style={[s.group, { borderTopColor: c.line }]}>
-          <Choice label={t.settings.goal} sub={t.settings.goalSub(XP_PER_LESSON)} value={settings.dailyGoalXp} onChange={settings.setDailyGoalXp} options={DAILY_GOAL_OPTIONS.map((xp) => ({ value: xp, label: String(xp), a11y: t.settings.goalA11y(xp) }))} />
+          <Choice label={t.settings.goal} sub={t.settings.goalSub(lessonXp)} value={settings.dailyGoalXp} onChange={settings.setDailyGoalXp} options={DAILY_GOAL_OPTIONS.map((xp) => ({ value: xp, label: String(xp), a11y: t.settings.goalA11y(xp) }))} />
           {Platform.OS !== 'web' && <Toggle label={t.settings.reminder} sub={settings.remindersWanted ? t.settings.reminderBlocked : t.settings.reminderSub} value={settings.notificationsEnabled} onChange={setReminders} />}
           {settings.notificationsEnabled && <Choice label={t.settings.reminderTime} value={settings.reminderHour} onChange={(hour) => changeReminderHour(hour, lang)} options={REMINDER_TIME_OPTIONS.map((o) => ({ value: o.hour, label: o.label }))} />}
           <Choice

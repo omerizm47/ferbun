@@ -115,6 +115,8 @@ function Deck({ request }: { request: DeckRequest }) {
     startVocabReview();
     finished.current = false;
     setSession(deal({ mode }, answered.current));
+    setTurned(false);
+    setSeen(false);
     setOutcome(null);
   };
 

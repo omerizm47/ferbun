@@ -15,6 +15,9 @@ import Row from '../ui/Row';
 import Sheet from '../ui/Sheet';
 import Txt from '../ui/Txt';
 
+/** The longest word in a badge name still fits a third of the smallest phone. */
+const NAME_GROWTH = 1.12;
+
 /** Roughly the order they come in, so the one named next is always within reach. */
 const WITHIN_REACH = ['first_lesson', 'perfect_lesson', 'first_story', 'streak_3', 'ten_lessons', 'vocab_10_mastered', 'streak_7', 'combo_master', 'vocab_50_mastered', 'streak_30', 'all_stories', 'all_lessons'];
 
@@ -48,7 +51,7 @@ export default function Badges({ badges: progress }: { badges: BadgeProgress[] }
         {badges.map((b, i) => b.has && (
           <Press key={b.id} onPress={() => setOpen(i)} style={s.badge} accessibilityLabel={`${b.name}. ${b.state}. ${b.how}`}>
             {b.medallion(76)}
-            <Txt v="small" center style={s.name}>{b.name}</Txt>
+            <Txt v="small" center maxFontSizeMultiplier={NAME_GROWTH} style={s.name}>{b.name}</Txt>
           </Press>
         ))}
       </View>
@@ -71,7 +74,7 @@ export default function Badges({ badges: progress }: { badges: BadgeProgress[] }
 const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16, marginBottom: 16 },
   badge: { width: '33.333%', alignItems: 'center' },
-  name: { marginTop: 6, paddingHorizontal: 4 },
+  name: { marginTop: 6, paddingHorizontal: 1 },
   detail: { alignItems: 'center' },
   title: { marginTop: 16 },
   how: { marginTop: 6, marginBottom: 8 },

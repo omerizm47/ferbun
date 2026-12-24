@@ -7,7 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeContext } from '../src/theme/themeContext';
 import { lightColors } from '../src/theme';
 import { LanguageProvider } from '../src/i18n/LanguageProvider';
-import { lessonTitle, resolveChoices, unitTitle } from '../src/i18n/content';
+import { lessonTitle, resolveChoices, unitDescription, unitTitle } from '../src/i18n/content';
 import { STRINGS } from '../src/i18n/strings';
 import { resolveChrome } from '../src/data/chrome';
 import { getTrack } from '../src/data/tracks';
@@ -88,7 +88,14 @@ const done = (ids: string[]): Record<string, LessonRecord> =>
   Object.fromEntries(ids.map((lessonId) => [lessonId, { lessonId, completed: true, score: 90, completedAt: new Date().toISOString(), xpEarned: 10 }]));
 const lessonsOf = (...ids: string[]) => units.filter((u) => ids.includes(u.id)).flatMap((u) => u.lessons.map((l) => l.id));
 
+// Every test begins a second after the last one, when no sheet is still on its way out.
+let later = 0;
+beforeAll(() => {
+  const now = Date.now.bind(Date);
+  jest.spyOn(Date, 'now').mockImplementation(() => now() + later);
+});
 beforeEach(async () => {
+  later += 1000;
   await AsyncStorage.clear();
   useProgressStore.setState({ ...fresh, hydrated: true }, true);
   useSettingsStore.setState({ hydrated: true, planOffered: false, notificationsEnabled: false, remindersWanted: false });
@@ -194,6 +201,19 @@ describe('word cards', () => {
     expect(texts()).toEqual(expect.arrayContaining([t.cards.leftTitle, t.rewards.level(2)]));
   });
 
+  it('go on with the answer of the next card hidden, also when the last one was turned already', async () => {
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString();
+    const due = content.vocabulary.slice(0, 3).map(({ id }) => [id, { vocabId: id, masteryLevel: 1, nextReviewAt: yesterday, lastReviewedAt: yesterday }]);
+    await act(async () => { useProgressStore.setState({ totalXp: 99, currentLevel: 1, vocabMastery: Object.fromEntries(due) }); });
+    await open('Flashcard', { mode: 'review' });
+    await show();
+    await press(t.cards.know);
+    await show();
+    await press(t.common.close);
+    await press(new RegExp(`${t.common.continue}$`));
+    expect([has(t.cards.showMeaning), has(t.cards.know)]).toEqual([true, false]);
+  });
+
   it('open at the word that was asked for', async () => {
     const word = content.vocabulary.find((w) => w.theme !== theme)!;
     await open('Flashcard', { theme: word.theme, vocabId: word.id });
@@ -237,6 +257,38 @@ describe('the first page', () => {
     expect(texts()).toContain(`${t.unit.lockedUnit(first)}.`);
     await press(t.unit.goTo(first));
     expect(has(`${lessonTitle(units[0].lessons[0], 'en')}: ${t.home.start}`)).toBe(true);
+  });
+});
+
+describe('a sheet', () => {
+  const lesson = units[0].lessons[0];
+  const unitRow = new RegExp(`^${unitTitle(units[0], 'en')}, `);
+
+  it('that follows another waits until that is gone, because iOS would drop it', async () => {
+    await open('Lesson', { lessonId: lesson.id, unitId: lesson.unitId });
+    await press(t.lesson.practice);
+    await answer(true);
+    await close();
+    await open('MainTabs');
+    await press(unitRow);
+    await press(new RegExp(`^${lessonTitle(lesson, 'en')}\\. `));
+    expect(where()).toBe('Lesson');
+    expect(texts()).not.toContain(t.lesson.resumeTitle);
+    await wait(500);
+    expect(texts()).toContain(t.lesson.resumeTitle);
+  });
+
+  it('makes room for a page that opens on top of its own, and is there again afterwards', async () => {
+    const inSheet = unitDescription(units[0], 'en');
+    await open('MainTabs');
+    await press(unitRow);
+    expect(texts()).toContain(inSheet);
+    await act(async () => nav.navigate('Flashcard', { theme: content.vocabThemes[0].id }));
+    expect(texts()).not.toContain(inSheet);
+    await press(t.common.close);
+    await wait(500);
+    expect(where()).toBe('MainTabs');
+    expect(texts()).toContain(inSheet);
   });
 });
 

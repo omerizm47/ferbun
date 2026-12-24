@@ -97,7 +97,7 @@ export default function WordOrderExercise({ exercise, onAnswer, disabled }: Prop
                 accessibilityHint={disabled || used ? undefined : t.exercises.orderAddHint}
                 accessibilityState={{ disabled: disabled || used }}
               >
-                <Txt v="strong" color={used ? 'transparent' : disabled ? c.ink2 : c.ink} style={s.word}>{tile.text}</Txt>
+                <Txt v="strong" color={disabled ? c.ink2 : c.ink} style={[s.word, used && s.gone]}>{tile.text}</Txt>
               </Press>
             );
           })}
@@ -115,4 +115,6 @@ const s = StyleSheet.create({
   bank: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
   tile: { minHeight: 52, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1.5 },
   word: { fontSize: 19, lineHeight: 26 },
+  /** Not a transparent colour: Android paints that text black. */
+  gone: { opacity: 0 },
 });

@@ -19,7 +19,7 @@
 
 ## Why it exists
 
-Kurdish has tens of millions of speakers and almost no decent learning software. The apps that do exist want an account, a subscription, and a signal. Fêrbûn wants none of those. Every lesson, story and word ships inside the binary, so it works on a village bus with no coverage and on a phone that has never been signed in to anything.
+Kurdish has tens of millions of speakers and almost no decent learning software. The apps that do exist want an account, a subscription, and a signal. Fêrbûn wants none of those. Every lesson, story and word ships inside the app, so it works on a village bus with no coverage and on a phone that has never been signed in to anything.
 
 ## What is in it
 
@@ -27,14 +27,16 @@ The interface speaks **English or Turkish**, and that choice is separate from th
 
 | Track | Status | Content |
 |---|---|---|
-| **Kurmancî** (Latin script) | Complete | 3 courses, 10 units, 40 lessons, 292 words across 17 themes, 14 interactive stories |
-| **Sorani** (Latin script) | In progress | Vocabulary and the first courses authored, remaining lessons registered as real empty lessons rather than crashes |
+| **Kurmancî** (Latin script) | Complete | 3 courses, 16 units, 67 lessons, 346 words across 17 themes, 14 interactive stories |
+| **Sorani** (Latin script) | Written, not yet fully checked by a native speaker | 3 courses, 10 units, 40 lessons, 275 words across 17 themes, 1 story |
 
-Lessons come in four shapes: `vocab`, `grammar`, `culture`, `reading`. Stories carry a gloss for every single word plus comprehension questions, so tapping an unknown word never breaks the reading.
+Lessons come in four shapes: `vocab`, `grammar`, `culture`, `reading`. Stories carry a gloss for every single word, a translation for every sentence and comprehension questions, so tapping an unknown word never breaks the reading.
+
+Whoever knows some Kurdish already can take a short placement test and start where it fits. A lesson can be left at any question and goes on from there.
 
 ## How it looks, and why
 
-Learning a language takes as long as weaving a kilim, and is done the same way, one row at a time. So the course *is* a kilim. Forty lessons are forty motifs in ten bands. Finishing a lesson weaves its motif in front of you; a lesson with no mistakes gets a fine thread around its motif; what you have not learned yet is bare warp. At the end of the cloth is your own name.
+Learning a language takes as long as weaving a kilim, and is done the same way, one row at a time. So the course *is* a kilim. Sixty-seven lessons are sixty-seven motifs in sixteen bands, one figure and one set of dyes per unit. Finishing a lesson weaves its motif in front of you; a lesson with no mistakes gets a fine thread around its motif; what you have not learned yet is bare warp. At the end of the cloth is your own name.
 
 The cloth is the reward, not the interface. A few rules keep it out of the way:
 
@@ -43,9 +45,10 @@ The cloth is the reward, not the interface. A few rules keep it out of the way:
 - **One piece of cloth per page.** Pattern is kept for the lesson you are on and for the rug you have woven so far, which hangs in You.
 - **Kurdish has its own typeface.** Titles are set in Kilim, drawn for this app out of straight edges and 45 degree cuts, with a circumflex as big as a mountain because `ê` and `e` are different letters. The words you are there to learn are set in Kufam, which is made for reading.
 - **Nothing in the way.** No pop-ups after a lesson, no tour, no ads. Right and wrong are said in pale colours and in words.
+
 ## How the learning works
 
-**Spaced repetition.** Each word carries a mastery level from 0 to 5. Getting it right pushes the next review out along a fixed ladder of 0, 1, 3, 7, 14 and 30 days. Getting it wrong drops it one rung, never all the way back to zero. The home screen derives a live "due now" count straight from that state, so there is no queue to rebuild and nothing to sync.
+**Spaced repetition.** Each word carries a mastery level from 0 to 5. Getting it right pushes the next review out along a fixed ladder of 0, 1, 3, 7, 14 and 30 days. Getting it wrong drops it one rung, never all the way back to zero, and brings it back the same day. That is one rule for word cards and lessons alike. The home screen derives a live "due now" count straight from that state, so there is no queue to rebuild and nothing to sync.
 
 ```mermaid
 graph LR
@@ -61,26 +64,29 @@ graph LR
   L5 -.->|wrong| L4
 ```
 
-**Words to practice.** Anything stuck at mastery 0 or 1 is available as its own flashcard deck, so you can drill what is actually failing without waiting for a timer to fire.
+**Words to practice.** Words you have missed and not known again since are available as their own deck, so you can drill what is actually failing without waiting for a review to come due.
 
-**Rapid fire.** A timed round for when you want pressure instead of patience.
+**Word marathon.** A timed round for when you want pressure instead of patience, or the same without a clock. A round with at least 5 right answers keeps your streak.
 
-**Streaks that mean something.** Consecutive days move you through Candle, Spark, Campfire, Bonfire and Newroz Fire at 3, 7, 14 and 30 days. 100 points is a level. There is a daily goal in points that resets at midnight without a background timer, and 12 badges to find.
+**Streaks that mean something.** Consecutive days move you through Candle, Spark, Campfire, Bonfire and Newroz Fire at 3, 7, 14 and 30 days. One missed day a week is forgiven. 100 points is a level. There is a daily goal in points that resets at midnight without a background timer, and 12 badges to find.
 
 ## Offline and private
 
-There is no backend. There is no account. There is no analytics call.
+There is no backend of our own, no account and no analytics. The one network request is the check for app updates, which goes to Expo and is described in the [privacy policy](https://omerizm47.github.io/ferbun/privacy-policy.html).
 
-Progress lives on the device in `AsyncStorage` under a versioned schema, with a migration path and a backup key, so an app update cannot quietly eat a 40 day streak. Turning the phone off aeroplane mode changes nothing about how the app behaves.
+Progress lives on the device in `AsyncStorage` under a versioned schema, with a migration path and a backup key, so an app update cannot quietly eat a 40 day streak. If the saved data cannot be read, the app says so and never saves over it.
 
 ## Content provenance
 
-Language content is not vibes. Taught Sorani entries cite a source declared in [`src/data/sources.ts`](src/data/sources.ts), currently Thackston's *Sorani Kurdish: A Reference Grammar with Selected Readings* (Harvard). Two checks run over the corpus:
+Language content is not vibes. Taught Sorani entries cite a source declared in [`src/data/sources.ts`](src/data/sources.ts), currently Thackston's *Sorani Kurdish: A Reference Grammar with Selected Readings* (Harvard). Three checks run over the content:
 
 ```bash
-npm run selfcheck          # structural integrity of the content tree
-npm run verify-citations   # every citation locator resolves to a region the volume actually has
+npm test                               # content rules, answer checking, progress, pages
+npm run selfcheck                      # structural integrity of the content tree
+npm run verify-citations -- --offline  # every cited page number exists in the volume
 ```
+
+Without `--offline`, the citation check also searches the book itself. That needs your own copy at `docs/sources/thackston-sorani-grammar.pdf` (it is under copyright, so it is not in this repository) and Python with `pymupdf`.
 
 The citation check is deliberately honest about its own limits. It proves a locator is well formed and points inside a part of the book that exists. It does not prove the cited page says what the author claims, and it cannot tell you whether a form is idiomatic or current. That still needs a speaker.
 
@@ -106,16 +112,20 @@ Builds are produced with EAS, configured in [`eas.json`](eas.json).
 ```
 App.tsx                 Root: fonts, theme, navigation, providers
 src/
-  screens/              Setup (first run), Home, Lesson, Vocab, Flashcard,
+  screens/              Setup (first run), Home, Placement, Lesson, Vocab, Flashcard,
                         RapidFire, StoriesList, Story, Profile, Settings
   kilim/                Motifs, dyes, and the course read as cloth. No UI in here
   components/
     kilim/              Bands, motifs, the shuttle, the hanging rug
     ui/                 Text, buttons, sheets and the other shared pieces
+    lesson/ exercises/  A run through a lesson, and its kinds of questions
+    flashcards/ words/  Word cards and the dictionary
+    marathon/ story/    The rules of the word marathon and of story words
   data/
     tracks.ts           Track registry: one entry per taught variety
     courses.ts          Kurmancî course tree
-    vocabulary.ts       292 words, 17 themes
+    vocabulary.ts       Words, themes and example sentences
+    kmr/                The units added to Kurmancî later
     stories.ts          14 stories with per-word glosses
     exercises.ts        Teach cards and exercises per lesson
     sources.ts          Provenance registry for cited content

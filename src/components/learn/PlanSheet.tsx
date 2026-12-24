@@ -3,22 +3,15 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { DAILY_GOAL_OPTIONS } from '../../theme';
 import { useColors } from '../../theme/themeContext';
 import { useLang } from '../../i18n/LanguageProvider';
-import type { TrackContent } from '../../data/tracks';
 import { useTrackContent } from '../../hooks/useTrackContent';
 import { turnRemindersOn } from '../../stores/reminderSync';
 import { useSettingsStore } from '../../stores/settingsStore';
-import { maxLessonXp } from '../../utils/lessonScoring';
+import { smallestPerfectLesson } from '../../utils/lessonScoring';
 import Btn from '../ui/Btn';
 import Choice from '../ui/Choice';
 import Sheet from '../ui/Sheet';
 import Toggle from '../ui/Toggle';
 import Txt from '../ui/Txt';
-
-/** What the smallest lesson of the course pays for a run without mistakes, to measure a goal against. */
-function smallestPerfectLesson({ courses, getExercisesForLesson }: TrackContent): number {
-  const sizes = courses.flatMap((c) => c.units.flatMap((u) => u.lessons)).map((l) => getExercisesForLesson(l.id).length);
-  return Math.min(...sizes.filter((n) => n > 0).map(maxLessonXp));
-}
 
 /**
  * The one time the app asks for a daily goal and a reminder: after the first
@@ -38,7 +31,8 @@ export default function PlanSheet({ onClose }: { onClose: (denied: boolean) => v
   const save = async () => {
     setDailyGoalXp(goal);
     setPlanOffered();
-    onClose(remind && (await turnRemindersOn(lang)) === 'denied');
+    if (!remind) onClose(false);
+    else if ((await turnRemindersOn(lang, () => onClose(false))) === 'denied') onClose(true);
   };
 
   return (

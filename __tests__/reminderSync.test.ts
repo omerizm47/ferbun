@@ -77,6 +77,15 @@ describe('the switch', () => {
     expect(scheduleDailyReminder).toHaveBeenCalledWith(18, 'tr');
   });
 
+  it('tells that it was allowed before the queue is filled, and nothing when it was not', async () => {
+    const onAllowed = jest.fn(() => expect(scheduleDailyReminder).not.toHaveBeenCalled());
+    await turnRemindersOn('en', onAllowed);
+    expect(scheduleDailyReminder).toHaveBeenCalledTimes(1);
+    mockPermission = false;
+    await turnRemindersOn('en', onAllowed);
+    expect(onAllowed).toHaveBeenCalledTimes(1);
+  });
+
   it('regression: allowing notifications in the system settings afterwards is enough', async () => {
     mockPermission = false;
     expect(await turnRemindersOn('tr')).toBe('denied');

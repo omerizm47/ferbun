@@ -1,9 +1,10 @@
 import React, { useRef, useState } from 'react';
-import { Keyboard, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { Keyboard, Platform, ScrollView, StyleSheet, TextInput, useWindowDimensions } from 'react-native';
 import { FIELD, FONT } from '../../theme';
 import { useTheme } from '../../theme/themeContext';
 import { Exercise } from '../../data/types';
 import { useChrome } from '../../hooks/useChrome';
+import { useKeyboardUp } from '../../hooks/useKeyboardUp';
 import { useKurdishTextInput } from '../../hooks/useKurdishTextInput';
 import { useTrackContent } from '../../hooks/useTrackContent';
 import { useLang } from '../../i18n/LanguageProvider';
@@ -25,6 +26,9 @@ interface Props {
   keyboardVerticalOffset: number;
 }
 
+/** Below this height the keyboard leaves too little for the question and its answer at full size. */
+const SHORT_PHONE = 720;
+
 /**
  * The three exercises answered by typing: translate a line, fill a gap, or
  * write a word from its meaning. They differ in what they ask and in how
@@ -38,6 +42,11 @@ export default function TypedExercise({ exercise, onAnswer, disabled, keyboardVe
   const { value, inputRef, onChangeText, onSelectionChange, insert } = useKurdishTextInput();
   const [submitted, setSubmitted] = useState(false);
   const [focused, setFocused] = useState(false);
+  const { height } = useWindowDimensions();
+  const keyboardUp = useKeyboardUp();
+  // On Android, Back puts the keyboard away and leaves the field its focus.
+  const typing = Platform.OS === 'android' ? keyboardUp : focused;
+  const cramped = typing && height < SHORT_PHONE;
   // A ref beside the state: two taps can arrive before the next render.
   const answered = useRef(false);
 
@@ -73,11 +82,11 @@ export default function TypedExercise({ exercise, onAnswer, disabled, keyboardVe
 
   return (
     <AboveKeyboard style={s.fill} keyboardVerticalOffset={keyboardVerticalOffset}>
-      <ScrollView contentContainerStyle={page.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <Prompt taskKu={kind.taskKu} task={kind.task} ku={ku} text={text} />
+      <ScrollView contentContainerStyle={[page.scroll, cramped && s.crampedPage]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <Prompt taskKu={kind.taskKu} task={kind.task} ku={ku} text={text} compact={cramped} />
         <TextInput
           ref={inputRef}
-          style={[s.input, { color: c.ink, backgroundColor: c.raised, borderColor: focused ? c.ink : c.line }]}
+          style={[s.input, { color: c.ink, backgroundColor: c.raised, borderColor: focused ? c.ink : c.line }, cramped && s.crampedInput]}
           placeholder={kind.placeholder}
           placeholderTextColor={c.ink2}
           selectionColor={c.ink}
@@ -99,7 +108,7 @@ export default function TypedExercise({ exercise, onAnswer, disabled, keyboardVe
           maxFontSizeMultiplier={1.4}
         />
       </ScrollView>
-      {!disabled && !submitted && <AnswerFoot onCheck={submit} onDontKnow={giveUp} tight={focused}><LetterKeys onInsert={insert} /></AnswerFoot>}
+      {!disabled && !submitted && <AnswerFoot onCheck={submit} onDontKnow={giveUp} tight={typing} low={cramped}><LetterKeys onInsert={insert} /></AnswerFoot>}
     </AboveKeyboard>
   );
 }
@@ -107,4 +116,6 @@ export default function TypedExercise({ exercise, onAnswer, disabled, keyboardVe
 const s = StyleSheet.create({
   fill: { flex: 1 },
   input: { ...FIELD, minHeight: 66, paddingHorizontal: 16, paddingVertical: 14, borderWidth: 2, fontFamily: FONT.bold, fontSize: 24 },
+  crampedPage: { paddingTop: 0, paddingBottom: 4, gap: 4 },
+  crampedInput: { minHeight: 50, paddingVertical: 8, fontSize: 20 },
 });

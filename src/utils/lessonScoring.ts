@@ -1,3 +1,4 @@
+import type { TrackContent } from '../data/tracks';
 import { XP_PER_LESSON, XP_PER_PERFECT_LESSON } from '../theme';
 
 /**
@@ -42,3 +43,9 @@ export function lessonXp(score: number, maxCombo: number): number {
 
 /** The most a lesson of this length can ever pay as a best score. */
 export const maxLessonXp = (totalExercises: number): number => lessonXp(100, totalExercises);
+
+/** What the smallest lesson of a course pays for a run without mistakes, to measure a daily goal against. */
+export function smallestPerfectLesson({ courses, getExercisesForLesson }: Pick<TrackContent, 'courses' | 'getExercisesForLesson'>): number {
+  const sizes = courses.flatMap((c) => c.units.flatMap((u) => u.lessons)).map((l) => getExercisesForLesson(l.id).length);
+  return Math.min(...sizes.filter((n) => n > 0).map(maxLessonXp));
+}

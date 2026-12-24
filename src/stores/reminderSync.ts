@@ -43,14 +43,17 @@ export async function syncReminders(lang: Lang): Promise<void> {
  * Switch reminders on, asking for the permission if needed. On 'denied' the
  * caller offers the way to the system settings; the wish is remembered, and
  * syncReminders fulfils it when the learner comes back with the permission given.
+ * `onAllowed` runs before the reminders are queued: two months of them take a
+ * moment, and no page has to wait for that.
  */
-export async function turnRemindersOn(lang: Lang): Promise<'on' | 'denied'> {
+export async function turnRemindersOn(lang: Lang, onAllowed?: () => void): Promise<'on' | 'denied'> {
   const { holdReminders, setNotificationsEnabled } = useSettingsStore.getState();
   if (!(await requestNotificationPermission())) {
     holdReminders();
     return 'denied';
   }
   setNotificationsEnabled(true);
+  onAllowed?.();
   await scheduleDailyReminder(useSettingsStore.getState().reminderHour, lang);
   return 'on';
 }

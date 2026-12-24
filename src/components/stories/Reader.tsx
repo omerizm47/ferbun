@@ -105,7 +105,8 @@ export default function Reader({ story, at, onWord, glossed, onToggleGlosses, on
                   allowFontScaling={false}
                   onPress={w.isPunctuation ? undefined : (e) => pick(e, { paragraph: pi, word: wi })}
                   style={at?.paragraph === pi && at.word === wi ? mark : undefined}
-                  accessibilityRole={w.isPunctuation ? undefined : 'button'}
+                  // Of the words in a text, Android lets TalkBack reach only the links.
+                  accessibilityRole={w.isPunctuation ? undefined : 'link'}
                   accessibilityLabel={w.isPunctuation ? undefined : t.reader.wordA11y(bare(w.ku))}
                 >
                   {w.ku}

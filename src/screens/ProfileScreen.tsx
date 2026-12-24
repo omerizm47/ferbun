@@ -61,9 +61,9 @@ export default function ProfileScreen() {
   ];
 
   return (
-    <View style={[s.fill, { backgroundColor: c.wall }]}>
+    <View style={[s.fill, { backgroundColor: c.wall, paddingTop: insets.top }]}>
       <FocusAwareStatusBar />
-      <ScrollView contentContainerStyle={[s.content, { paddingTop: insets.top + 12 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         <View style={s.head}>
           <Press onPress={() => setEditing(true)} style={s.who} accessibilityLabel={t.profile.editA11y(name)}>
             <Motif name={AVATAR_MOTIF[avatarIcon] ?? 'sun'} palette={signPalette(signDye(avatarColor))} width={78} />
@@ -105,7 +105,7 @@ export default function ProfileScreen() {
 
 const s = StyleSheet.create({
   fill: { flex: 1 },
-  content: { paddingHorizontal: GUTTER, paddingBottom: 36, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
+  content: { paddingHorizontal: GUTTER, paddingTop: 12, paddingBottom: 36, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', marginBottom: 24 },
   who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 },
   name: { flexDirection: 'row', alignItems: 'center', gap: 10 },
