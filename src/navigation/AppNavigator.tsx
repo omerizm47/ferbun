@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
-import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
+import { InitialState, NavigationContainer, NavigatorScreenParams, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useOnboardingStore } from '../stores/onboardingStore';
@@ -9,37 +9,41 @@ import { useProgressStore } from '../stores/progressStore';
 import { scheduleDailyReminder, cancelDailyReminder, hasNotificationPermission } from '../utils/notifications';
 import { useTheme } from '../theme/ThemeProvider';
 import { useLang } from '../i18n/LanguageProvider';
-import CraftedTabBar from '../components/ui/CraftedTabBar';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+import { getActiveTrackContent } from '../hooks/useTrackContent';
+import { nextOn, readLoom } from '../kilim/loom';
+import TabBar from '../components/ui/TabBar';
 import BrandSplash from '../components/ui/BrandSplash';
 
-import OnboardingScreen from '../screens/OnboardingScreen';
-import LanguagePickerScreen from '../screens/LanguagePickerScreen';
+import SetupScreen from '../screens/SetupScreen';
 import HomeScreen from '../screens/HomeScreen';
 import VocabScreen from '../screens/VocabScreen';
 import StoriesListScreen from '../screens/StoriesListScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import LessonScreen from '../screens/LessonScreen';
-import UnitScreen from '../screens/UnitScreen';
 import FlashcardScreen from '../screens/FlashcardScreen';
 import StoryScreen from '../screens/StoryScreen';
 import RapidFireScreen from '../screens/RapidFireScreen';
+import SettingsScreen from '../screens/SettingsScreen';
+
+export type TabParamList = { Home: undefined; Vocab: undefined; Stories: undefined; Profile: undefined };
 
 export type RootStackParamList = {
-  MainTabs: undefined;
+  MainTabs: NavigatorScreenParams<TabParamList> | undefined;
   Lesson: { lessonId: string; unitId: string };
-  Unit: { unitId: string; courseId: string };
   Flashcard: { theme?: string; mode?: 'review' | 'weak' };
   Story: { storyId: string };
   RapidFire: undefined;
+  Settings: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
-const Tab = createBottomTabNavigator();
+const Tab = createBottomTabNavigator<TabParamList>();
 
 function MainTabs() {
   return (
     <Tab.Navigator
-      tabBar={(props) => <CraftedTabBar {...props} />}
+      tabBar={(props) => <TabBar {...props} />}
       screenOptions={{ headerShown: false }}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
@@ -57,26 +61,29 @@ export default function AppNavigator() {
   const settingsHydrated = useSettingsStore((s) => s.hydrated);
   const progressHydrated = useProgressStore((s) => s.hydrated);
   const activeTrack = useProgressStore((s) => s.activeTrack);
-  const { chosen, lang } = useLang();
+  const { lang } = useLang();
+  const still = useReducedMotion();
   const { colors: c, scheme } = useTheme();
 
   // Match React Navigation's scene/window background to the active scheme so the
-  // default white background never shows through (e.g. behind the tab bar's
-  // rounded top corners) in dark mode.
+  // default white background never shows through between screens in dark mode.
   const navTheme = useMemo(() => {
     const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
     return {
       ...base,
       colors: {
         ...base.colors,
-        background: c.cream[50],
-        card: c.cream[50],
-        text: c.midnight[800],
-        border: c.gray[200],
-        primary: c.fire[600],
+        background: c.wall,
+        card: c.wall,
+        text: c.ink,
+        border: c.line,
+        primary: c.ink,
       },
     };
   }, [scheme, c]);
+
+  /** Where the app opens, when that is not the first tab. */
+  const opening = useRef<InitialState | undefined>(undefined);
 
   const langRef = useRef(lang);
   langRef.current = lang;
@@ -126,36 +133,36 @@ export default function AppNavigator() {
     return () => sub.remove();
   }, [syncReminders]);
 
-  if (showOnboarding === null || !progressHydrated) return <BrandSplash colors={c} />; // loading
+  if (showOnboarding === null || !progressHydrated) return <BrandSplash />; // loading
 
-  // Brand-new users pick their base language before the intro carousel, so the
-  // onboarding copy is already in their language. Existing testers are past
-  // onboarding, so they never see this and stay on English until they switch
-  // it in Profile.
-  if (showOnboarding && !chosen) return <LanguagePickerScreen />;
-
+  // Only for new learners. Anyone past the first run keeps the language and
+  // variety they have, and changes them in Settings. The last button says "Start
+  // learning", and means it: setup ends inside the first lesson.
   if (showOnboarding) {
-    return <OnboardingScreen onComplete={complete} />;
+    return (
+      <SetupScreen
+        onComplete={() => {
+          const first = nextOn(readLoom(getActiveTrackContent().courses, useProgressStore.getState().lessonProgress));
+          if (first) opening.current = { routes: [{ name: 'MainTabs' }, { name: 'Lesson', params: { lessonId: first.lesson.id, unitId: first.unit.unit.id } }] };
+          complete();
+        }}
+      />
+    );
   }
 
+  // A round of practice rises over the page and is closed with its X. No swipe
+  // leaves it: on iOS the back gesture would compete with swiping a card.
+  const round = { animation: still ? 'fade' : 'slide_from_bottom', gestureEnabled: false } as const;
+
   return (
-    <NavigationContainer theme={navTheme}>
-      <Stack.Navigator
-        screenOptions={{
-          headerShown: false,
-          animation: 'slide_from_right',
-        }}
-      >
+    <NavigationContainer theme={navTheme} initialState={opening.current}>
+      <Stack.Navigator screenOptions={{ headerShown: false, animation: still ? 'fade' : 'slide_from_right' }}>
         <Stack.Screen name="MainTabs" component={MainTabs} />
-        <Stack.Screen name="Unit" component={UnitScreen} />
-        <Stack.Screen
-          name="Lesson"
-          component={LessonScreen}
-          options={{ gestureEnabled: false }}
-        />
-        <Stack.Screen name="Flashcard" component={FlashcardScreen} />
+        <Stack.Screen name="Lesson" component={LessonScreen} options={round} />
+        <Stack.Screen name="Flashcard" component={FlashcardScreen} options={round} />
         <Stack.Screen name="Story" component={StoryScreen} />
-        <Stack.Screen name="RapidFire" component={RapidFireScreen} />
+        <Stack.Screen name="RapidFire" component={RapidFireScreen} options={round} />
+        <Stack.Screen name="Settings" component={SettingsScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -1,9 +1,9 @@
 import { lessonScore, comboBonusXp, lessonXp, storyPassed, storyPassMark } from '../src/utils/lessonScoring';
-import { isUnitUnlocked, isUnitUnlockedById, isLessonUnlocked } from '../src/utils/unlock';
+import { isUnitUnlocked, isLessonUnlocked } from '../src/utils/unlock';
 import { courses } from '../src/data/courses';
 import { getExercisesForLesson, getLessonTeachCards, getOrderedExercisesForLesson } from '../src/data/exercises';
 import { makeRapidFireCard, glossSenses } from '../src/utils/rapidFire';
-import { upper, streakTierName } from '../src/i18n/content';
+import { streakTierName } from '../src/i18n/content';
 import { partOfSpeechLabel } from '../src/i18n/partOfSpeech';
 import { STRINGS } from '../src/i18n/strings';
 import { vocabulary } from '../src/data/vocabulary';
@@ -68,7 +68,6 @@ describe('unlocking', () => {
 
   it('everything is open when everything is done; unknown ids are locked', () => {
     courses.forEach((c, ci) => c.units.forEach((_, ui) => expect(isUnitUnlocked(ci, ui, all)).toBe(true)));
-    expect(isUnitUnlockedById('nope', all)).toBe(false);
     expect(isLessonUnlocked('nope', all)).toBe(false);
   });
 });
@@ -127,14 +126,6 @@ describe('rapid fire cards', () => {
 });
 
 describe('interface text', () => {
-  it('uppercases Turkish with dotted İ and English normally', () => {
-    expect(upper('Sistem', 'tr')).toBe('SİSTEM');
-    expect(upper('Dil', 'tr')).toBe('DİL');
-    expect(upper('Kıvılcım', 'tr')).toBe('KIVILCIM');
-    expect(upper('İleri', 'tr')).toBe('İLERİ');
-    expect(upper('Light', 'en')).toBe('LIGHT');
-  });
-
   it('labels parts of speech in both languages, with noun gender', () => {
     expect(partOfSpeechLabel('noun', 'tr', 'f')).toBe('dişil isim');
     expect(partOfSpeechLabel('noun', 'en', 'm')).toBe('masculine noun');
@@ -165,12 +156,10 @@ describe('interface text', () => {
     expect(empties(STRINGS.en)).toEqual([]);
   });
 
-  it('strings stored for uppercase display are already uppercase (Turkish-correct)', () => {
-    for (const lang of ['en', 'tr'] as const) {
-      const t = STRINGS[lang];
-      for (const s of [t.lesson.mistakesTitle, t.exercises.correctSpelling, t.exercises.writeKicker, t.lesson.complete, t.story.failGloss, t.coach.kicker, t.lesson.comboBroke(3)]) {
-        expect(s).toBe(upper(s, lang));
-      }
+  it('is written in sentence case, with no words in capitals (so no XP) and no em dashes', () => {
+    const lines = (o: object): string[] => Object.values(o).flatMap((v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? lines(v) : []));
+    for (const line of [...lines(STRINGS.en), ...lines(STRINGS.tr)]) {
+      expect(line).not.toMatch(/\p{Lu}{2,}|—/u);
     }
   });
 });

@@ -13,9 +13,9 @@ export interface ThemeContextValue {
 }
 
 /**
- * Theme context + hooks live in this leaf module (no UI imports) so decorative
- * components can read the palette via useTheme() without importing ThemeProvider
- * — which would import BrandSplash → KurdishDecorations and form a require cycle.
+ * Theme context and hooks live in this leaf module, with no component imports,
+ * so anything can read the palette without importing ThemeProvider (which draws
+ * BrandSplash) and closing a require cycle.
  */
 export const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 

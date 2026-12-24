@@ -92,18 +92,6 @@ export function resolveStoryQuestion(
   return { question: q.question, options: q.options, correct: q.correctAnswer };
 }
 
-// --- Display casing ----------------------------------------------------------
-/**
- * Uppercase a bridge-language (TR/EN) label for display. Native and CSS
- * `textTransform: 'uppercase'` ignore Turkish casing rules (i → İ), turning
- * "Sistem" into "SISTEM"; pre-uppercasing with the right rule fixes that (the
- * style's own transform then leaves it unchanged). Never use on Kurmanji text:
- * in Kurmanji, i uppercases to a dotless I.
- */
-export function upper(s: string, lang: Lang): string {
-  return lang === 'tr' ? s.replace(/i/g, 'İ').toUpperCase() : s.toUpperCase();
-}
-
 // --- Streak tiers ------------------------------------------------------------
 /** Localized name of a streak tier (STREAK_LEVELS[*].label is the stable English key). */
 export function streakTierName(label: string, t: UiStrings): string {

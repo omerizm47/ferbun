@@ -1,15 +1,14 @@
-import React, { useState, useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { SPACING } from '../../theme';
+import React, { useMemo, useState } from 'react';
+import { ScrollView } from 'react-native';
 import { Exercise } from '../../data/types';
-import { shuffle } from '../../utils/shuffle';
-import { haptics } from '../../utils/haptics';
-import { useLang } from '../../i18n/LanguageProvider';
-import { resolveChoices, exercisePrompt, exercisePromptKu } from '../../i18n/content';
 import { useChrome } from '../../hooks/useChrome';
-import { bilingualKicker } from '../../data/chrome';
-import QuestionPrompt from './QuestionPrompt';
-import OptionRow, { OptionState } from './OptionRow';
+import { useLang } from '../../i18n/LanguageProvider';
+import { exercisePrompt, exercisePromptKu, resolveChoices } from '../../i18n/content';
+import { haptics } from '../../utils/haptics';
+import { shuffle } from '../../utils/shuffle';
+import AnswerRow, { AnswerState } from '../lesson/AnswerRow';
+import Prompt from '../lesson/Prompt';
+import { page } from './page';
 
 interface Props {
   exercise: Exercise;
@@ -32,7 +31,7 @@ export default function MultipleChoiceExercise({ exercise, onAnswer, disabled }:
   // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle only when the exercise or language changes
   const options = useMemo(() => shuffle(localizedOptions ?? []), [exercise.id, lang]);
 
-  const handleSelect = (option: string) => {
+  const choose = (option: string) => {
     if (disabled) return;
     setSelected(option);
     const isCorrect = isCorrectOption(option);
@@ -40,33 +39,15 @@ export default function MultipleChoiceExercise({ exercise, onAnswer, disabled }:
     onAnswer(isCorrect);
   };
 
+  const stateOf = (option: string): AnswerState => {
+    if (!disabled) return 'open';
+    return isCorrectOption(option) ? 'right' : selected === option ? 'wrong' : 'rest';
+  };
+
   return (
-    <View style={styles.container}>
-      <QuestionPrompt kicker={bilingualKicker(chrome.exChooseKicker, t.exercises.chooseKicker)} questionKu={exercisePromptKu(exercise, lang)} questionEn={exercisePrompt(exercise, lang)} />
-      <View style={styles.options}>
-        {options.map((option, index) => {
-          const isSelected = selected === option;
-          const isCorrect = isCorrectOption(option);
-          const state: OptionState = disabled
-            ? (isCorrect ? 'correct' : isSelected ? 'wrong' : 'idle')
-            : (isSelected ? 'selected' : 'idle');
-          return (
-            <OptionRow
-              key={index}
-              index={index}
-              label={option}
-              state={state}
-              onPress={() => handleSelect(option)}
-              disabled={disabled}
-            />
-          );
-        })}
-      </View>
-    </View>
+    <ScrollView contentContainerStyle={page.scroll} showsVerticalScrollIndicator={false}>
+      <Prompt taskKu={chrome.exChooseKicker} task={t.exercises.choose} ku={exercisePromptKu(exercise, lang)} text={exercisePrompt(exercise, lang)} />
+      {options.map((option, i) => <AnswerRow key={i} label={option} state={stateOf(option)} onPress={() => choose(option)} />)}
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  options: { gap: SPACING.sm },
-});

@@ -1,17 +1,14 @@
 import React from 'react';
-import { StatusBar, StatusBarProps } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
+import SystemBar from './SystemBar';
 
 /**
- * Status bar settings that apply only while the screen is focused.
+ * The status bar for screens inside the tabs, set only while the screen is in front.
  *
  * React Native's <StatusBar> is a stack where the most recently *mounted*
- * instance wins. Tab screens stay mounted when you switch tabs, so a plain
- * <StatusBar> on a background tab could keep its (wrong) style: white icons
- * on a cream screen, or dark icons on the orange header. Rendering it only
- * while focused makes the visible screen always decide.
+ * instance wins. Tab screens stay mounted when you switch tabs, so a plain one
+ * on a background tab could keep its (wrong) style.
  */
-export default function FocusAwareStatusBar(props: StatusBarProps) {
-  const isFocused = useIsFocused();
-  return isFocused ? <StatusBar {...props} /> : null;
+export default function FocusAwareStatusBar() {
+  return useIsFocused() ? <SystemBar /> : null;
 }

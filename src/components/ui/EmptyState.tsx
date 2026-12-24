@@ -1,13 +1,17 @@
-import React, { useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { SPACING, FONT_SIZE, ThemeColors } from '../../theme';
-import { useColors } from '../../theme/ThemeProvider';
-import { KurdishSun, KilimBorder } from './KurdishDecorations';
-import Button from './Button';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { GUTTER } from '../../theme';
+import { useColors } from '../../theme/themeContext';
+import { MotifName } from '../../kilim/motifs';
+import { palette } from '../../kilim/palettes';
+import Motif from '../kilim/Motif';
+import Btn from './Btn';
+import { sentence } from './Ku';
+import Txt from './Txt';
 
 interface Props {
-  icon?: keyof typeof Ionicons.glyphMap;
+  /** Drawn as an outline on the loom: something not woven yet. */
+  motif?: MotifName;
   titleKu?: string;
   title: string;
   message?: string;
@@ -15,46 +19,23 @@ interface Props {
   onAction?: () => void;
 }
 
-/**
- * Shared, culturally-grounded empty / fallback state. A faint Kurdish sun crest
- * sits behind the icon, with a kilim accent under a bilingual title — so every
- * "nothing here" or "not found" moment still feels crafted and on-brand instead
- * of a bare line of text.
- */
-export default function EmptyState({ icon = 'leaf-outline', titleKu, title, message, actionLabel, onAction }: Props) {
+/** Nothing to show, said plainly, with the way on. */
+export default function EmptyState({ motif = 'chest', titleKu, title, message, actionLabel, onAction }: Props) {
   const c = useColors();
-  const styles = useMemo(() => makeStyles(c), [c]);
   return (
-    <View style={styles.wrap}>
-      <View style={styles.crest}>
-        <View style={styles.sun} pointerEvents="none">
-          <KurdishSun size={120} color={c.fire[200]} />
-        </View>
-        <View style={styles.iconDisc}>
-          <Ionicons name={icon} size={36} color={c.fire[500]} />
-        </View>
-      </View>
-      {titleKu ? <Text style={styles.titleKu}>{titleKu}</Text> : null}
-      <Text style={styles.title}>{title}</Text>
-      <View style={styles.kilim} pointerEvents="none">
-        <KilimBorder width={100} color={c.fire[300]} />
-      </View>
-      {message ? <Text style={styles.message}>{message}</Text> : null}
-      {actionLabel && onAction ? (
-        <Button label={actionLabel} onPress={onAction} fullWidth={false} style={styles.action} />
-      ) : null}
+    <View style={s.wrap}>
+      <Motif name={motif} palette={palette(0)} width={132} mode="bare" />
+      {titleKu ? <Txt v="heading" center style={s.ku}>{sentence(titleKu)}</Txt> : null}
+      <Txt v="strong" center style={!titleKu && s.ku}>{title}</Txt>
+      {message ? <Txt color={c.ink2} center style={s.message}>{message}</Txt> : null}
+      {actionLabel && onAction ? <Btn label={actionLabel} onPress={onAction} style={s.action} /> : null}
     </View>
   );
 }
 
-const makeStyles = (c: ThemeColors) => StyleSheet.create({
-  wrap: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: SPACING.xl },
-  crest: { width: 120, height: 120, justifyContent: 'center', alignItems: 'center', marginBottom: SPACING.lg },
-  sun: { position: 'absolute', opacity: 0.5 },
-  iconDisc: { width: 72, height: 72, borderRadius: 36, backgroundColor: c.white, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: c.fire[100] },
-  titleKu: { fontSize: FONT_SIZE.xxl, fontWeight: '800', color: c.fire[600], letterSpacing: -0.5, textAlign: 'center' },
-  title: { fontSize: FONT_SIZE.lg, fontWeight: '700', color: c.midnight[800], textAlign: 'center', marginTop: 2 },
-  kilim: { marginVertical: SPACING.md, opacity: 0.9 },
-  message: { fontSize: FONT_SIZE.md, color: c.gray[500], textAlign: 'center', lineHeight: 22, maxWidth: 300 },
-  action: { marginTop: SPACING.xl, paddingHorizontal: SPACING.xxl },
+const s = StyleSheet.create({
+  wrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: GUTTER * 2, paddingBottom: 60 },
+  ku: { marginTop: 18 },
+  message: { marginTop: 6, maxWidth: 320 },
+  action: { marginTop: 26, alignSelf: 'stretch' },
 });

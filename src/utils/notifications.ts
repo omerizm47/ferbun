@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { getActiveTrackContent } from '../hooks/useTrackContent';
 import type { VocabWord } from '../data/types';
+import { DYE } from '../theme';
 import { Lang } from '../i18n/types';
 import { STRINGS } from '../i18n/strings';
 
@@ -37,7 +38,7 @@ export async function ensureAndroidChannel(): Promise<void> {
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: 'Daily reminders',
       importance: Notifications.AndroidImportance.DEFAULT,
-      lightColor: '#E85D00',
+      lightColor: DYE.fire,
     });
   } catch {
     /* no-op */
@@ -129,8 +130,8 @@ async function scheduleNow(hour: number, lang: Lang): Promise<void> {
       const meaning = lang === 'tr' ? (word.wordTr || word.wordEn) : word.wordEn;
       await Notifications.scheduleNotificationAsync({
         content: {
-          title: t.reminders.wordOfDayTitle,
-          body: t.reminders.wordOfDayBody(word.wordKu, meaning),
+          title: t.notifications.wordOfDayTitle,
+          body: t.notifications.wordOfDayBody(word.wordKu, meaning),
           sound: 'default',
         },
         trigger: {

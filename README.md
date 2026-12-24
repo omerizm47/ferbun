@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/icon.png" alt="Fêrbûn" width="88">
+<img src="assets/icon-playstore.png" alt="Fêrbûn" width="88">
 
 # Fêrbûn
 
@@ -13,7 +13,7 @@
 ![React Native](https://img.shields.io/badge/React_Native_0.81-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 
-<img src="docs/shot-1.jpg" width="22%"> <img src="docs/shot-2.jpg" width="22%"> <img src="docs/shot-3.jpg" width="22%"> <img src="docs/shot-4.jpg" width="22%">
+<img src="docs/readme/learn.jpg" alt="The course as a kilim, one motif per lesson" width="22%"> <img src="docs/readme/cards.jpg" alt="A word card" width="22%"> <img src="docs/readme/story.jpg" alt="A story with every meaning shown under its word" width="22%"> <img src="docs/readme/you.jpg" alt="The learner's own kilim, badges and streak" width="22%">
 
 </div>
 
@@ -32,6 +32,17 @@ The interface speaks **English or Turkish**, and that choice is separate from th
 
 Lessons come in four shapes: `vocab`, `grammar`, `culture`, `reading`. Stories carry a gloss for every single word plus comprehension questions, so tapping an unknown word never breaks the reading.
 
+## How it looks, and why
+
+Learning a language takes as long as weaving a kilim, and is done the same way, one row at a time. So the course *is* a kilim. Forty lessons are forty motifs in ten bands. Finishing a lesson weaves its motif in front of you; a lesson with no mistakes gets a fine thread around its motif; what you have not learned yet is bare warp. At the end of the cloth is your own name.
+
+The cloth is the reward, not the interface. A few rules keep it out of the way:
+
+- **One thing to do.** Learn, Words and Stories each open with a single suggestion and one orange button that says what it does. There is never a second one, so nobody has to look for where to tap.
+- **Everything else is a plain list.** A line with an arrow opens; a line with a lock does not yet. The language you read comes first, the Kurdish second.
+- **One piece of cloth per page.** Pattern is kept for the lesson you are on and for the rug you have woven so far, which hangs in You.
+- **Kurdish has its own typeface.** Titles are set in Kilim, drawn for this app out of straight edges and 45 degree cuts, with a circumflex as big as a mountain because `ê` and `e` are different letters. The words you are there to learn are set in Kufam, which is made for reading.
+- **Nothing in the way.** No pop-ups after a lesson, no tour, no ads. Right and wrong are said in pale colours and in words.
 ## How the learning works
 
 **Spaced repetition.** Each word carries a mastery level from 0 to 5. Getting it right pushes the next review out along a fixed ladder of 0, 1, 3, 7, 14 and 30 days. Getting it wrong drops it one rung, never all the way back to zero. The home screen derives a live "due now" count straight from that state, so there is no queue to rebuild and nothing to sync.
@@ -50,11 +61,11 @@ graph LR
   L5 -.->|wrong| L4
 ```
 
-**Weak words.** Anything stuck at mastery 0 or 1 is available as its own flashcard deck, so you can drill what is actually failing without waiting for a timer to fire.
+**Words to practice.** Anything stuck at mastery 0 or 1 is available as its own flashcard deck, so you can drill what is actually failing without waiting for a timer to fire.
 
 **Rapid fire.** A timed round for when you want pressure instead of patience.
 
-**Streaks that mean something.** Consecutive days move you through Candle, Spark, Campfire, Bonfire and Newroz Fire at 3, 7, 14 and 30 days. 100 XP is a level. There is a daily XP goal that resets at midnight without a background timer, and 12 badges to find.
+**Streaks that mean something.** Consecutive days move you through Candle, Spark, Campfire, Bonfire and Newroz Fire at 3, 7, 14 and 30 days. 100 points is a level. There is a daily goal in points that resets at midnight without a background timer, and 12 badges to find.
 
 ## Offline and private
 
@@ -83,7 +94,10 @@ npm start           # Expo dev server
 npm run android     # or: npm run ios
 npm run typecheck
 npm run lint
+npm test
 ```
+
+The icon, splash and store graphic are drawn from the same mark, motifs and dyes as the app. After changing any of those, run `node generate-assets.js`. The fonts are built by the two `tools/build-*-font*.py` scripts, which say what they need at the top.
 
 Builds are produced with EAS, configured in [`eas.json`](eas.json).
 
@@ -92,8 +106,12 @@ Builds are produced with EAS, configured in [`eas.json`](eas.json).
 ```
 App.tsx                 Root: fonts, theme, navigation, providers
 src/
-  screens/              Home, Lesson, Unit, Flashcard, RapidFire,
-                        StoriesList, Story, Vocab, Profile, Onboarding
+  screens/              Setup (first run), Home, Lesson, Vocab, Flashcard,
+                        RapidFire, StoriesList, Story, Profile, Settings
+  kilim/                Motifs, dyes, and the course read as cloth. No UI in here
+  components/
+    kilim/              Bands, motifs, the shuttle, the hanging rug
+    ui/                 Text, buttons, sheets and the other shared pieces
   data/
     tracks.ts           Track registry: one entry per taught variety
     courses.ts          Kurmancî course tree
@@ -104,8 +122,9 @@ src/
     ckb/                The Sorani corpus, same shape
   stores/               zustand stores + AsyncStorage migration
   i18n/                 English and Turkish interface strings
-  components/ hooks/ theme/ utils/
-tools/                  Content self-check and citation verification
+  hooks/ theme/ utils/
+assets/fonts/           Kilim (drawn for the app) and Kufam (SIL Open Font License)
+tools/                  Content self-check, citation verification, font builds
 docs/                   GitHub Pages: download page, privacy policy
 ```
 

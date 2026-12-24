@@ -1,460 +1,109 @@
-import React, { useMemo, useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, TextInput, TouchableOpacity, Modal, Pressable, FlatList } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import React, { useCallback, useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { SPACING, RADIUS, FONT_SIZE, SHADOWS, ThemeColors } from '../theme';
-import { useTheme } from '../theme/ThemeProvider';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GUTTER, MAX_WIDTH } from '../theme';
+import { useColors } from '../theme/themeContext';
 import { useLang } from '../i18n/LanguageProvider';
 import { themeLabel } from '../i18n/content';
-import { partOfSpeechLabel } from '../i18n/partOfSpeech';
 import { useChrome } from '../hooks/useChrome';
-import { useTrackContent } from '../hooks/useTrackContent';
 import { useNow } from '../hooks/useNow';
-import { foldDiacritics } from '../data/orthography';
-import { useProgressStore, selectDueVocabIds, selectWeakVocabIds } from '../stores/progressStore';
+import { useTrackContent } from '../hooks/useTrackContent';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import FocusAwareStatusBar from '../components/ui/FocusAwareStatusBar';
-import { haptics } from '../utils/haptics';
-import { toIconName } from '../utils/icons';
-import ScreenHeader from '../components/ui/ScreenHeader';
-import MotifTile from '../components/ui/MotifTile';
+import { selectDueVocabIds, selectWeakVocabIds, useProgressStore } from '../stores/progressStore';
+import { holdOf } from '../utils/hold';
 import EmptyState from '../components/ui/EmptyState';
-import PressableScale from '../components/ui/PressableScale';
-import UpperText from '../components/ui/UpperText';
-
-type NavProp = NativeStackNavigationProp<RootStackParamList>;
+import FocusAwareStatusBar from '../components/ui/FocusAwareStatusBar';
+import Icon from '../components/ui/Icon';
+import { sentence } from '../components/ui/Ku';
+import Meter from '../components/ui/Meter';
+import NextStep from '../components/ui/NextStep';
+import PageTitle from '../components/ui/PageTitle';
+import Press from '../components/ui/Press';
+import Row from '../components/ui/Row';
+import Txt from '../components/ui/Txt';
+import FindWords from '../components/words/FindWords';
 
 export default function VocabScreen() {
-  const navigation = useNavigation<NavProp>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
-  const { colors: c, scheme } = useTheme();
+  const width = Math.min(useWindowDimensions().width, MAX_WIDTH) - GUTTER * 2;
+  const c = useColors();
   const { t, lang } = useLang();
   const chrome = useChrome();
-  const s = useMemo(() => makeStyles(c), [c]);
   const { vocabulary, vocabThemes, getVocabByTheme } = useTrackContent();
-
-  const vocabMastery = useProgressStore((st) => st.vocabMastery);
+  const mastery = useProgressStore((st) => st.vocabMastery);
   // Re-evaluated on focus / foreground / midnight so due reviews appear on time.
   const now = useNow();
-  const dueCount = useMemo(() => selectDueVocabIds(vocabMastery, now).length, [vocabMastery, now]);
-  const weakCount = useMemo(() => selectWeakVocabIds(vocabMastery).length, [vocabMastery]);
+  const [finding, setFinding] = useState(false);
+  const stopFinding = useCallback(() => setFinding(false), []);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedWord, setSelectedWord] = useState<any>(null);
-  const [selectedFilter, setSelectedFilter] = useState<'all' | 'learning' | 'familiar' | 'mastered' | 'not_studied'>('all');
+  const due = useMemo(() => selectDueVocabIds(mastery, now).length, [mastery, now]);
+  const weak = useMemo(() => selectWeakVocabIds(mastery).length, [mastery]);
+  const themes = useMemo(() => vocabThemes.map((theme) => {
+    const holds = getVocabByTheme(theme.id).map((w) => holdOf(mastery[w.id]?.masteryLevel));
+    return { theme, count: holds.length, met: holds.some((h) => h > 0), unseen: holds.includes(0), known: holds.reduce<number>((n, h) => n + h, 0) / (3 * Math.max(1, holds.length)) };
+  }), [vocabThemes, getVocabByTheme, mastery]);
 
-  const formatPartOfSpeech = (pos: string, gender?: string) => partOfSpeechLabel(pos, lang, gender);
+  if (finding) return <><FocusAwareStatusBar /><FindWords words={vocabulary} mastery={mastery} now={now} onExit={stopFinding} /></>;
 
-  const filteredWords = useMemo(() => {
-    if (!searchQuery.trim() && selectedFilter === 'all') return [];
-
-    const queryNormalized = searchQuery.trim() ? foldDiacritics(searchQuery.trim()) : '';
-
-    return vocabulary.filter((word) => {
-      // 1. Search Query filter
-      if (queryNormalized) {
-        const kuNormalized = foldDiacritics(word.wordKu);
-        const enNormalized = foldDiacritics(word.wordEn);
-        const trNormalized = foldDiacritics(word.wordTr || '');
-        const matchesQuery =
-          kuNormalized.includes(queryNormalized) ||
-          enNormalized.includes(queryNormalized) ||
-          trNormalized.includes(queryNormalized);
-        if (!matchesQuery) return false;
-      }
-
-      // 2. Mastery status filter
-      const mastery = vocabMastery[word.id];
-      if (selectedFilter === 'learning') {
-        return mastery && mastery.masteryLevel <= 1;
-      }
-      if (selectedFilter === 'familiar') {
-        return mastery && (mastery.masteryLevel === 2 || mastery.masteryLevel === 3);
-      }
-      if (selectedFilter === 'mastered') {
-        return mastery && mastery.masteryLevel >= 4;
-      }
-      if (selectedFilter === 'not_studied') {
-        return !mastery;
-      }
-
-      return true; // selectedFilter === 'all'
-    });
-  }, [searchQuery, selectedFilter, vocabMastery, vocabulary]);
-
-  // A track with no words has nothing to search, list or review, and the word
-  // marathon it links to cannot deal a card either, so the whole toolbar goes.
-  if (vocabulary.length === 0) {
-    return (
-      <View style={s.container}>
-        <FocusAwareStatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={c.cream[50]} />
-        <ScreenHeader titleEn={t.vocab.title} titleKu={chrome.vocabHeader} topInset={insets.top} emblem />
-        <EmptyState
-          icon="albums-outline"
-          titleKu={chrome.noWordsTitle}
-          title={t.vocab.emptyTitle}
-          message={t.vocab.emptyMessage}
-        />
-      </View>
-    );
-  }
+  const review = () => navigation.navigate('Flashcard', { mode: 'review' });
+  const practise = () => navigation.navigate('Flashcard', { mode: 'weak' });
+  const open = (theme: string) => navigation.navigate('Flashcard', { theme });
+  const rapid = () => navigation.navigate('RapidFire');
+  const fresh = themes.find((x) => x.unseen);
 
   return (
-    <View style={s.container}>
-      <FocusAwareStatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={c.cream[50]} />
-      <ScreenHeader titleEn={t.vocab.title} titleKu={chrome.vocabHeader} topInset={insets.top} emblem />
-      
-      {/* Search Input Bar */}
-      <View style={s.searchContainer}>
-        <Ionicons name="search" size={18} color={c.gray[400]} style={s.searchIcon} />
-        <TextInput
-          style={s.searchInput}
-          placeholder={lang === 'tr' ? 'Kelime ara...' : 'Search words...'}
-          placeholderTextColor={c.gray[400]}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-        {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={() => { haptics.selection(); setSearchQuery(''); }} style={s.clearBtn} accessibilityRole="button" accessibilityLabel={lang === 'tr' ? 'Aramayı temizle' : 'Clear search'}>
-            <Ionicons name="close-circle" size={16} color={c.gray[400]} />
-          </TouchableOpacity>
+    <View style={[s.page, { backgroundColor: c.wall, paddingTop: insets.top }]}>
+      <FocusAwareStatusBar />
+      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+        <PageTitle ku={chrome.vocabHeader} gloss={t.words.title} />
+
+        {vocabulary.length === 0 ? <EmptyState motif="chest" titleKu={chrome.noWordsTitle} title={t.words.emptyTitle} message={t.words.emptyMessage} /> : (
+          <View style={{ width }}>
+            {/* One suggestion, and always one that can be finished: what is due, else a theme with new words in it, else a game. */}
+            {due > 0
+              ? <NextStep big={String(due)} title={t.words.toReview(due)} note={`${t.home.reviewWhy}.`} action={t.words.reviewNow} onPress={review} />
+              : fresh
+                ? <NextStep big={sentence(fresh.theme.labelKu)} title={themeLabel(fresh.theme, lang)} note={t.words.count(fresh.count)} action={t.unit.start} onPress={() => open(fresh.theme.id)} />
+                : <NextStep title={t.words.rapid} note={t.words.rapidWhy} action={t.unit.start} onPress={rapid} />}
+
+            <View style={s.group}>
+              {weak > 0 && <Row title={t.words.weak} sub={t.words.weakWhy} end={<Txt v="smallStrong">{weak}</Txt>} onPress={practise} accessibilityLabel={`${t.words.weak}, ${t.words.count(weak)}`} />}
+              {(due > 0 || fresh) && <Row title={t.words.rapid} sub={t.words.rapidWhy} onPress={rapid} accessibilityLabel={`${t.words.rapid}. ${t.words.rapidWhy}`} />}
+            </View>
+
+            <Txt v="lead" accessibilityRole="header" style={s.heading}>{t.words.themes}</Txt>
+            <Press onPress={() => setFinding(true)} style={[s.search, { borderColor: c.line, backgroundColor: c.raised }]} accessibilityLabel={t.words.search}>
+              <Icon name="search" color={c.ink2} size={22} />
+              <Txt color={c.ink2} style={s.fill} numberOfLines={1}>{t.words.search}</Txt>
+            </Press>
+            {themes.map(({ theme, count, met, known }) => {
+              const title = themeLabel(theme, lang), ku = sentence(theme.labelKu);
+              return (
+                <Row
+                  key={theme.id}
+                  title={title}
+                  sub={`${ku} · ${t.words.count(count)}`}
+                  end={met ? <Meter value={known} /> : null}
+                  onPress={() => open(theme.id)}
+                  accessibilityLabel={t.words.themeA11y(`${title}, ${ku}`, Math.round(known * 100), count)}
+                />
+              );
+            })}
+          </View>
         )}
-      </View>
-
-      {/* Filter Chips Row */}
-      <View style={s.filterWrapper}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={s.filterScrollContent}
-        >
-          {([
-            { id: 'all', label: t.vocab.filterAll },
-            { id: 'learning', label: t.vocab.filterLearning },
-            { id: 'familiar', label: t.vocab.filterFamiliar },
-            { id: 'mastered', label: t.vocab.filterMastered },
-            { id: 'not_studied', label: t.vocab.filterNotStudied },
-          ] as const).map((filter) => {
-            const active = selectedFilter === filter.id;
-            return (
-              <TouchableOpacity
-                key={filter.id}
-                style={[s.filterChip, active && s.filterChipActive]}
-                onPress={() => {
-                  haptics.selection();
-                  setSelectedFilter(filter.id);
-                }}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-              >
-                <Text style={[s.filterChipText, active && s.filterChipTextActive]}>
-                  {filter.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
-
-      {searchQuery.trim().length > 0 || selectedFilter !== 'all' ? (
-        filteredWords.length === 0 ? (
-          <ScrollView style={s.scroll} contentContainerStyle={s.scrollContent}>
-            <View style={s.emptySearch}>
-              <Ionicons name="search-outline" size={48} color={c.gray[300]} style={{ marginBottom: 12 }} />
-              <Text style={s.emptySearchText}>
-                {lang === 'tr' ? 'Sonuç bulunamadı' : 'No results found'}
-              </Text>
-            </View>
-          </ScrollView>
-        ) : (
-          <FlatList
-            data={filteredWords}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item: word }) => (
-              <WordRow
-                word={word}
-                mastery={vocabMastery[word.id]}
-                c={c}
-                s={s}
-                lang={lang}
-                onPress={() => { haptics.selection(); setSelectedWord(word); }}
-              />
-            )}
-            style={s.scroll}
-            contentContainerStyle={[s.scrollContent, { paddingBottom: 40 }]}
-            initialNumToRender={12}
-            maxToRenderPerBatch={10}
-            windowSize={5}
-            removeClippedSubviews={true}
-          />
-        )
-      ) : (
-        <ScrollView style={s.scroll} contentContainerStyle={s.scrollContent}>
-          {dueCount > 0 && (
-            <PressableScale
-              style={s.reviewBanner}
-              onPress={() => { haptics.selection(); navigation.navigate('Flashcard', { mode: 'review' }); }}
-              accessibilityRole="button"
-              accessibilityLabel={t.review.a11y}
-            >
-              <View style={s.reviewIconWrap}>
-                <Ionicons name="albums" size={20} color="#FFFFFF" />
-              </View>
-              <View style={s.reviewInfo}>
-                <Text style={s.reviewTitle}>{t.review.title}</Text>
-                <Text style={s.reviewSub}>{t.review.due(dueCount)}</Text>
-              </View>
-              <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
-            </PressableScale>
-          )}
-
-          {weakCount > 0 && (
-            <PressableScale
-              style={[s.reviewBanner, s.weakBanner]}
-              onPress={() => { haptics.selection(); navigation.navigate('Flashcard', { mode: 'weak' }); }}
-              accessibilityRole="button"
-              accessibilityLabel={t.review.weakA11y}
-            >
-              <View style={s.reviewIconWrap}>
-                <Ionicons name="barbell" size={20} color="#FFFFFF" />
-              </View>
-              <View style={s.reviewInfo}>
-                <Text style={s.reviewTitle}>{t.review.weakTitle}</Text>
-                <Text style={s.reviewSub}>{t.review.weakDue(weakCount)}</Text>
-              </View>
-              <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
-            </PressableScale>
-          )}
-
-          {/* Word Marathon Banner */}
-          <PressableScale
-            style={s.maratonBanner}
-            onPress={() => { haptics.selection(); navigation.navigate('RapidFire'); }}
-            accessibilityRole="button"
-            accessibilityLabel={lang === 'tr' ? 'Kelime maratonunu başlat' : 'Start word marathon'}
-          >
-            <View style={s.maratonIconWrap}>
-              <Ionicons name="flame" size={20} color="#FFFFFF" />
-            </View>
-            <View style={s.maratonInfo}>
-              <Text style={s.maratonTitle}>
-                {lang === 'tr' ? 'Kelime Maratonu' : 'Word Marathon'}
-              </Text>
-              <Text style={s.maratonSub}>
-                {lang === 'tr' ? 'Zamana karşı kaydırarak yarış!' : 'Race against the clock by swiping!'}
-              </Text>
-            </View>
-            <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
-          </PressableScale>
-
-          {vocabThemes.map((theme) => {
-            const words = getVocabByTheme(theme.id);
-            return (
-              <PressableScale key={theme.id} style={s.card} onPress={() => { haptics.selection(); navigation.navigate('Flashcard', { theme: theme.id }); }}>
-                <MotifTile icon={toIconName(theme.icon)} color={theme.color} size={54} />
-                <View style={s.info}>
-                  <Text style={s.labelKu}>{theme.labelKu}</Text>
-                  <Text style={s.labelEn}>{themeLabel(theme, lang)} · {words.length} {t.vocab.words}</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={c.gray[300]} />
-              </PressableScale>
-            );
-          })}
-          <View style={{ height: 40 }} />
-        </ScrollView>
-      )}
-
-      {/* Word Detail Bottom Sheet Modal */}
-      <Modal
-        visible={selectedWord !== null}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setSelectedWord(null)}
-      >
-        <Pressable style={s.modalOverlay} onPress={() => setSelectedWord(null)}>
-          <Pressable style={[s.modalContent, { backgroundColor: c.white }]} onPress={(e) => e.stopPropagation()}>
-            <View style={s.modalDragHandle} />
-            {selectedWord && (
-              <View style={s.detailContainer}>
-                <View style={s.detailHeader}>
-                  <View>
-                    <Text style={s.detailWordKu}>{selectedWord.wordKu}</Text>
-                    {selectedWord.partOfSpeech && (
-                      <UpperText style={s.detailPartOfSpeech}>
-                        {formatPartOfSpeech(selectedWord.partOfSpeech, selectedWord.gender)}
-                      </UpperText>
-                    )}
-                  </View>
-                </View>
-
-                <View style={s.detailDivider} />
-
-                <View style={s.detailSection}>
-                  <Text style={s.detailLabel}>{lang === 'tr' ? 'ANLAMI' : 'MEANING'}</Text>
-                  <Text style={s.detailTranslation}>
-                    {lang === 'tr' ? selectedWord.wordTr || selectedWord.wordEn : selectedWord.wordEn}
-                  </Text>
-                </View>
-
-                {selectedWord.exampleKu && (
-                  <View style={s.detailSection}>
-                    <Text style={s.detailLabel}>{lang === 'tr' ? 'ÖRNEK CÜMLE' : 'EXAMPLE SENTENCE'}</Text>
-                    <Text style={s.detailExampleKu}>{selectedWord.exampleKu}</Text>
-                    <Text style={s.detailExampleTranslation}>
-                      {lang === 'tr' ? selectedWord.exampleTr || selectedWord.exampleEn : selectedWord.exampleEn}
-                    </Text>
-                  </View>
-                )}
-
-                <View style={s.detailSection}>
-                  <Text style={s.detailLabel}>{lang === 'tr' ? 'ÖĞRENME DURUMU' : 'LEARNING STATUS'}</Text>
-                  {(() => {
-                    const mastery = vocabMastery[selectedWord.id];
-                    let statusText = lang === 'tr' ? 'Henüz çalışılmadı' : 'Not studied yet';
-                    let badgeColor = c.gray[400];
-                    if (mastery) {
-                      if (mastery.masteryLevel >= 4) {
-                        statusText = lang === 'tr' ? 'Ustalaşıldı (SRS Seviye ' + mastery.masteryLevel + ')' : 'Mastered (SRS Level ' + mastery.masteryLevel + ')';
-                        badgeColor = c.kurdish[500];
-                      } else if (mastery.masteryLevel >= 2) {
-                        statusText = lang === 'tr' ? 'Aşina (SRS Seviye ' + mastery.masteryLevel + ')' : 'Familiar (SRS Level ' + mastery.masteryLevel + ')';
-                        badgeColor = c.warning;
-                      } else {
-                        statusText = lang === 'tr' ? 'Öğreniliyor (SRS Seviye ' + mastery.masteryLevel + ')' : 'Learning (SRS Level ' + mastery.masteryLevel + ')';
-                        badgeColor = c.fire[400];
-                      }
-                    }
-                    return (
-                      <View style={s.masteryBadgeRow}>
-                        <View style={[s.masteryDot, { backgroundColor: badgeColor }]} />
-                        <Text style={s.masteryStatusText}>{statusText}</Text>
-                      </View>
-                    );
-                  })()}
-                </View>
-
-                <TouchableOpacity
-                  style={[s.closeBtn, { backgroundColor: c.fire[600] }]}
-                  onPress={() => setSelectedWord(null)}
-                >
-                  <Text style={s.closeBtnText}>{lang === 'tr' ? 'Kapat' : 'Close'}</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </Pressable>
-        </Pressable>
-      </Modal>
+      </ScrollView>
     </View>
   );
 }
 
-interface WordRowProps {
-  word: any;
-  mastery: any;
-  c: ThemeColors;
-  s: any;
-  lang: string;
-  onPress: () => void;
-}
-
-const WordRow = React.memo(({ word, mastery, c, s, lang, onPress }: WordRowProps) => {
-  let masteryColor = c.gray[200];
-  if (mastery) {
-    if (mastery.masteryLevel >= 4) masteryColor = c.kurdish[500];
-    else if (mastery.masteryLevel >= 2) masteryColor = c.warning;
-    else masteryColor = c.fire[400];
-  }
-
-  return (
-    <PressableScale
-      style={s.wordRow}
-      onPress={onPress}
-    >
-      <View style={s.wordRowLeft}>
-        <Text style={s.wordRowKu}>{word.wordKu}</Text>
-        <Text style={s.wordRowTranslation}>
-          {lang === 'tr' ? word.wordTr || word.wordEn : word.wordEn}
-        </Text>
-      </View>
-      <View style={s.wordRowRight}>
-        <View style={[s.masteryIndicator, { backgroundColor: masteryColor }]} />
-        <Ionicons name="chevron-forward" size={16} color={c.gray[300]} />
-      </View>
-    </PressableScale>
-  );
-});
-WordRow.displayName = 'WordRow';
-
-const makeStyles = (c: ThemeColors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: c.cream[50] },
-  scroll: { flex: 1 },
-  scrollContent: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.xs },
-  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.white, padding: SPACING.md, borderRadius: RADIUS.lg, marginBottom: 10, borderWidth: 1, borderColor: c.gray[100], ...SHADOWS.sm },
-  info: { flex: 1, marginLeft: SPACING.md },
-  labelKu: { fontSize: FONT_SIZE.lg, fontWeight: '800', color: c.midnight[800], letterSpacing: -0.2 },
-  labelEn: { fontSize: FONT_SIZE.xs, color: c.gray[400], marginTop: 2 },
-
-  // Review banner (spaced-repetition deck)
-  reviewBanner: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, backgroundColor: c.kurdish[600], borderRadius: RADIUS.lg, padding: SPACING.md, marginBottom: 12, ...SHADOWS.md },
-  weakBanner: { backgroundColor: c.fire[600] },
-  reviewIconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.18)', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
-  reviewInfo: { flex: 1 },
-  reviewTitle: { fontSize: FONT_SIZE.md, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.2 },
-  reviewSub: { fontSize: FONT_SIZE.xs, color: 'rgba(255,255,255,0.8)', marginTop: 1 },
-
-  // Maraton banner
-  maratonBanner: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, backgroundColor: c.fire[600], borderRadius: RADIUS.lg, padding: SPACING.md, marginBottom: 12, ...SHADOWS.md },
-  maratonIconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.18)', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
-  maratonInfo: { flex: 1 },
-  maratonTitle: { fontSize: FONT_SIZE.md, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.2 },
-  maratonSub: { fontSize: FONT_SIZE.xs, color: 'rgba(255,255,255,0.8)', marginTop: 1 },
-
-  // Search input bar
-  searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.white, borderRadius: RADIUS.md, borderWidth: 1, borderColor: c.gray[100], marginHorizontal: SPACING.lg, marginVertical: SPACING.sm, paddingHorizontal: SPACING.md, ...SHADOWS.sm },
-  searchIcon: { marginRight: SPACING.xs },
-  searchInput: { flex: 1, height: 44, fontSize: FONT_SIZE.sm, color: c.midnight[800] },
-  clearBtn: { padding: 4 },
-
-  // Filter chips
-  filterWrapper: { marginBottom: SPACING.md },
-  filterScrollContent: { paddingHorizontal: SPACING.lg, gap: SPACING.xs },
-  filterChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.full, backgroundColor: c.white, borderWidth: 1, borderColor: c.gray[100], ...SHADOWS.sm },
-  filterChipActive: { backgroundColor: c.fire[600], borderColor: c.fire[600] },
-  filterChipText: { fontSize: FONT_SIZE.xs, fontWeight: '600', color: c.gray[500] },
-  filterChipTextActive: { color: '#FFFFFF' },
-
-  // Word list search row
-  wordRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: c.white, padding: SPACING.md, borderRadius: RADIUS.lg, marginBottom: 8, borderWidth: 1, borderColor: c.gray[100], ...SHADOWS.sm },
-  wordRowLeft: { flex: 1 },
-  wordRowKu: { fontSize: FONT_SIZE.md, fontWeight: '800', color: c.midnight[800] },
-  wordRowTranslation: { fontSize: FONT_SIZE.xs, color: c.gray[400], marginTop: 2 },
-  wordRowRight: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
-  masteryIndicator: { width: 6, height: 6, borderRadius: 3 },
-  emptySearch: { alignItems: 'center', paddingVertical: 48 },
-  emptySearchText: { fontSize: FONT_SIZE.sm, color: c.gray[400] },
-
-  // Bottom Sheet Modal
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  modalContent: { borderTopLeftRadius: RADIUS.xl, borderTopRightRadius: RADIUS.xl, padding: SPACING.lg, paddingBottom: 32 },
-  modalDragHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: c.gray[200], alignSelf: 'center', marginBottom: SPACING.md },
-  detailContainer: { gap: SPACING.md },
-  detailHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  detailWordKu: { fontSize: FONT_SIZE.xxl, fontWeight: '800', color: c.midnight[800] },
-  detailPartOfSpeech: { fontSize: FONT_SIZE.xs, color: c.gray[400], textTransform: 'uppercase', marginTop: 2 },
-  detailDivider: { height: 1, backgroundColor: c.gray[100], marginVertical: SPACING.xs },
-  detailSection: { gap: 4 },
-  detailLabel: { fontSize: 10, fontWeight: '800', color: c.gray[400], letterSpacing: 1 },
-  detailTranslation: { fontSize: FONT_SIZE.lg, fontWeight: '700', color: c.midnight[800] },
-  detailExampleKu: { fontSize: FONT_SIZE.md, fontWeight: '600', color: c.midnight[800], fontStyle: 'italic' },
-  detailExampleTranslation: { fontSize: FONT_SIZE.sm, color: c.gray[500] },
-  masteryBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-  masteryDot: { width: 8, height: 8, borderRadius: 4 },
-  masteryStatusText: { fontSize: FONT_SIZE.sm, fontWeight: '600', color: c.gray[600] },
-  closeBtn: { borderRadius: RADIUS.md, paddingVertical: SPACING.md, alignItems: 'center', marginTop: SPACING.sm },
-  closeBtnText: { fontSize: FONT_SIZE.md, fontWeight: '700', color: '#FFFFFF' },
+const s = StyleSheet.create({
+  page: { flex: 1 },
+  fill: { flex: 1 },
+  content: { flexGrow: 1, alignItems: 'center', paddingTop: 14, paddingBottom: 32 },
+  group: { marginTop: 14 },
+  heading: { marginTop: 32, marginBottom: 12 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 14, marginBottom: 14, borderWidth: 1.5 },
 });

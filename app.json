@@ -22,6 +22,12 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png",
+        "backgroundColor": "#E85D00"
+      },
+      "splash": {
+        "image": "./assets/splash-icon-android.png",
+        "resizeMode": "contain",
         "backgroundColor": "#E85D00"
       },
       "edgeToEdgeEnabled": true,

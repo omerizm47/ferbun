@@ -25,15 +25,6 @@ export function isUnitUnlocked(
   return course.units[unitIndex - 1].lessons.every((l) => isDone(l.id));
 }
 
-/** Same rule, looked up by unit id. Unknown ids are locked. */
-export function isUnitUnlockedById(unitId: string, isDone: IsDone, courses: Course[] = allCourses): boolean {
-  for (let ci = 0; ci < courses.length; ci++) {
-    const ui = courses[ci].units.findIndex((u) => u.id === unitId);
-    if (ui !== -1) return isUnitUnlocked(ci, ui, isDone, courses);
-  }
-  return false;
-}
-
 /** A lesson is open when its unit is open and the lesson before it (if any) is done. */
 export function isLessonUnlocked(lessonId: string, isDone: IsDone, courses: Course[] = allCourses): boolean {
   for (let ci = 0; ci < courses.length; ci++) {

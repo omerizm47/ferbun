@@ -48,11 +48,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   // Defer first paint until the saved mode is read so users who pinned light/dark
   // never see a one-frame flash of the opposite scheme on cold start. While the
-  // flag loads we show the branded splash (on the resolved palette) rather than a
-  // blank frame, bridging from the native splash to the app.
+  // flag loads we show the branded splash rather than a blank frame, bridging from
+  // the native splash to the app.
   return (
     <ThemeContext.Provider value={value}>
-      {hydrated ? children : <BrandSplash colors={colors} />}
+      {hydrated ? children : <BrandSplash />}
     </ThemeContext.Provider>
   );
 }

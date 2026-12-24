@@ -900,7 +900,7 @@ check('every badge id has a chrome slot', badgesWithoutSlot.length === 0, badges
 // character it offers that the alphabet does not have produces a string the
 // orthography rule would reject. Read as source text, not imported: the
 // component pulls in react-native, which bare Node cannot load.
-const KEYBOARD_ROW_PATH = 'src/components/ui/KurdishKeyboardRow.tsx';
+const KEYBOARD_ROW_PATH = 'src/components/lesson/LetterKeys.tsx';
 let keyboardSource = '';
 let keyboardReadError = '';
 try {
@@ -919,10 +919,10 @@ function declaredChars(source: string, name: string): string[] {
     .filter((piece) => piece !== '');
 }
 
-const stripChars = [...declaredChars(keyboardSource, 'CHARS_LOWER'), ...declaredChars(keyboardSource, 'CHARS_UPPER')];
+const stripChars = [...declaredChars(keyboardSource, 'SMALL'), ...declaredChars(keyboardSource, 'CAPITAL')];
 check(
   'both character arrays were found in the keyboard row',
-  declaredChars(keyboardSource, 'CHARS_LOWER').length > 0 && declaredChars(keyboardSource, 'CHARS_UPPER').length > 0,
+  declaredChars(keyboardSource, 'SMALL').length > 0 && declaredChars(keyboardSource, 'CAPITAL').length > 0,
   `${stripChars.length} characters read`,
 );
 const alphabet = new Set([...SORANI_LATIN.letters, ...SORANI_LATIN.lettersUpper]);

@@ -1,594 +1,223 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
-import {
-  View, Text, TouchableOpacity, StyleSheet, StatusBar, Pressable,
-} from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming, withSpring, interpolate, runOnJS, FadeInUp } from 'react-native-reanimated';
-import { PanGestureHandler, State } from 'react-native-gesture-handler';
-import { Ionicons } from '@expo/vector-icons';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import { SPACING, RADIUS, FONT_SIZE, SHADOWS, TYPOGRAPHY, ThemeColors } from '../theme';
-import { useTheme } from '../theme/ThemeProvider';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GUTTER, MAX_WIDTH } from '../theme';
+import { useTheme } from '../theme/themeContext';
 import { useLang } from '../i18n/LanguageProvider';
-import { vocabGloss, vocabExample } from '../i18n/content';
-import { partOfSpeechLabel } from '../i18n/partOfSpeech';
+import { vocabGloss } from '../i18n/content';
 import { VocabWord } from '../data/types';
-import { bilingualKicker } from '../data/chrome';
 import { useChrome } from '../hooks/useChrome';
 import { useTrackContent } from '../hooks/useTrackContent';
-import { useProgressStore, selectWeakVocabIds } from '../stores/progressStore';
-import { useSettingsStore } from '../stores/settingsStore';
+import { THEME_MOTIF, unitMotif } from '../kilim/motifs';
+import { palette } from '../kilim/palettes';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { selectWeakVocabIds, useProgressStore } from '../stores/progressStore';
+import { useSettingsStore } from '../stores/settingsStore';
 import { haptics } from '../utils/haptics';
-import { KurdishSun, KilimBorder, KilimDiamond } from '../components/ui/KurdishDecorations';
-import Button from '../components/ui/Button';
-import EmptyState from '../components/ui/EmptyState';
-import CelebrationOverlay, { Celebration } from '../components/ui/CelebrationOverlay';
 import { playSound } from '../utils/sounds';
-
-type RoutePropType = RouteProp<RootStackParamList, 'Flashcard'>;
+import Btn from '../components/ui/Btn';
+import EmptyState from '../components/ui/EmptyState';
+import { sentence } from '../components/ui/Ku';
+import Meter from '../components/ui/Meter';
+import Rewards, { Reward, rewardsOf } from '../components/ui/Rewards';
+import SystemBar from '../components/ui/SystemBar';
+import Thread from '../components/ui/Thread';
+import TopBar from '../components/ui/TopBar';
+import Txt from '../components/ui/Txt';
+import Card from '../components/words/Card';
+import SwipeCard from '../components/words/SwipeCard';
+import TurnCard from '../components/words/TurnCard';
 
 export default function FlashcardScreen() {
   const navigation = useNavigation();
-  const route = useRoute<RoutePropType>();
-  const { theme, mode } = route.params;
+  const { theme, mode } = useRoute<RouteProp<RootStackParamList, 'Flashcard'>>().params;
   const isReview = mode === 'review';
   const isWeak = mode === 'weak';
   const insets = useSafeAreaInsets();
+  const width = Math.min(useWindowDimensions().width, MAX_WIDTH) - GUTTER * 2;
+  const { colors: c } = useTheme();
+  const { t, lang } = useLang();
+  const chrome = useChrome();
   const { updateVocabMastery, getDueVocabIds, completeVocabReview, vocabMastery } = useProgressStore();
-  const cardDirection = useSettingsStore((st) => st.cardDirection);
+  const reversed = useSettingsStore((st) => st.cardDirection) === 'tr_en_to_ku';
   const { vocabThemes, getVocabByTheme, getVocabById } = useTrackContent();
   // The queue is snapshotted once at mount: answering pushes a word's next
   // review into the future, which would otherwise shrink the list mid-session.
   const words = useMemo(() => {
-    if (isReview) {
-      return getDueVocabIds().map((id) => getVocabById(id)).filter((w): w is VocabWord => !!w);
-    }
-    if (isWeak) {
-      return selectWeakVocabIds(vocabMastery).map((id) => getVocabById(id)).filter((w): w is VocabWord => !!w);
-    }
+    const byId = (ids: string[]) => ids.map((id) => getVocabById(id)).filter((w): w is VocabWord => !!w);
+    if (isReview) return byId(getDueVocabIds());
+    if (isWeak) return byId(selectWeakVocabIds(vocabMastery));
     return theme ? getVocabByTheme(theme) : [];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isReview, isWeak, theme]);
-  const themeInfo = theme ? vocabThemes.find((t) => t.id === theme) : undefined;
-  const { colors: c, scheme } = useTheme();
-  const { t, lang } = useLang();
-  const chrome = useChrome();
-  const styles = useMemo(() => makeStyles(c), [c]);
-  const barStyle = scheme === 'dark' ? 'light-content' : 'dark-content';
 
   const [queue, setQueue] = useState<VocabWord[]>(() => words);
   const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [knownCount, setKnownCount] = useState(0);
-  const [celebrations, setCelebrations] = useState<Celebration[]>([]);
-  // Suppresses the answer sheet during a swipe so it doesn't flash after the card flies out.
-  const [isSwiping, setIsSwiping] = useState(false);
-  const [xpAwarded, setXpAwarded] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [known, setKnown] = useState(0);
+  const [result, setResult] = useState<{ xp: number; rewards: Reward[] } | null>(null);
   // One answer per card: a button tap during the swipe-away animation (or a
   // double tap) must not process the same card twice or skip the next one.
-  const busyRef = useRef(false);
+  const busy = useRef(false);
   // Cards in this session that were real reviews (new to the deck or due).
-  const countedRef = useRef(0);
-  const finishedRef = useRef(false);
-  useEffect(() => {
-    busyRef.current = false;
-  }, [currentIndex]);
-
-  const spin = useSharedValue(0);
-  const frontStyle = useAnimatedStyle(() => ({
-    transform: [{ perspective: 1000 }, { rotateY: `${interpolate(spin.value, [0, 1], [0, 180])}deg` }],
-  }));
-  const backStyle = useAnimatedStyle(() => ({
-    transform: [{ perspective: 1000 }, { rotateY: `${interpolate(spin.value, [0, 1], [180, 360])}deg` }],
-  }));
+  const counted = useRef(0);
+  const finished = useRef(false);
+  useEffect(() => { busy.current = false; }, [index]);
 
   const flip = () => {
     playSound('click');
-    const next = !isFlipped;
-    setIsFlipped(next);
-    spin.value = withTiming(next ? 1 : 0, { duration: 420 });
     haptics.light();
+    setFlipped((f) => !f);
   };
 
-  const word = queue[currentIndex];
-
-
-  const progress = queue.length > 0 ? currentIndex / queue.length : 0;
-  const accent = themeInfo?.color || c.fire[600];
-
-  // The taught half is '' on a track with no authored label, so the label row
-  // is dropped rather than rendered blank.
-  const frontLabel = cardDirection === 'tr_en_to_ku' ? t.flashcard.back : chrome.cardTaughtLabel;
-  const backLabel = cardDirection === 'tr_en_to_ku' ? chrome.cardTaughtLabel : t.flashcard.back;
-  const genderBadge = (gender: 'm' | 'f') =>
-    gender === 'm'
-      ? bilingualKicker(chrome.genderM, t.flashcard.masculine)
-      : bilingualKicker(chrome.genderF, t.flashcard.feminine);
-
   /** Record the learner's verdict for the current card and move on. */
-  const answer = (known: boolean) => {
-    const current = queue[currentIndex];
+  const answer = (knows: boolean) => {
+    const current = queue[index];
     if (!current) return;
     playSound('click');
     const missedThisSession = failedIds.has(current.id);
-    if (known) {
+    if (knows) {
       // A card missed earlier in this session was just shown with its answer, so
       // "I know it" now is not evidence of memory: it stays at its reset level.
       if (!missedThisSession) {
-        if (updateVocabMastery(current.id, true).counted) countedRef.current += 1;
-        setKnownCount((n) => n + 1);
+        if (updateVocabMastery(current.id, true).counted) counted.current += 1;
+        setKnown((n) => n + 1);
       }
       haptics.success();
-      advance(false);
     } else {
-      const { counted } = updateVocabMastery(current.id, false);
-      if (counted && !missedThisSession) countedRef.current += 1;
-      setFailedIds((prev) => {
-        const next = new Set(prev);
-        next.add(current.id);
-        return next;
-      });
+      const { counted: isReal } = updateVocabMastery(current.id, false);
+      if (isReal && !missedThisSession) counted.current += 1;
+      setFailedIds((prev) => new Set(prev).add(current.id));
       setQueue((prev) => [...prev, current]);
       haptics.light();
-      advance(true);
     }
-  };
 
-  const handleKnow = () => {
-    if (busyRef.current) return;
-    busyRef.current = true;
-    answer(true);
-  };
-
-  const handleDontKnow = () => {
-    if (busyRef.current) return;
-    busyRef.current = true;
-    answer(false);
-  };
-
-  const advance = (isAppending: boolean = false) => {
-    setIsFlipped(false);
-    spin.value = 0;
-    if (!isAppending && currentIndex >= queue.length - 1) {
-      if (finishedRef.current) return;
-      finishedRef.current = true;
-      playSound('success');
-      // XP only when the session contained real reviews (new or due words), so
-      // re-running a deck that is not due cannot farm XP.
-      const res = completeVocabReview(countedRef.current > 0 ? 10 : 0);
-      setXpAwarded(res.xpAwarded);
-      const queued: Celebration[] = [];
-      if (res.streakMilestone) queued.push({ kind: 'streak', tier: res.streakMilestone });
-      if (res.leveledUp) queued.push({ kind: 'level', level: res.newLevel });
-      res.newBadgeIds.forEach((badgeId) => queued.push({ kind: 'badge', badgeId }));
-      setCelebrations(queued);
-      setCurrentIndex(queue.length); // trigger finish
-    } else {
-      setCurrentIndex((i) => i + 1);
-    }
-  };
-
-  const translateX = useSharedValue(0);
-  const translateY = useSharedValue(0);
-
-  const swipeStyle = useAnimatedStyle(() => {
-    const rotate = `${interpolate(translateX.value, [-200, 200], [-8, 8])}deg`;
-    return {
-      transform: [
-        { translateX: translateX.value },
-        { translateY: translateY.value },
-        { rotate: rotate },
-      ],
-    };
-  });
-
-  const knowIndicatorStyle = useAnimatedStyle(() => {
-    const opacity = interpolate(translateX.value, [0, 80], [0, 1], 'clamp');
-    return { opacity };
-  });
-
-  const dontKnowIndicatorStyle = useAnimatedStyle(() => {
-    const opacity = interpolate(translateX.value, [-80, 0], [1, 0], 'clamp');
-    return { opacity };
-  });
-
-  /** End of the fling animation: apply the verdict (the card is already locked). */
-  const finishSwipe = (known: boolean, finished: boolean) => {
-    translateX.value = 0;
-    translateY.value = 0;
-    setIsSwiping(false);
-    if (finished) answer(known);
-    else busyRef.current = false;
-  };
-
-  const onGestureEvent = (event: any) => {
-    translateX.value = event.nativeEvent.translationX;
-    translateY.value = event.nativeEvent.translationY;
-  };
-
-  const springBack = () => {
-    translateX.value = withSpring(0, { damping: 20, stiffness: 200 });
-    translateY.value = withSpring(0, { damping: 20, stiffness: 200 });
-  };
-
-  const onHandlerStateChange = (event: any) => {
-    const { state, translationX } = event.nativeEvent;
-    if (state === State.CANCELLED || state === State.FAILED) {
-      springBack();
+    setFlipped(false);
+    if (!knows || index < queue.length - 1) {
+      setIndex((i) => i + 1);
       return;
     }
-    if (state !== State.END) return;
-    const known = translationX > 120;
-    const unknown = translationX < -120;
-    if ((!known && !unknown) || busyRef.current) {
-      springBack();
-      return;
-    }
-    busyRef.current = true;
-    setIsSwiping(true);
-    translateX.value = withTiming(known ? 500 : -500, { duration: 250 }, (finished) => {
-      runOnJS(finishSwipe)(known, !!finished);
-    });
+    if (finished.current) return;
+    finished.current = true;
+    playSound('success');
+    // XP only when the session contained real reviews (new or due words), so
+    // re-running a deck that is not due cannot farm XP.
+    const outcome = completeVocabReview(counted.current > 0 ? 10 : 0);
+    setResult({ xp: outcome.xpAwarded, rewards: rewardsOf(outcome) });
   };
 
-  // Empty state check
+  /** One answer per card. False when it already has one. */
+  const claim = () => {
+    if (busy.current) return false;
+    busy.current = true;
+    return true;
+  };
+  const decide = (knows: boolean) => { if (claim()) answer(knows); };
+  /** A card stopped on its way out answers nothing. */
+  const onSwiped = (knows: boolean, gone: boolean) => {
+    if (gone) answer(knows);
+    else busy.current = false;
+  };
+
+  const leave = () => navigation.goBack();
+  const bar = <SystemBar />;
+
   if (words.length === 0) {
     return (
-      <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel={t.common.close}>
-            <Ionicons name="close" size={28} color={c.gray[600]} />
-          </TouchableOpacity>
-          <View style={{ flex: 1 }} />
-        </View>
+      <View style={[s.page, { backgroundColor: c.wall }]}>
+        {bar}
+        <TopBar onExit={leave} />
         <EmptyState
-          icon={isReview || isWeak ? 'checkmark-done-circle-outline' : 'albums-outline'}
+          motif={isReview || isWeak ? 'star' : 'chest'}
           titleKu={isReview || isWeak ? chrome.reviewDoneTitle : chrome.noWordsTitle}
-          title={isReview ? t.review.emptyTitle : isWeak ? t.review.weakEmptyTitle : t.flashcard.noWordsTitle}
-          message={isReview ? t.review.emptyMessage : isWeak ? t.review.weakEmptyMessage : t.flashcard.noWordsMessage}
+          title={isReview ? t.cards.dueEmptyTitle : isWeak ? t.cards.weakEmptyTitle : t.cards.emptyTitle}
+          message={isReview ? t.cards.dueEmptyMessage : isWeak ? t.cards.weakEmptyMessage : t.cards.emptyMessage}
           actionLabel={t.common.goBack}
-          onAction={() => navigation.goBack()}
+          onAction={leave}
         />
       </View>
     );
   }
 
-  // Finish screen
-  if (currentIndex >= queue.length) {
-    const accent = themeInfo?.color || c.fire[600];
+  if (result) {
     return (
-      <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-        <View style={styles.finishScreen}>
-          <View style={styles.medalWrap}>
-            <View style={styles.medalRays} pointerEvents="none">
-              <KurdishSun size={150} color={c.fire[200]} />
-            </View>
-            <View style={[styles.medal, { backgroundColor: accent }, SHADOWS.lg]}>
-              <Ionicons name="ribbon" size={52} color="#FFFFFF" />
-            </View>
-          </View>
-          {chrome.reviewDoneTitle ? <Text style={styles.finishTitle}>{chrome.reviewDoneTitle}</Text> : null}
-          <Text style={styles.finishTitleEn}>{t.flashcard.reviewComplete}</Text>
-          <View style={styles.finishKilim} pointerEvents="none">
-            <KilimBorder width={120} color={c.fire[300]} />
-          </View>
-          <Text style={styles.finishSub}>{t.flashcard.reviewed(words.length)}</Text>
-          <View style={styles.finishStats}>
-            <View style={styles.fStatBox}>
-              <Ionicons name="checkmark-done" size={18} color={c.kurdish[500]} />
-              <Text style={styles.fStatVal}>{knownCount}</Text>
-              <Text style={styles.fStatLabel}>{t.flashcard.known}</Text>
-            </View>
-            <View style={styles.fStatBox}>
-              <Ionicons name="refresh" size={18} color={c.fire[500]} />
-              <Text style={styles.fStatVal}>{words.length - knownCount}</Text>
-              <Text style={styles.fStatLabel}>{t.flashcard.learning}</Text>
-            </View>
-            <View style={styles.fStatBox}>
-              <Ionicons name="star" size={18} color={c.warning} />
-              <Text style={styles.fStatVal}>+{xpAwarded}</Text>
-              <Text style={styles.fStatLabel}>{t.lesson.xpLabel}</Text>
-            </View>
-          </View>
-          <Button label={t.common.done} icon="checkmark" iconPosition="right" onPress={() => navigation.goBack()} style={styles.finishBtn} />
-        </View>
-        <CelebrationOverlay
-          celebration={celebrations[0] ?? null}
-          onDismiss={() => setCelebrations((q) => q.slice(1))}
-        />
+      <View key="result" style={[s.page, { backgroundColor: c.wall }]}>
+        {bar}
+        <TopBar onExit={leave} />
+        <ScrollView contentContainerStyle={s.result} showsVerticalScrollIndicator={false}>
+          <Txt v="title" accessibilityRole="header">{chrome.reviewDoneTitle ? sentence(chrome.reviewDoneTitle) : t.cards.doneTitle}</Txt>
+          {chrome.reviewDoneTitle ? <Txt v="strong">{t.cards.doneTitle}</Txt> : null}
+          <Txt color={c.ink2} style={s.summary}>{t.cards.summary(known, words.length)}</Txt>
+          {result.xp > 0 && <Txt v="strong">{t.lesson.xp(result.xp)}</Txt>}
+          <Meter value={known / words.length} style={s.known} />
+          <View style={s.rewards}><Rewards rewards={result.rewards} /></View>
+        </ScrollView>
+        <View style={[s.foot, { paddingBottom: insets.bottom + 14 }]}><Btn label={t.common.done} onPress={leave} /></View>
       </View>
     );
   }
+
+  const faceOf = (word: VocabWord) => {
+    const position = Math.max(0, vocabThemes.findIndex((x2) => x2.id === word.theme));
+    return { word, reversed, motif: THEME_MOTIF[word.theme] ?? unitMotif(position), dyes: palette(position) };
+  };
+  const word = queue[index];
+  const after = queue[index + 1];
+  const face = faceOf(word);
+  const question = reversed ? vocabGloss(word, lang) : word.wordKu;
+  const reply = reversed ? word.wordKu : vocabGloss(word, lang);
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
-      <StatusBar barStyle={barStyle} />
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel={t.common.close}>
-          <Ionicons name="close" size={28} color={c.gray[600]} />
-        </TouchableOpacity>
-        <View style={styles.progressBarBg}>
-          <View style={[styles.progressBarFill, { width: `${progress * 100}%`, backgroundColor: themeInfo?.color || c.fire[500] }]} />
-        </View>
-        <Text style={styles.counter}>{currentIndex + 1}/{queue.length}</Text>
-      </View>
+    <View style={[s.page, { backgroundColor: c.wall }]}>
+      {bar}
+      <TopBar onExit={leave} right={<Txt v="smallStrong" color={c.ink2} style={s.count}>{`${index + 1}/${queue.length}`}</Txt>}>
+        <Thread value={index / queue.length} label={t.cards.cardOf(index + 1, queue.length)} />
+      </TopBar>
 
-      {/* Card */}
-      <View style={styles.cardArea}>
-        {/* Next Card (Background Card Stack Effect) */}
-        {currentIndex + 1 < queue.length && (
-          <View style={[styles.backgroundCard, SHADOWS.sm]} pointerEvents="none">
-            <View style={[styles.cardTopBar, { backgroundColor: c.gray[200] }]} />
-            <View style={styles.cardSun} pointerEvents="none">
-              <KurdishSun size={170} color={c.gray[100]} />
-            </View>
-            <View style={styles.cardCorner} pointerEvents="none">
-              <KilimDiamond size={26} color={c.gray[100]} />
-            </View>
-            {frontLabel ? (
-              <Text style={[styles.cardLabel, { color: c.gray[300] }]}>
-                {frontLabel}
-              </Text>
-            ) : null}
-            <Text style={[styles.cardWord, { color: c.gray[300] }]} numberOfLines={2} adjustsFontSizeToFit>
-              {cardDirection === 'tr_en_to_ku'
-                ? vocabGloss(queue[currentIndex + 1], lang)
-                : queue[currentIndex + 1].wordKu}
-            </Text>
-            {cardDirection !== 'tr_en_to_ku' && queue[currentIndex + 1].gender && (
-              <Text style={[styles.genderBadge, { backgroundColor: c.gray[50], color: c.gray[300] }]}>
-                {genderBadge(queue[currentIndex + 1].gender!)}
-              </Text>
-            )}
-            <View style={styles.tapHintRow}>
-              <Ionicons name="sync-outline" size={14} color={c.gray[200]} />
-              <Text style={[styles.tapHint, { color: c.gray[200] }]}>{t.flashcard.tapReveal}</Text>
-            </View>
-          </View>
-        )}
-
-        {/* Current Card (Interactive / Swipeable) */}
-        <PanGestureHandler
-          onGestureEvent={onGestureEvent}
-          onHandlerStateChange={onHandlerStateChange}
-          activeOffsetX={[-15, 15]}
+      <View style={s.table}>
+        <SwipeCard
+          key={`${index}-${word.id}`}
+          width={width}
+          under={after && after !== word && <Card {...faceOf(after)} side="front" />}
+          right={t.cards.know}
+          left={t.cards.still}
+          claim={claim}
+          onSwiped={onSwiped}
         >
-          <Animated.View style={[styles.activeCardContainer, swipeStyle]}>
-            {/* Swipe Indicators */}
-            <Animated.View style={[styles.swipeIndicator, styles.knowIndicator, knowIndicatorStyle]} pointerEvents="none">
-              <Text style={[styles.swipeIndicatorText, { color: '#2E7D32' }]}>{lang === 'tr' ? 'BİLİYORUM' : 'I KNOW'}</Text>
-            </Animated.View>
-            <Animated.View style={[styles.swipeIndicator, styles.dontKnowIndicator, dontKnowIndicatorStyle]} pointerEvents="none">
-              <Text style={[styles.swipeIndicatorText, { color: '#C62828' }]}>{lang === 'tr' ? 'TEKRAR' : 'LEARN'}</Text>
-            </Animated.View>
-
-            <Pressable
-              style={styles.cardWrap}
-              onPress={flip}
-              accessibilityRole="button"
-              accessibilityLabel={
-                cardDirection === 'tr_en_to_ku'
-                  ? (isFlipped ? `${word.wordKu}. ${t.flashcard.kurdish}` : `${vocabGloss(word, lang)}. ${t.flashcard.back}`)
-                  : (isFlipped ? `${vocabGloss(word, lang)}. ${t.flashcard.back}` : `${word.wordKu}. ${t.flashcard.kurdish}`)
-              }
-              accessibilityHint={t.flashcard.flipHint}
-            >
-              {/* Front — Translation or Kurdish */}
-              <Animated.View style={[styles.card, styles.cardFace, frontStyle]}>
-                <View style={[styles.cardTopBar, { backgroundColor: cardDirection === 'tr_en_to_ku' ? c.kurdish[500] : accent }]} />
-                <View style={styles.cardSun} pointerEvents="none">
-                  <KurdishSun size={170} color={cardDirection === 'tr_en_to_ku' ? c.kurdish[500] : accent} />
-                </View>
-                <View style={styles.cardCorner} pointerEvents="none">
-                  <KilimDiamond size={26} color={cardDirection === 'tr_en_to_ku' ? c.kurdish[500] : accent} />
-                </View>
-
-                {frontLabel ? (
-                  <Text style={[styles.cardLabel, { color: cardDirection === 'tr_en_to_ku' ? c.kurdish[600] : accent }]}>
-                    {frontLabel}
-                  </Text>
-                ) : null}
-                <Text style={styles.cardWord} numberOfLines={2} adjustsFontSizeToFit>
-                  {cardDirection === 'tr_en_to_ku' ? vocabGloss(word, lang) : word.wordKu}
-                </Text>
-
-                {cardDirection === 'tr_en_to_ku' ? (
-                  <>
-                    <Text style={styles.cardPos}>{partOfSpeechLabel(word.partOfSpeech, lang)}</Text>
-                    {word.exampleKu && (
-                      <View style={[styles.exampleBox, { backgroundColor: c.gray[50], borderLeftWidth: 3, borderLeftColor: c.kurdish[400] }]}>
-                        <Text style={[styles.exampleEn, { color: c.midnight[800], fontStyle: 'italic' }]}>{vocabExample(word, lang)}</Text>
-                      </View>
-                    )}
-                  </>
-                ) : (
-                  word.gender && (
-                    <Text style={styles.genderBadge}>
-                      {genderBadge(word.gender)}
-                    </Text>
-                  )
-                )}
-
-                <View style={styles.tapHintRow}>
-                  <Ionicons name="sync-outline" size={14} color={c.gray[300]} />
-                  <Text style={styles.tapHint}>{t.flashcard.tapReveal}</Text>
-                </View>
-              </Animated.View>
-
-              {/* Back — Kurdish or Translation */}
-              <Animated.View style={[styles.card, styles.cardFace, backStyle]}>
-                <View style={[styles.cardTopBar, { backgroundColor: cardDirection === 'tr_en_to_ku' ? accent : c.kurdish[500] }]} />
-                <View style={styles.cardSun} pointerEvents="none">
-                  <KurdishSun size={170} color={cardDirection === 'tr_en_to_ku' ? accent : c.kurdish[500]} />
-                </View>
-                <View style={styles.cardCorner} pointerEvents="none">
-                  <KilimDiamond size={26} color={cardDirection === 'tr_en_to_ku' ? accent : c.kurdish[500]} />
-                </View>
-
-                {backLabel ? (
-                  <Text style={[styles.cardLabel, { color: cardDirection === 'tr_en_to_ku' ? accent : c.kurdish[600] }]}>
-                    {backLabel}
-                  </Text>
-                ) : null}
-                <Text style={styles.cardTranslation}>
-                  {cardDirection === 'tr_en_to_ku' ? word.wordKu : vocabGloss(word, lang)}
-                </Text>
-
-                {cardDirection === 'tr_en_to_ku' ? (
-                  word.gender && (
-                    <Text style={styles.genderBadge}>
-                      {genderBadge(word.gender)}
-                    </Text>
-                  )
-                ) : (
-                  <Text style={styles.cardPos}>{partOfSpeechLabel(word.partOfSpeech, lang)}</Text>
-                )}
-
-                {word.exampleKu && (
-                  <View style={styles.exampleBox}>
-                    <Text style={styles.exampleKu}>{word.exampleKu}</Text>
-                    <Text style={styles.exampleEn}>{vocabExample(word, lang)}</Text>
-                  </View>
-                )}
-              </Animated.View>
-            </Pressable>
-          </Animated.View>
-        </PanGestureHandler>
+          <TurnCard
+            front={<Card {...face} side="front" />}
+            back={<Card {...face} side="back" />}
+            turned={flipped}
+            onTurn={flip}
+            accessibilityLabel={flipped ? `${question}. ${reply}` : question}
+            accessibilityHint={t.cards.flipHint}
+          />
+        </SwipeCard>
       </View>
 
-      {/* Actions */}
-      {isFlipped && !isSwiping && (
-        <Animated.View entering={FadeInUp.duration(260)} style={[styles.actionSheet, { paddingBottom: insets.bottom + SPACING.md }]}>
-          <View style={styles.sheetHandle} />
-          <View style={styles.sheetPromptRow}>
-            <KilimDiamond size={12} color={c.fire[400]} />
-            <Text style={styles.sheetPrompt}>{bilingualKicker(chrome.knowPrompt, t.flashcard.knowPrompt)}</Text>
-          </View>
-          <View style={styles.actions}>
-            <TouchableOpacity style={styles.dontKnowBtn} onPress={handleDontKnow} activeOpacity={0.85}>
-              <View style={[styles.actionIcon, { backgroundColor: c.error }]}>
-                <Ionicons name="refresh" size={18} color="#FFFFFF" />
-              </View>
-              <Text numberOfLines={1} adjustsFontSizeToFit style={styles.dontKnowText}>{t.flashcard.stillLearning}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.knowBtn} onPress={handleKnow} activeOpacity={0.85}>
-              <View style={[styles.actionIcon, { backgroundColor: c.success }]}>
-                <Ionicons name="checkmark" size={18} color="#FFFFFF" />
-              </View>
-              <Text numberOfLines={1} adjustsFontSizeToFit style={styles.knowText}>{t.flashcard.iKnow}</Text>
-            </TouchableOpacity>
-          </View>
-        </Animated.View>
-      )}
+      {/* Same place, same height, before and after the flip: the thumb never has to look for them. */}
+      <View style={[s.foot, s.buttons, { paddingBottom: insets.bottom + 14 }]}>
+        {flipped ? (
+          <>
+            <Btn label={t.cards.still} kind="outline" onPress={() => decide(false)} style={s.page} feel="none" />
+            <Btn label={t.cards.know} kind="solid" color={c.right} textColor={c.onVerdict} onPress={() => decide(true)} style={s.page} feel="none" />
+          </>
+        ) : <Btn label={reversed ? t.cards.showKurdish : t.cards.showMeaning} onPress={flip} style={s.page} feel="none" />}
+      </View>
     </View>
   );
 }
 
-const makeStyles = (c: ThemeColors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: c.cream[50] },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: SPACING.md, paddingTop: SPACING.md, gap: SPACING.sm },
-  closeBtn: { width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
-  progressBarBg: { flex: 1, height: 10, backgroundColor: c.gray[200], borderRadius: RADIUS.full, overflow: 'hidden' },
-  progressBarFill: { height: '100%', borderRadius: RADIUS.full },
-  counter: { fontSize: FONT_SIZE.sm, fontWeight: '600', color: c.gray[500], width: 45, textAlign: 'right' },
-  cardArea: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: SPACING.lg },
-  cardWrap: { width: '100%', height: 340 },
-  card: {
-    width: '100%', backgroundColor: c.white, borderRadius: RADIUS.xl,
-    padding: SPACING.xl, justifyContent: 'center', alignItems: 'center',
-    overflow: 'hidden', ...SHADOWS.md,
-  },
-  cardFace: {
-    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-    backfaceVisibility: 'hidden',
-  },
-  cardTopBar: { position: 'absolute', top: 0, left: 0, right: 0, height: 6 },
-  cardSun: { position: 'absolute', top: '50%', marginTop: -85, opacity: 0.06 },
-  cardCorner: { position: 'absolute', right: 14, bottom: 14, opacity: 0.18 },
-  cardLabel: { fontSize: FONT_SIZE.sm, fontWeight: '700', color: c.gray[400], marginBottom: SPACING.sm, textTransform: 'uppercase', letterSpacing: 1.5 },
-  cardWord: { fontSize: 40, fontWeight: '800', color: c.fire[600], textAlign: 'center' },
-  genderBadge: { fontSize: FONT_SIZE.sm, color: c.gray[500], marginTop: SPACING.md, backgroundColor: c.gray[100], paddingHorizontal: SPACING.md, paddingVertical: 4, borderRadius: RADIUS.full },
-  tapHintRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: SPACING.xl },
-  tapHint: { fontSize: FONT_SIZE.sm, color: c.gray[300] },
-  cardTranslation: { fontSize: 32, fontWeight: '700', color: c.midnight[800], textAlign: 'center' },
-  cardPos: { fontSize: FONT_SIZE.sm, color: c.gray[400], marginTop: SPACING.sm, fontStyle: 'italic' },
-  exampleBox: { marginTop: SPACING.lg, backgroundColor: c.cream[100], padding: SPACING.md, borderRadius: RADIUS.md, width: '100%' },
-  exampleKu: { fontSize: FONT_SIZE.md, fontWeight: '600', color: c.fire[700], marginBottom: 4 },
-  exampleEn: { fontSize: FONT_SIZE.sm, color: c.gray[600], fontStyle: 'italic' },
-  actionSheet: {
-    backgroundColor: c.white, borderTopLeftRadius: 28, borderTopRightRadius: 28,
-    paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm,
-    shadowColor: c.black, shadowOffset: { width: 0, height: -6 }, shadowOpacity: 0.1, shadowRadius: 18, elevation: 12,
-  },
-  sheetHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: c.hairline, alignSelf: 'center', marginBottom: SPACING.md },
-  sheetPromptRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: SPACING.md },
-  sheetPrompt: { ...TYPOGRAPHY.kicker, color: c.fire[600] },
-  actions: { flexDirection: 'row', gap: SPACING.md },
-  dontKnowBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8, backgroundColor: c.errorBg, paddingVertical: 14, borderRadius: RADIUS.lg, borderWidth: 1.5, borderColor: c.errorBorder, ...SHADOWS.sm },
-  knowBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8, backgroundColor: c.successBg, paddingVertical: 14, borderRadius: RADIUS.lg, borderWidth: 1.5, borderColor: c.successBorder, ...SHADOWS.sm },
-  actionIcon: { width: 28, height: 28, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
-  dontKnowText: { fontSize: FONT_SIZE.sm, fontWeight: '700', color: c.error, flexShrink: 1 },
-  knowText: { fontSize: FONT_SIZE.sm, fontWeight: '700', color: c.success, flexShrink: 1 },
-  finishScreen: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: SPACING.xl },
-  medalWrap: { width: 150, height: 150, justifyContent: 'center', alignItems: 'center', marginBottom: SPACING.lg },
-  medalRays: { position: 'absolute', opacity: 0.55 },
-  medal: { width: 96, height: 96, borderRadius: 48, justifyContent: 'center', alignItems: 'center' },
-  finishTitle: { fontSize: FONT_SIZE.xxxl, fontWeight: '800', color: c.fire[600], letterSpacing: -0.5 },
-  finishTitleEn: { fontSize: 11, fontWeight: '700', color: c.gray[500], textTransform: 'uppercase', letterSpacing: 2, marginTop: 2 },
-  finishKilim: { marginVertical: SPACING.md, opacity: 0.9 },
-  finishSub: { fontSize: FONT_SIZE.md, color: c.gray[500], marginBottom: SPACING.xl },
-  finishStats: { flexDirection: 'row', gap: SPACING.md, marginBottom: SPACING.xl },
-  fStatBox: { flex: 1, alignItems: 'center', backgroundColor: c.white, paddingVertical: SPACING.lg, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: c.gray[100], gap: 4, maxWidth: 110, ...SHADOWS.sm },
-  fStatVal: { fontSize: FONT_SIZE.xxl, fontWeight: '800', color: c.midnight[800] },
-  fStatLabel: { fontSize: FONT_SIZE.xs, color: c.gray[500], textTransform: 'uppercase', letterSpacing: 0.5 },
-  finishBtn: { alignSelf: 'stretch' },
-  backgroundCard: {
-    position: 'absolute',
-    width: '100%',
-    height: 340,
-    backgroundColor: c.white,
-    borderRadius: RADIUS.xl,
-    padding: SPACING.xl,
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: c.gray[100],
-    transform: [{ scale: 0.95 }, { translateY: 12 }],
-    opacity: 0.88,
-    zIndex: 1,
-  },
-  activeCardContainer: {
-    width: '100%',
-    height: 340,
-    zIndex: 10,
-  },
-  swipeIndicator: {
-    position: 'absolute',
-    top: 24,
-    borderWidth: 3,
-    borderRadius: RADIUS.sm,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    zIndex: 30,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-  },
-  knowIndicator: {
-    left: 24,
-    borderColor: '#2E7D32',
-    transform: [{ rotate: '-12deg' }],
-  },
-  dontKnowIndicator: {
-    right: 24,
-    borderColor: '#C62828',
-    transform: [{ rotate: '12deg' }],
-  },
-  swipeIndicatorText: {
-    fontSize: FONT_SIZE.lg,
-    fontWeight: '800',
-    letterSpacing: 1.5,
-  },
+const s = StyleSheet.create({
+  page: { flex: 1 },
+  count: { paddingRight: 10, paddingLeft: 12 },
+  table: { flex: 1, alignItems: 'center', marginTop: 8 },
+  foot: { paddingHorizontal: GUTTER, paddingTop: 14, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
+  buttons: { flexDirection: 'row', gap: 10 },
+  result: { paddingHorizontal: GUTTER, paddingTop: 12, paddingBottom: 20, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
+  summary: { marginTop: 8 },
+  known: { width: '100%', height: 8, marginTop: 14 },
+  rewards: { marginTop: 22 },
 });

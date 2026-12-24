@@ -3,9 +3,9 @@ import { AccessibilityInfo } from 'react-native';
 
 /**
  * Tracks the OS "Reduce Motion" accessibility setting and stays in sync with
- * changes. Continuous/looping animations (the spinning sun, flickering flame,
- * pulsing coach-mark) should read this and render a calm static state when it's
- * on, so motion-sensitive users aren't subjected to perpetual movement.
+ * changes. Anything that moves by itself (the motif waiting to be woven, the
+ * shuttle, a sheet sliding up) reads this and goes straight to its final state
+ * when it's on.
  */
 export function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);

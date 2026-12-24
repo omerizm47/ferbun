@@ -1,76 +1,68 @@
-import React, { useState, useMemo } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { SPACING, RADIUS, FONT_SIZE, SHADOWS, ThemeColors } from '../../theme';
-import { useColors } from '../../theme/ThemeProvider';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Exercise } from '../../data/types';
-import { haptics } from '../../utils/haptics';
+import { useChrome } from '../../hooks/useChrome';
 import { useLang } from '../../i18n/LanguageProvider';
 import { exercisePrompt, exercisePromptKu } from '../../i18n/content';
-import { useChrome } from '../../hooks/useChrome';
-import { bilingualKicker } from '../../data/chrome';
-import QuestionPrompt from './QuestionPrompt';
+import { useColors } from '../../theme/themeContext';
+import { haptics } from '../../utils/haptics';
+import Prompt from '../lesson/Prompt';
+import Icon from '../ui/Icon';
+import { sentence } from '../ui/Ku';
+import Press from '../ui/Press';
+import Txt from '../ui/Txt';
+import { page } from './page';
 
-interface Props { exercise: Exercise; onAnswer: (correct: boolean) => void; disabled: boolean; }
+interface Props { exercise: Exercise; onAnswer: (correct: boolean) => void; disabled: boolean }
 
 export default function TrueFalseExercise({ exercise, onAnswer, disabled }: Props) {
   const c = useColors();
   const { t, lang } = useLang();
   const chrome = useChrome();
-  const styles = useMemo(() => makeStyles(c), [c]);
   const [selected, setSelected] = useState<string | null>(null);
-  const CHOICES = [
-    { key: 'True', ku: chrome.trueLabel, en: t.exercises.true, icon: 'checkmark-circle' as const },
-    { key: 'False', ku: chrome.falseLabel, en: t.exercises.false, icon: 'close-circle' as const },
+  const choices = [
+    { key: 'True', ku: chrome.trueLabel, gloss: t.exercises.true, icon: 'check' as const },
+    { key: 'False', ku: chrome.falseLabel, gloss: t.exercises.false, icon: 'close' as const },
   ];
-  const handleSelect = (answer: string) => {
+
+  const choose = (answer: string) => {
     if (disabled) return;
     setSelected(answer);
     const isCorrect = answer === exercise.correctAnswer;
     if (isCorrect) haptics.success(); else haptics.error();
     onAnswer(isCorrect);
   };
+
   return (
-    <View style={styles.container}>
-      <QuestionPrompt kicker={bilingualKicker(chrome.exTrueFalseKicker, t.exercises.trueFalseKicker)} questionKu={exercisePromptKu(exercise, lang)} questionEn={exercisePrompt(exercise, lang)} />
-      <View style={styles.row}>
-        {CHOICES.map((choice) => {
-          const isSelected = selected === choice.key;
-          const isCorrect = choice.key === exercise.correctAnswer;
-          const accent = disabled
-            ? (isCorrect ? c.success : isSelected ? c.error : c.gray[200])
-            : (isSelected ? c.fire[400] : c.gray[200]);
-          const tint = disabled
-            ? (isCorrect ? c.successBg : isSelected ? c.errorBg : c.white)
-            : (isSelected ? c.fireSoft : c.white);
-          const iconColor = disabled
-            ? (isCorrect ? c.success : isSelected ? c.error : c.gray[300])
-            : (isSelected ? c.fire[500] : c.gray[400]);
+    <ScrollView contentContainerStyle={page.scroll} showsVerticalScrollIndicator={false}>
+      <Prompt taskKu={chrome.exTrueFalseKicker} task={t.exercises.trueFalse} ku={exercisePromptKu(exercise, lang)} text={exercisePrompt(exercise, lang)} />
+      <View style={s.pair}>
+        {choices.map((choice) => {
+          const right = disabled && choice.key === exercise.correctAnswer;
+          const wrong = disabled && !right && selected === choice.key;
+          const ink = right ? c.rightInk : wrong ? c.wrongInk : disabled ? c.ink2 : c.ink;
           return (
-            <TouchableOpacity
+            <Press
               key={choice.key}
-              style={[styles.card, SHADOWS.sm, { borderColor: accent, backgroundColor: tint }]}
-              onPress={() => handleSelect(choice.key)}
-              activeOpacity={disabled ? 1 : 0.8}
-              accessibilityRole="button"
-              accessibilityLabel={choice.ku ? `${choice.ku}, ${choice.en}` : choice.en}
-              accessibilityState={{ selected: isSelected, disabled }}
+              feel="none"
+              disabled={disabled}
+              onPress={() => choose(choice.key)}
+              style={[s.half, { backgroundColor: right ? c.rightWash : wrong ? c.wrongWash : disabled ? 'transparent' : c.raised, borderColor: right ? c.rightInk : wrong ? c.wrongInk : c.line }]}
+              accessibilityLabel={[choice.ku, choice.gloss, right && t.exercises.rightA11y, wrong && t.exercises.wrongA11y].filter(Boolean).join(', ')}
+              accessibilityState={{ disabled, selected: selected === choice.key }}
             >
-              <Ionicons name={choice.icon} size={34} color={iconColor} />
-              {choice.ku ? <Text style={[styles.ku, { color: iconColor }]}>{choice.ku}</Text> : null}
-              <Text style={styles.en}>{choice.en}</Text>
-            </TouchableOpacity>
+              <Icon name={choice.icon} color={ink} size={34} weight={2.8} />
+              {choice.ku ? <Txt v="lead" color={ink}>{sentence(choice.ku)}</Txt> : null}
+              <Txt v={choice.ku ? 'small' : 'strong'} color={ink}>{choice.gloss}</Txt>
+            </Press>
           );
         })}
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
-const makeStyles = (c: ThemeColors) => StyleSheet.create({
-  container: { flex: 1 },
-  row: { flexDirection: 'row', gap: SPACING.md },
-  card: { flex: 1, paddingVertical: SPACING.xl, borderRadius: RADIUS.lg, borderWidth: 1.5, alignItems: 'center', gap: 6 },
-  ku: { fontSize: FONT_SIZE.xl, fontWeight: '800' },
-  en: { fontSize: FONT_SIZE.xs, fontWeight: '600', color: c.gray[400], textTransform: 'uppercase', letterSpacing: 1 },
+const s = StyleSheet.create({
+  pair: { flexDirection: 'row', gap: 10 },
+  half: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 148, paddingVertical: 18, borderWidth: 1.5 },
 });

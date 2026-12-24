@@ -1,31 +1,28 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { SPACING, RADIUS, FONT_SIZE, SHADOWS, ThemeColors } from '../../theme';
-import { useColors } from '../../theme/ThemeProvider';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Exercise } from '../../data/types';
-import { shuffle } from '../../utils/shuffle';
-import { haptics } from '../../utils/haptics';
-import { useLang } from '../../i18n/LanguageProvider';
-import { exercisePrompt } from '../../i18n/content';
 import { useChrome } from '../../hooks/useChrome';
-import { bilingualKicker } from '../../data/chrome';
-import QuestionPrompt from './QuestionPrompt';
+import { useLang } from '../../i18n/LanguageProvider';
+import { useColors } from '../../theme/themeContext';
+import { haptics } from '../../utils/haptics';
+import { shuffle } from '../../utils/shuffle';
+import Prompt from '../lesson/Prompt';
+import Icon from '../ui/Icon';
+import Press from '../ui/Press';
+import Txt from '../ui/Txt';
+import { page } from './page';
 
-interface Props { exercise: Exercise; onAnswer: (correct: boolean) => void; disabled: boolean; }
+interface Props { exercise: Exercise; onAnswer: (correct: boolean) => void; disabled: boolean }
 
 type Item = { id: string; pairId: number; text: string };
-type TileState = 'idle' | 'selected' | 'matched' | 'wrong';
+type TileState = 'open' | 'picked' | 'matched' | 'wrong';
 
 /**
- * Tap-to-match mini-game: tap a Kurmanji word, then its meaning. Correct pairs
- * lock in green; a mismatch flashes red and resets. The exercise is forgiving —
- * it can't be failed — so it completes (reporting correct) once every pair is
- * matched, acting as a confidence-building vocabulary warm-up.
+ * Tap a Kurdish word, then its meaning. A matched pair turns green and steps
+ * back; a mismatch flashes and lets go. It cannot be failed, only finished.
  */
 export default function MatchPairsExercise({ exercise, onAnswer, disabled }: Props) {
   const c = useColors();
-  const styles = useMemo(() => makeStyles(c), [c]);
   const { t, lang } = useLang();
   const chrome = useChrome();
 
@@ -84,7 +81,7 @@ export default function MatchPairsExercise({ exercise, onAnswer, disabled }: Pro
   }, [matched, pairs.length, onAnswer]);
 
   const stateFor = (item: Item, selectedId: string | null): TileState =>
-    matched.has(item.pairId) ? 'matched' : selectedId === item.id ? (wrong ? 'wrong' : 'selected') : 'idle';
+    matched.has(item.pairId) ? 'matched' : selectedId === item.id ? (wrong ? 'wrong' : 'picked') : 'open';
 
   const press = (item: Item, side: 'L' | 'R') => {
     if (disabled || wrong || matched.has(item.pairId)) return;
@@ -93,68 +90,51 @@ export default function MatchPairsExercise({ exercise, onAnswer, disabled }: Pro
     else setSelectedRight(item.id);
   };
 
-  const renderColumn = (items: Item[], selectedId: string | null, side: 'L' | 'R') => (
-    <View style={styles.column}>
+  const look = (state: TileState) => ({
+    open: { ground: c.raised, edge: c.line, ink: c.ink },
+    picked: { ground: c.block, edge: c.count, ink: c.onBlock },
+    matched: { ground: c.rightWash, edge: c.rightWash, ink: c.rightInk },
+    wrong: { ground: c.wrongWash, edge: c.wrong, ink: c.wrongInk },
+  })[state];
+
+  const column = (items: Item[], selectedId: string | null, side: 'L' | 'R') => (
+    <View style={s.column}>
       {items.map((item) => {
-        const st = stateFor(item, selectedId);
+        const state = stateFor(item, selectedId);
+        const { ground, edge, ink } = look(state);
+        const mark = state === 'matched' ? 'check' : state === 'wrong' ? 'close' : null;
         return (
-          <TouchableOpacity
+          <Press
             key={item.id}
-            style={[
-              styles.tile,
-              st === 'selected' && styles.tileSelected,
-              st === 'matched' && styles.tileMatched,
-              st === 'wrong' && styles.tileWrong,
-            ]}
+            feel="none"
             onPress={() => press(item, side)}
-            disabled={disabled || st === 'matched'}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityState={{ selected: st === 'selected', disabled: st === 'matched' }}
-            accessibilityLabel={item.text}
+            disabled={disabled || state === 'matched'}
+            style={[s.tile, { backgroundColor: ground, borderColor: edge }]}
+            accessibilityState={{ selected: state === 'picked', disabled: state === 'matched' }}
+            accessibilityLabel={[item.text, state === 'matched' && t.exercises.rightA11y].filter(Boolean).join(', ')}
           >
-            <Text
-              style={[
-                styles.tileText,
-                st === 'selected' && styles.tileTextSelected,
-                st === 'matched' && styles.tileTextMatched,
-                st === 'wrong' && styles.tileTextWrong,
-              ]}
-              numberOfLines={2}
-            >
-              {item.text}
-            </Text>
-            {st === 'matched' && <Ionicons name="checkmark" size={15} color={c.kurdish[600]} />}
-          </TouchableOpacity>
+            {mark && <Icon name={mark} color={ink} size={16} weight={3} />}
+            <Txt v={side === 'L' ? 'strong' : 'body'} color={ink} center style={s.text}>{item.text}</Txt>
+          </Press>
         );
       })}
     </View>
   );
 
   return (
-    <View style={styles.container}>
-      <QuestionPrompt
-        kicker={bilingualKicker(chrome.exMatchKicker, t.exercises.matchKicker)}
-        questionEn={exercisePrompt(exercise, lang) ?? t.exercises.matchInstruction}
-      />
-      <View style={styles.board}>
-        {renderColumn(leftItems, selectedLeft, 'L')}
-        {renderColumn(rightItems, selectedRight, 'R')}
+    <ScrollView contentContainerStyle={page.scroll} showsVerticalScrollIndicator={false}>
+      <Prompt taskKu={chrome.exMatchKicker} task={t.exercises.match} text={t.exercises.matchHint} />
+      <View style={s.board}>
+        {column(leftItems, selectedLeft, 'L')}
+        {column(rightItems, selectedRight, 'R')}
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
-const makeStyles = (c: ThemeColors) => StyleSheet.create({
-  container: { flex: 1 },
-  board: { flexDirection: 'row', gap: SPACING.md, marginTop: SPACING.sm },
-  column: { flex: 1, gap: SPACING.sm },
-  tile: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 58, paddingVertical: 12, paddingHorizontal: SPACING.sm, borderRadius: RADIUS.md, backgroundColor: c.white, borderWidth: 1.5, borderColor: c.gray[200], ...SHADOWS.sm },
-  tileSelected: { borderColor: c.fire[500], backgroundColor: c.fireSoft },
-  tileMatched: { borderColor: c.kurdish[500], backgroundColor: c.kurdishSoft, opacity: 0.75 },
-  tileWrong: { borderColor: c.error, backgroundColor: c.errorBg },
-  tileText: { fontSize: FONT_SIZE.md, fontWeight: '700', color: c.midnight[800], textAlign: 'center', flexShrink: 1 },
-  tileTextSelected: { color: c.fire[700] },
-  tileTextMatched: { color: c.successText },
-  tileTextWrong: { color: c.error },
+const s = StyleSheet.create({
+  board: { flexDirection: 'row', gap: 10 },
+  column: { flex: 1, gap: 10 },
+  tile: { flexDirection: 'row', gap: 6, minHeight: 60, alignItems: 'center', justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 8, borderWidth: 1.5 },
+  text: { flexShrink: 1 },
 });
