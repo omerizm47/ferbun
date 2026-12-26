@@ -119,6 +119,13 @@ docs/                   GitHub Pages: download page, privacy policy
 
 Adding a variety means adding an entry to the track registry, not teaching a screen a new id. Script is a stored field and is never inferred from the track id, so an Arabic-script Sorani is a second script on the same track rather than a fork of every screen.
 
+## Licence
+
+- **Code** is released under the [MIT License](LICENSE).
+- **Course content** written for Fêrbûn (lessons, vocabulary, example sentences and stories in `src/data`) is released under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- **Audio recordings** in `assets/audio/kmr` keep the licence of their original, as listed under [Content provenance](#content-provenance) and in [`src/data/recordings.ts`](src/data/recordings.ts).
+- Other third-party material keeps its own licence.
+
 ## Links
 
 [Download](https://omerizm47.github.io/ferbun/get.html) &nbsp;·&nbsp; [Privacy policy](https://omerizm47.github.io/ferbun/privacy-policy.html)
