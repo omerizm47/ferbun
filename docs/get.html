@@ -195,7 +195,7 @@
   (function(){
     var PT='';  /* your provider number: App Store Connect > Analytics > Campaigns. Empty = no Apple campaign tag. */
     var q=new URLSearchParams(location.search), ok=function(v){return /^[a-z0-9_-]{1,20}$/i.test(v||'')?v:'';};
-    var s=({ig:'instagram',tt:'tiktok',yt:'youtube'})[ok(q.get('s'))]; if(!s) return;
+    var s=({ig:'instagram',tt:'tiktok',yt:'youtube'})[ok(q.get('s')||(q.get('v')==='4'?'ig':''))]; if(!s) return;  /* ?v=4 is the old link in the Instagram bio */
     var c=ok(q.get('c'))||'bio', tag=s+'-'+c;
     if(PT) document.getElementById('ios').href='https://apps.apple.com/app/id6780297226?pt='+PT+'&ct='+encodeURIComponent(tag.slice(0,40))+'&mt=8';
     document.getElementById('and').href='https://play.google.com/store/apps/details?id=com.ferbun.app&referrer='+encodeURIComponent('utm_source='+s+'&utm_medium=social&utm_campaign='+c);
